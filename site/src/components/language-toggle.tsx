@@ -1,13 +1,9 @@
-import { Globe } from 'lucide-react'
-
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { type Lang, useLanguage } from '@/lib/i18n'
 
 export function LanguageToggle() {
   const { lang, setLang, s } = useLanguage()
   return (
-    <div className="flex items-center gap-1.5">
-      <Globe className="size-4 text-muted-foreground max-sm:hidden" aria-hidden="true" />
     <ToggleGroup
       type="single"
       variant="outline"
@@ -24,6 +20,5 @@ export function LanguageToggle() {
         <span className="hidden sm:inline">한국어</span>
       </ToggleGroupItem>
     </ToggleGroup>
-    </div>
   )
 }
