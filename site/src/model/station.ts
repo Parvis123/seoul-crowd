@@ -1,4 +1,3 @@
-import { type Journey, Router } from '@/model/journey'
 import { type RawStop, type Route, buildRoutes } from '@/model/route'
 import type { Lang } from '@/lib/i18n'
 import { type LatLng, centreOf, kilometresBetween } from '@/model/geo'
@@ -213,15 +212,6 @@ export class StationDirectory {
   /** A stop's name for display. Three line ends have no ridership figures, so their English names are kept here. */
   stopName(line: Line, name: string, lang: Lang): string {
     return this.stationAt(line, name)?.name(lang) ?? (lang === 'en' ? (LINE_ENDS_EN[name] ?? name) : name)
-  }
-
-  // Built the first time someone asks for directions, since most visits never do.
-  private router: Router | null = null
-
-  /** The quickest way between two stations by subway, with estimated times, or null if the lines do not join them. */
-  journey(from: Station, to: Station): Journey | null {
-    this.router ??= new Router(this.routes, (line, name) => this.stationAt(line, name))
-    return this.router.between(from, to)
   }
 
   /**

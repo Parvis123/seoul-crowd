@@ -1,5 +1,3 @@
-import { type LatLng, kilometresBetween } from '@/model/geo'
-import { type Journey, walkMinutes } from '@/model/journey'
 import type { Place, PlaceDirectory } from '@/model/place'
 import type { Station, StationDirectory } from '@/model/station'
 import { baseName, fold, isInitials } from '@/model/text'
@@ -48,64 +46,6 @@ export class Network {
   /** The crowd places named after a station. */
   placesFor(station: Station): Place[] {
     return this.placesByStation.get(station.key) ?? []
-  }
-
-  private placedOnly: PlaceDirectory | null = null
-
-  /**
-   * The places the site can stand behind: the ones it can put on the map.
-   * The rest have readings but no known position, so they are left out.
-   */
-  get placed(): PlaceDirectory {
-    this.placedOnly ??= this.places.only((place) => this.locationOf(place) !== null)
-    return this.placedOnly
-  }
-
-  /** Where a place is. For now only places named after a station have a position. */
-  locationOf(place: Place): LatLng | null {
-    return this.stationsFor(place).find((station) => station.location)?.location ?? null
-  }
-
-  /**
-   * What is closest to a point: the nearest few places and the nearest few
-   * stations in one list, nearest first, each with its distance in kilometres.
-   */
-  near(point: LatLng, limit = 4): { item: Place | Station; km: number }[] {
-    const nearest = <T extends Place | Station>(items: readonly T[], where: (item: T) => LatLng | null) =>
-      items
-        .flatMap((item) => {
-          const location = where(item)
-          return location ? [{ item: item as Place | Station, km: kilometresBetween(point, location) }] : []
-        })
-        .sort((a, b) => a.km - b.km)
-        .slice(0, limit)
-    return [
-      ...nearest(this.places.places, (place) => this.locationOf(place)),
-      ...nearest(this.stations?.stations ?? [], (station) => station.location),
-    ].sort((a, b) => a.km - b.km)
-  }
-
-  /**
-   * How to get to a place or station by subway, from a station or from a point
-   * on the map. From a point, the walk to each of the nearest few stations is
-   * tried and the quickest whole trip wins. Null when there is no way by subway.
-   */
-  journeyTo(target: Place | Station, origin: Station | LatLng): Journey | null {
-    const directory = this.stations
-    if (!directory) return null
-    const ends = target.kind === 'station' ? [target] : this.stationsFor(target)
-    const starts =
-      'kind' in origin
-        ? [{ station: origin, walk: 0 }]
-        : this.near(origin, 3).flatMap((each) => (each.item.kind === 'station' ? [{ station: each.item, walk: walkMinutes(each.km) }] : []))
-    let best: Journey | null = null
-    for (const start of starts) {
-      for (const end of ends) {
-        const journey = directory.journey(start.station, end)?.withWalks(start.walk, 0)
-        if (journey && (!best || journey.minutes < best.minutes)) best = journey
-      }
-    }
-    return best
   }
 
   /**

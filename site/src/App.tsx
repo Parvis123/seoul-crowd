@@ -2,7 +2,7 @@ import { TriangleAlert } from 'lucide-react'
 import { Suspense, lazy, useEffect } from 'react'
 
 import { useNetwork, usePlaces, useStations } from '@/api/queries'
-import { HowItWorks } from '@/components/how-it-works'
+import { About } from '@/components/about'
 import { LanguageToggle } from '@/components/language-toggle'
 import { PageSkeleton } from '@/components/page-skeleton'
 import { PlacesScreen } from '@/components/places-screen'
@@ -14,11 +14,10 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { openedPanel, setAddress, useAddress } from '@/lib/address'
 import { setHomeStation, useHomeStation } from '@/lib/home'
 import { useLanguage } from '@/lib/i18n'
-import { isMetro } from '@/model/line'
 import type { Place } from '@/model/place'
 import type { Station } from '@/model/station'
 
-// The place panel brings the chart library with it, so it loads on its own.
+// The place panel is only needed once a place is opened, so it loads on its own.
 const PlaceSheet = lazy(() => import('@/components/place-sheet').then((module) => ({ default: module.PlaceSheet })))
 
 /**
@@ -38,17 +37,14 @@ function App() {
   const screen = address.get('view') === 'places' ? 'places' : 'trains'
   // The station in the address wins. Without one, the site opens on the station the reader chose last time.
   const station = network?.stations?.get(address.get('station') ?? home ?? '') ?? null
-  const place = network?.placed.get(address.get('place') ?? '') ?? null
+  const place = network?.places.get(address.get('place') ?? '') ?? null
 
   const chooseStation = (next: Station) => {
     setHomeStation(next.key)
     setAddress({ station: next.key, view: null, place: null })
   }
-  // On the map, a place opens its panel and a station takes you to its trains.
-  const select = (item: Place | Station) => {
-    if (item.kind === 'station') return item.lines.some(isMetro) ? chooseStation(item) : undefined
-    setAddress({ place: item.code }, { push: !address.has('place'), panel: true })
-  }
+  // Opening a place adds a step to the browser's history, so Back closes its panel.
+  const openPlace = (next: Place) => setAddress({ place: next.code }, { push: !address.has('place'), panel: true })
   const closePlace = () => (openedPanel() ? window.history.back() : setAddress({ place: null }))
 
   // The browser tab names what is open, which is also what a bookmark or shared link is called.
@@ -96,13 +92,8 @@ function App() {
         {!failed && !ready && <PageSkeleton />}
 
         {ready && screen === 'trains' && <TrainScreen network={ready} station={station} onChoose={chooseStation} />}
-        {ready && screen === 'places' && <PlacesScreen network={ready} open={place} onSelect={select} />}
-        {ready && <HowItWorks />}
-        {ready && (
-          <p className="mt-10 text-sm text-muted-foreground">
-            {s.footer} {s.stationsSource} {s.mapSource}
-          </p>
-        )}
+        {ready && screen === 'places' && <PlacesScreen places={ready.places} onSelect={openPlace} />}
+        {ready && <About />}
       </main>
 
       <Suspense fallback={null}>

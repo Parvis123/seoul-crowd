@@ -92,6 +92,9 @@ export class Outlook {
 
 // ---------- a place ----------
 
+/** Where "much quieter", "quieter", "about usual", "a little busier", "busier" and "much busier" meet. */
+const USUAL_STEPS = [-0.3, -0.1, 0.1, 0.3, 0.6]
+
 /** The city's English names, with their spacing and capitals put right. */
 const tidy = (label: string) =>
   label
@@ -186,6 +189,16 @@ export class Place {
   expected(step: number): { level: CrowdLevel; people: number; range: { min: number; max: number } } {
     const hour = step > 0 ? this.forecast[step - 1] : undefined
     return hour ? { level: hour.level, people: hour.people, range: hour.range } : { level: this.level, people: this.people, range: this.range }
+  }
+
+  /**
+   * How the place compares with its usual for this hour, as six steps from
+   * 0 (much quieter) through 2 (about usual) to 5 (much busier). Null until
+   * enough earlier days have been recorded.
+   */
+  get usualStep(): number | null {
+    const versus = this.versusUsual
+    return versus === null ? null : USUAL_STEPS.filter((edge) => versus >= edge).length
   }
 
   /** The forecast hour with the highest crowd level, and of those the most people. Null with no forecast. */

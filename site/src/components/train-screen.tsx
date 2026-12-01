@@ -38,8 +38,7 @@ function DirectionCard({ outlook, station, directory, slot, slots }: { outlook: 
         <span className="font-display text-3xl">{outlook.band === null ? s.trainNone : s.verdicts[outlook.band]}</span>
       </p>
       <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-        {outlook.now !== null && `${s.trainFull(Math.round(outlook.now))}. `}
-        {outlook.easesAt ? s.easesAt(outlook.easesAt) : s.worstAt(outlook.worstAt, Math.round(outlook.worst))}
+        {outlook.easesAt ? s.easesAt(outlook.easesAt) : s.worstAt(outlook.worstAt)}
       </p>
 
       {/* The day in half hours. Colour is how the train feels, and the half hour it is now stands at full strength. */}

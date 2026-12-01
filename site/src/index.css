@@ -103,8 +103,6 @@
     /* Boardings and exits in the station charts */
     --series-on: #2a78d6;
     --series-off: #eb6834;
-    /* Behind the map while it loads */
-    --map-bg: #eef0f5;
 }
 
 .dark {
@@ -148,7 +146,6 @@
     --heat: oklch(0.84 0.15 85);
     --series-on: #3987e5;
     --series-off: #d95926;
-    --map-bg: #0d1220;
 }
 
 @layer base {
@@ -166,23 +163,4 @@
     font-synthesis: none;
     letter-spacing: 0;
     }
-}
-/* The map library's own pieces, brought into this site's look. */
-.maplibregl-map {
-    font: inherit;
-}
-.maplibregl-ctrl-attrib.maplibregl-compact {
-    background: var(--card);
-    color: var(--muted-foreground);
-    font-size: 11px;
-}
-.maplibregl-ctrl-attrib a {
-    color: inherit;
-}
-.dark .maplibregl-ctrl-attrib-button {
-    filter: invert(1);
-}
-.maplibregl-cooperative-gesture-screen {
-    font-size: 1rem;
-    line-height: 1.5;
 }

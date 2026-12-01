@@ -7,8 +7,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: '/seoul-crowd/',
   plugins: [react(), tailwindcss()],
-  // The map library's background worker is an ES module.
-  worker: { format: 'es' },
   build: {
     // The Korean headline face comes as about a hundred small files, one per block of characters, so a
     // browser fetches only the few a page uses. Folding them into the stylesheet would make everyone download all of them.

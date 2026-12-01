@@ -3,9 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { Network } from '@/model/network'
 import { TrainCrowding } from '@/model/crowding'
 import type { LatLng } from '@/model/geo'
-import { Router, TRANSFER_MINUTES, WAIT_MINUTES } from '@/model/journey'
 import { Line } from '@/model/line'
-import { Measure } from '@/model/measure'
 import { CrowdLevel, PlaceDirectory, type RawPlaceFile } from '@/model/place'
 import { type RawStop, buildRoutes } from '@/model/route'
 import { Ridership } from '@/model/ridership'
@@ -218,12 +216,6 @@ describe('Network', () => {
     expect(network.stationsFor(byName('서울숲공원'))).toEqual([])
     expect(network.placesFor(stations.get('서울역')!).map((p) => p.name('en'))).toEqual(['Seoul station'])
   })
-
-  it('places a station-named place at its station', () => {
-    expect(network.locationOf(byName('서울역'))).toEqual({ lat: 37.5562, lng: 126.9721 })
-    expect(network.locationOf(byName('서울숲공원'))).toBeNull()
-  })
-
   it('finds things the way people type them', () => {
     const names = (text: string) => network.search(text).stations.map((s) => s.name('en'))
     expect(names('hongdae')).toEqual(['Hongik Univ.'])
@@ -262,21 +254,12 @@ describe('ranking by a chosen measure', () => {
   })
   const names = (list: { code: string }[]) => list.map((each) => each.code)
 
-  it('ranks the same places differently by people and by visitors', () => {
-    expect(names(Measure.people.rank(directory.places))).toEqual(['HOME', 'NEW', 'NIGHT'])
-    expect(names(Measure.visitors.rank(directory.places))).toEqual(['NIGHT', 'HOME']) // 7,200 visitors against 6,000
-  })
-
-  it('leaves out places that lack the measure, and says when too few have it', () => {
-    expect(Measure.visitors.covers(directory.places)).toBe(true) // two of three
-    expect(Measure.usual.of(directory.get('NEW')!)).toBeNull() // one earlier day is not a usual
-    expect(directory.usualDays).toBe(6)
-  })
-
   it('compares a place with its own usual for the hour', () => {
     expect(directory.get('NIGHT')!.versusUsual).toBe(1) // twice its usual
     expect(directory.get('HOME')!.versusUsual).toBe(0)
-    expect(names(Measure.usual.rank(directory.places))).toEqual(['NIGHT', 'HOME'])
+    expect(directory.get('NIGHT')!.usualStep).toBe(5) // much busier
+    expect(directory.get('HOME')!.usualStep).toBe(2) // about usual
+    expect(directory.get('NEW')!.usualStep).toBeNull() // one earlier day is not a usual
   })
 
   it('reads the forecast: the peak, and the first crowded hour', () => {
@@ -339,79 +322,6 @@ describe('the order of stops along a line', () => {
   })
 })
 
-describe('what is near a point', () => {
-  it('lists the closest places and stations, nearest first', () => {
-    const near = network.near({ lat: 37.5571, lng: 126.9245 }, 2) // beside Hongik University
-    expect(near[0].item.name('en')).toMatch(/Hongik/)
-    expect(near.every((each, i) => i === 0 || each.km >= near[i - 1].km)).toBe(true)
-  })
-})
-
-// ---------- directions ----------
-
-describe('getting from one station to another', () => {
-  const at = (n: number): LatLng => ({ lat: 37.5, lng: 127 + n / 100 }) // about 880 m apart
-  const stop = (name: string, n: number, oneWay = false) => ({ name, at: at(n), oneWay })
-  const lineA = Line.get('3')
-  const lineB = Line.get('4')
-  // Line A runs a-b-c-d. Line B crosses it at c: x-c-y. A second network is a loop that goes one way only.
-  const stationsFile: RawStationFile = {
-    generated_at: '',
-    month: '2026-10',
-    month_days: 31,
-    months: ['2026-10'],
-    days: null,
-    stations: ['a', 'b', 'c', 'd'].map((name) => row('3호선', name, name, 8, 100)).concat(['c', 'x', 'y'].map((name) => row('4호선', name, name, 8, 100))),
-  }
-  const directory = StationDirectory.fromFile(stationsFile)
-  const router = new Router(
-    [
-      { line: lineA, circle: false, paths: [[stop('a', 0), stop('b', 1), stop('c', 2), stop('d', 3)]] },
-      { line: lineB, circle: false, paths: [[stop('x', 12), stop('c', 2), stop('y', -8)]] },
-    ],
-    (_line, name) => directory.get(name) ?? null,
-  )
-  const station = (name: string) => directory.get(name)!
-
-  it('rides straight through when one line does it', () => {
-    const journey = router.between(station('a'), station('d'))!
-    expect(journey.changes).toBe(0)
-    expect(journey.rides.map((ride) => [ride.line.id, ride.fromName, ride.toName, ride.stops, ride.forward, ride.toward])).toEqual([['3', 'a', 'd', 3, true, 'd']])
-  })
-
-  it('knows which way the train is heading', () => {
-    const [ride] = router.between(station('d'), station('b'))!.rides
-    expect([ride.forward, ride.toward, ride.stops]).toEqual([false, 'a', 2])
-  })
-
-  it('changes lines where they cross, and counts the change in the time', () => {
-    const journey = router.between(station('a'), station('x'))!
-    expect(journey.legs.map((leg) => (leg.kind === 'ride' ? `${leg.line.id}:${leg.fromName}-${leg.toName}` : `change:${leg.name}`))).toEqual(['3:a-c', 'change:c', '4:c-x'])
-    const ridden = journey.rides.reduce((total, ride) => total + ride.minutes, 0)
-    expect(journey.minutes).toBe(Math.round(ridden + TRANSFER_MINUTES + WAIT_MINUTES))
-  })
-
-  it('adds the walk at either end to the total', () => {
-    const journey = router.between(station('a'), station('b'))!
-    expect(journey.withWalks(6, 0).minutes).toBe(journey.minutes + 6)
-  })
-
-  it('says so when there is no way, and when you are already there', () => {
-    const lonely = new Router([{ line: lineA, circle: false, paths: [[stop('a', 0), stop('b', 1)]] }], (_line, name) => directory.get(name) ?? null)
-    expect(lonely.between(station('a'), station('x'))).toBeNull()
-    expect(router.between(station('a'), station('a'))!.legs).toEqual([])
-  })
-
-  it('goes the long way round a loop that runs one way', () => {
-    const loop = new Router(
-      [{ line: lineA, circle: false, paths: [[stop('a', 0, true), stop('b', 1, true), stop('c', 2, true), stop('a', 0, true), stop('d', 3)]] }],
-      (_line, name) => directory.get(name) ?? null,
-    )
-    // c to b cannot go backwards: it has to pass a.
-    expect(loop.between(station('c'), station('b'))!.rides[0].stops).toBe(2)
-    expect(loop.between(station('b'), station('c'))!.rides[0].stops).toBe(1)
-  })
-})
 
 // ---------- how full the trains are ----------
 
