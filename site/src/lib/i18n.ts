@@ -288,6 +288,28 @@ const en = {
   crushRealTitle: 'Fullest trains',
   crushRealBody: (station: string, direction: string, percent: number) => `At ${station}, ${direction}: ${percent}% of what a car is built for.`,
 
+  // ---- the train screen
+  navTrains: 'Trains',
+  navPlaces: 'Places',
+  navLabel: 'Screen',
+  pickTitle: 'Is it hell train time?',
+  pickHint: 'Choose your station to find out. Lines 1 to 8.',
+  pickSearch: 'Your station',
+  pickNearest: 'Use the nearest station',
+  pickBusy: 'Or start with a busy one',
+  verdicts: ['You’ll get a seat', 'Standing, with room', 'Crowded', 'Hell train'],
+  verdictHeadline: (band: number | null, station: string) =>
+    band === null
+      ? `No trains at ${station} right now.`
+      : [`You’ll get a seat at ${station}.`, `${station} is fine right now.`, `${station} is crowded right now.`, `Hell train time at ${station}.`][band],
+  trainFull: (percent: number) => `${percent}% full`,
+  trainNone: 'No trains in this half hour',
+  easesAt: (time: string) => `Eases around ${time}.`,
+  worstAt: (time: string, percent: number) => `Worst today around ${time}, ${percent}%.`,
+  dayKinds: { weekday: 'weekday', saturday: 'Saturday', sunday: 'Sunday' } as Record<string, string>,
+  usualNote: (time: string, day: string) => `${time} on a usual ${day}. These are Seoul Metro’s averages for each half hour, not a live reading.`,
+  trainChart: (direction: string) => `How full the trains are through the day, ${direction}`,
+
   // ---- how this works
   howTitle: 'How this works',
   how: [
@@ -585,6 +607,28 @@ const ko: Strings = {
   trainsNone: '서울교통공사 자료는 1~8호선만 포함합니다. 이 노선은 자료에 없습니다.',
   crushRealTitle: '가장 붐비는 열차',
   crushRealBody: (station, direction, percent) => `${station} ${direction}: 정원의 ${percent}%.`,
+
+  // ---- the train screen
+  navTrains: '열차',
+  navPlaces: '장소',
+  navLabel: '화면',
+  pickTitle: '지금 지옥철 시간일까요?',
+  pickHint: '역을 선택하면 알 수 있습니다. 1~8호선.',
+  pickSearch: '내 역',
+  pickNearest: '가장 가까운 역 사용',
+  pickBusy: '또는 붐비는 역부터 보기',
+  verdicts: ['앉아서 갈 수 있음', '서서 가지만 여유', '혼잡', '지옥철'],
+  verdictHeadline: (band, station) =>
+    band === null
+      ? `${station}, 지금은 열차가 없습니다.`
+      : [`${station}, 지금은 앉아서 갈 수 있습니다.`, `${station}, 지금은 괜찮습니다.`, `${station}, 지금 혼잡합니다.`, `${station}, 지금은 지옥철 시간입니다.`][band],
+  trainFull: (percent) => `혼잡도 ${percent}%`,
+  trainNone: '이 시간대에는 열차가 없습니다',
+  easesAt: (time) => `${time}경부터 여유로워집니다.`,
+  worstAt: (time, percent) => `오늘은 ${time}경 가장 붐빕니다 (${percent}%).`,
+  dayKinds: { weekday: '평일', saturday: '토요일', sunday: '일요일' },
+  usualNote: (time, day) => `평소 ${day} ${time} 기준입니다. 서울교통공사의 30분 단위 평균값이며 실시간 정보가 아닙니다.`,
+  trainChart: (direction) => `하루 동안의 열차 혼잡도, ${direction}`,
 
   // ---- how this works
   howTitle: '이 사이트는 이렇게 만들어집니다',

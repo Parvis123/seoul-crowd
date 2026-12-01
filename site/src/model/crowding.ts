@@ -23,6 +23,28 @@ export type DayKind = (typeof DAY_KINDS)[number]
 export type Heading = 'on' | 'back'
 const HEADINGS: Record<string, Heading> = { 하선: 'on', 내선: 'on', 상선: 'back', 외선: 'back' }
 
+/**
+ * How a train feels at a given percentage, as four steps:
+ * 0 you get a seat, 1 standing with room, 2 crowded, 3 a hell train.
+ */
+export type Band = 0 | 1 | 2 | 3
+export const bandOf = (percent: number): Band => (percent < SEATS_FULL ? 0 : percent < 80 ? 1 : percent < 120 ? 2 : 3)
+
+/** What to expect of the trains one way from a station around a given half hour. */
+export type Outlook = {
+  line: Line
+  heading: Heading
+  /** How full the trains are in this half hour, or null when none run. */
+  now: number | null
+  band: Band | null
+  /** When it next drops to "standing with room" or better, if it is worse than that now. */
+  easesAt: string | null
+  /** The fullest half hour of the day and how full it gets. */
+  worstAt: string
+  worst: number
+  values: readonly (number | null)[]
+}
+
 export type Peak = { line: Line; station: Station; heading: Heading; slot: string; percent: number }
 
 /** Every seat taken. Below this, you can sit. */
@@ -85,6 +107,28 @@ export class TrainCrowding {
   /** How full the trains leaving a station one way are in one half hour. */
   at(line: Line, station: Station, heading: Heading, day: DayKind, slot: number | null): number | null {
     return slot === null ? null : (this.through(line, station, heading, day)?.[slot] ?? null)
+  }
+
+  /** Every station the figures cover, busiest gates first. */
+  get stations(): Station[] {
+    return [...new Set(this.known.map((each) => each.station))].sort((a, b) => b.ridership.total() - a.ridership.total())
+  }
+
+  /** What to expect each way on each line at a station, for one kind of day and half hour. */
+  outlooks(station: Station, day: DayKind, slot: number | null): Outlook[] {
+    return station.lines.flatMap((line) =>
+      (['back', 'on'] as const).flatMap((heading): Outlook[] => {
+        const values = this.through(line, station, heading, day)
+        if (!values) return []
+        const now = slot === null ? null : (values[slot] ?? null)
+        let worst = 0
+        values.forEach((value, index) => {
+          if ((value ?? -1) > (values[worst] ?? -1)) worst = index
+        })
+        const eases = now !== null && bandOf(now) >= 2 && slot !== null ? values.findIndex((value, index) => index > slot && value !== null && bandOf(value) < 2) : -1
+        return [{ line, heading, now, band: now === null ? null : bandOf(now), easesAt: eases >= 0 ? this.slots[eases] : null, worstAt: this.slots[worst], worst: values[worst] ?? 0, values }]
+      }),
+    )
   }
 
   /** The fullest half hour for each station and direction on one kind of day, fullest first. */

@@ -35,6 +35,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { formatNumber, formatRange, useLanguage } from '@/lib/i18n'
 import type { LatLng } from '@/model/geo'
 import type { Journey } from '@/model/journey'
+import { isMetro } from '@/model/line'
 import type { Network } from '@/model/network'
 
 // The map library does its heavy work in a background worker, and has to be told where the bundler put it.
@@ -134,9 +135,13 @@ export function CityMap({
     return new Map(all.map((item) => [idOf(item), item]))
   }, [network])
 
-  const stationData = useMemo(() => stationFeatures(network.stations?.stations ?? [], lang), [network.stations, lang])
+  // Only Lines 1 to 8 are drawn: they are the lines the train figures cover.
+  const stationData = useMemo(
+    () => stationFeatures((network.stations?.stations ?? []).filter((station) => station.lines.some(isMetro)), lang),
+    [network.stations, lang],
+  )
   const placeData = useMemo(() => placeFeatures(network, lang, theme, step), [network, lang, theme, step])
-  const routeData = useMemo(() => routeFeatures(network.stations?.routes ?? []), [network.stations])
+  const routeData = useMemo(() => routeFeatures((network.stations?.routes ?? []).filter((route) => isMetro(route.line))), [network.stations])
 
   // ---------- the map itself ----------
 
@@ -341,8 +346,6 @@ export function CityMap({
     mapRef.current?.zoomTo(mapRef.current.getZoom() + by)
   }
 
-  const placed = placeData.features.length
-  const total = network.places.places.length
 
   return (
     <figure>
@@ -430,7 +433,7 @@ export function CityMap({
         )}
       </div>
       <figcaption className="mt-2 text-xs text-muted-foreground">
-        {s.legendPlaces} {s.legendStations} {placed < total && s.placesOnMap(placed, total)}{' '}
+        {s.legendPlaces} {s.legendStations}{' '}
         {basemap.isError && s.mapStreetsFailed}
       </figcaption>
     </figure>

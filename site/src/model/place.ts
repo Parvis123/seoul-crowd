@@ -288,6 +288,11 @@ export class PlaceDirectory {
     this.byCode = new Map(places.map((place) => [place.code, place]))
   }
 
+  /** The same directory with only the places that pass a test. */
+  only(keep: (place: Place) => boolean): PlaceDirectory {
+    return new PlaceDirectory(this.places.filter(keep))
+  }
+
   static fromFile(file: RawPlaceFile): PlaceDirectory {
     const all = file.places
       .filter((raw): raw is RawPlace & { latest: RawReading } => raw.latest !== null)

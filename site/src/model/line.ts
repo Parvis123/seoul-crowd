@@ -121,3 +121,6 @@ export class Line {
     return LINE_IDS.indexOf(this.id)
   }
 }
+
+/** Seoul Metro's Lines 1 to 8, the lines the train crowding figures cover. */
+export const isMetro = (line: Line) => line.digit !== null && line.digit !== '9'

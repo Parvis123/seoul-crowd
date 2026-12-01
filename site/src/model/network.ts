@@ -50,6 +50,17 @@ export class Network {
     return this.placesByStation.get(station.key) ?? []
   }
 
+  private placedOnly: PlaceDirectory | null = null
+
+  /**
+   * The places the site can stand behind: the ones it can put on the map.
+   * The rest have readings but no known position, so they are left out.
+   */
+  get placed(): PlaceDirectory {
+    this.placedOnly ??= this.places.only((place) => this.locationOf(place) !== null)
+    return this.placedOnly
+  }
+
   /** Where a place is. For now only places named after a station have a position. */
   locationOf(place: Place): LatLng | null {
     return this.stationsFor(place).find((station) => station.location)?.location ?? null
