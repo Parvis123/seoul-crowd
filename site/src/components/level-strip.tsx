@@ -4,7 +4,7 @@ import type { PlaceDirectory } from '@/model/place'
 
 /**
  * Every place as one strip, split by the city's crowd level, most crowded
- * first. The counts under it are also the key to the map's colours.
+ * first. The names under it are the key to the colours; hovering a part gives its count.
  * Give a step to show the city's forecast for that many hours ahead.
  */
 export function LevelStrip({ places, step = 0, className = '' }: { places: PlaceDirectory; step?: number; className?: string }) {
@@ -29,11 +29,10 @@ export function LevelStrip({ places, step = 0, className = '' }: { places: Place
             ),
         )}
       </div>
-      <ul aria-hidden="true" className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        {counts.map(({ level, count }) => (
-          <li key={level.rank} className={`flex items-center gap-1.5 ${count === 0 ? 'text-muted-foreground' : ''}`}>
+      <ul aria-hidden="true" className="mt-2.5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm">
+        {counts.map(({ level }) => (
+          <li key={level.rank} className="flex items-center gap-1.5 text-muted-foreground">
             <span className={`size-2 rounded-full ${LEVEL_DOT[level.rank]}`} />
-            <span className="font-medium tabular-nums">{count}</span>
             {name(level.korean)}
           </li>
         ))}

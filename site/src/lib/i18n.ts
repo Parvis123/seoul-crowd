@@ -14,13 +14,17 @@ const en = {
   themeSystem: 'System',
 
   asOf: (time: string) => `${time} in Seoul`,
-  headlineCrowded: (count: number) =>
-    count === 1 ? '1 place in Seoul is crowded right now.' : `${count} places in Seoul are crowded right now.`,
-  headlineNearly: (count: number) =>
-    count === 1
-      ? 'Nowhere in Seoul is crowded, but 1 place is slightly crowded.'
-      : `Nowhere in Seoul is crowded, but ${count} places are slightly crowded.`,
-  headlineNone: 'Nowhere in Seoul is crowded right now.',
+  // Each headline has a few wordings; one is chosen per visit.
+  headlineCrowded: [
+    (place: string) => `${place} is packed right now.`,
+    (place: string) => `${place} is currently crowded.`,
+    (place: string) => `${place} is rammed right now.`,
+  ],
+  headlineCount: (count: number) => `${count} places are packed right now.`,
+  headlineQuiet: ['Business as usual in Seoul.', 'Seoul is quiet right now.'],
+  headlineNight: ['Seoul is sleeping.', 'Seoul is asleep.'],
+  headlineOthers: (count: number) => (count === 1 ? 'So is 1 other place.' : `So are ${count} other places.`),
+  headlineNowhere: 'Nowhere is crowded.',
   levelStripLabel: (parts: string[]) => `Places by crowd level: ${parts.join(', ')}`,
   levelCount: (count: number, level: string) => `${count} ${level.toLowerCase()}`,
 
@@ -78,7 +82,14 @@ const en = {
   easesAt: (time: string) => `Eases around ${time}.`,
   worstAt: (time: string) => `Busiest around ${time}.`,
   usualWords: ['Much quieter than usual', 'Quieter than usual', 'About as busy as usual', 'A little busier than usual', 'Busier than usual', 'Much busier than usual'],
-  showAllPlaces: (count: number) => `Show all ${count} places`,
+  placeSearch: 'Search for a place',
+  placeNone: 'No place by that name.',
+  colPlace: 'Place',
+  colAhead: 'Next 12 hours',
+  colNow: 'Now',
+  pageOf: (page: number, pages: number, count: number) => `Page ${page} of ${pages} · ${count} places`,
+  pagePrevious: 'Previous',
+  pageNext: 'Next',
   aboutLine: 'Train figures are Seoul Metro’s usual levels for each half hour on Lines 1 to 8, not a live count. Place figures are the city’s live estimates from mobile phone data.',
   dayKinds: { weekday: 'weekday', saturday: 'Saturday', sunday: 'Sunday' } as Record<string, string>,
   usualNote: (time: string, day: string) => `${time} on a usual ${day}. Not a live reading.`,
@@ -101,9 +112,12 @@ const ko: Strings = {
   themeSystem: '시스템',
 
   asOf: (time) => `서울 ${time} 기준`,
-  headlineCrowded: (count) => `지금 서울 ${count}곳이 붐빕니다.`,
-  headlineNearly: (count) => `붐비는 곳은 없지만 ${count}곳이 약간 붐빕니다.`,
-  headlineNone: '지금 서울에 붐비는 곳은 없습니다.',
+  headlineCrowded: [(place) => `${place}, 지금 꽉 찼습니다.`, (place) => `${place}, 지금 매우 붐빕니다.`, (place) => `${place}, 발 디딜 틈이 없습니다.`],
+  headlineCount: (count) => `지금 ${count}곳이 꽉 찼습니다.`,
+  headlineQuiet: ['서울은 평소와 같습니다.', '지금 서울은 한산합니다.'],
+  headlineNight: ['서울은 잠들었습니다.', '서울은 자는 중입니다.'],
+  headlineOthers: (count) => `다른 ${count}곳도 붐빕니다.`,
+  headlineNowhere: '붐비는 곳이 없습니다.',
   levelStripLabel: (parts) => `혼잡도별 장소 수: ${parts.join(', ')}`,
   levelCount: (count, level) => `${level} ${count}곳`,
 
@@ -161,7 +175,14 @@ const ko: Strings = {
   easesAt: (time) => `${time}경부터 여유로워집니다.`,
   worstAt: (time) => `${time}경 가장 붐빕니다.`,
   usualWords: ['평소보다 훨씬 한산함', '평소보다 한산함', '평소와 비슷함', '평소보다 조금 붐빔', '평소보다 붐빔', '평소보다 훨씬 붐빔'],
-  showAllPlaces: (count) => `${count}곳 모두 보기`,
+  placeSearch: '장소 검색',
+  placeNone: '해당 이름의 장소가 없습니다.',
+  colPlace: '장소',
+  colAhead: '앞으로 12시간',
+  colNow: '현재',
+  pageOf: (page, pages, count) => `${pages}쪽 중 ${page}쪽 · ${count}곳`,
+  pagePrevious: '이전',
+  pageNext: '다음',
   aboutLine: '열차 혼잡도는 서울교통공사의 1~8호선 30분 단위 평소 수치이며 실시간이 아닙니다. 장소 혼잡도는 서울시가 통신 데이터로 추정한 실시간 값입니다.',
   dayKinds: { weekday: '평일', saturday: '토요일', sunday: '일요일' },
   usualNote: (time, day) => `평소 ${day} ${time} 기준입니다. 실시간 정보가 아닙니다.`,

@@ -1,6 +1,6 @@
 # Seoul crowd: the site
 
-Is it hell-train time at your station? The first screen says how full the trains on Seoul Metro's Lines 1 to 8 usually are right now, each way, and when it eases. A second screen lists how crowded the city's busy places are, most crowded first. The data is collected by the scripts on the `main` branch; this folder is the website that reads it.
+Is it hell-train time at your station? The first screen says how full the trains on Seoul Metro's Lines 1 to 8 usually are right now, each way, and when it eases. A second screen is a table of how crowded the city's busy places are, most crowded first, with the forecast for each. The data is collected by the scripts on the `main` branch; this folder is the website that reads it.
 
 ## Run it
 
@@ -34,7 +34,7 @@ What you are looking at is kept in the address, so any view can be sent to someo
 | Address | Opens |
 |---|---|
 | `?station=사당` | The trains at Sadang |
-| `?view=places` | The list of crowded places |
+| `?view=places` | The table of crowded places |
 | `?view=places&place=POI014` | A place's panel |
 | `?lang=ko` | The site in Korean |
 

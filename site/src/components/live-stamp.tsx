@@ -14,7 +14,7 @@ export function LiveStamp({ places }: { places: PlaceDirectory }) {
   const fresh = minutes < STALE_MINUTES
 
   return (
-    <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground tabular-nums">
+    <p className="flex flex-wrap items-center justify-center gap-x-2 text-muted-foreground tabular-nums">
       <span className="flex items-center gap-1.5 font-medium text-foreground">
         <span className="relative flex size-2" aria-hidden="true">
           {fresh && <span className="absolute inline-flex size-full animate-ping rounded-full bg-level-0 opacity-60 motion-reduce:hidden" />}
