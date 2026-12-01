@@ -4,9 +4,12 @@
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "@fontsource/barlow-condensed/700.css";
 @import "@fontsource/do-hyeon";
+@import "@fontsource/bungee/400.css";
+@import "@fontsource/black-han-sans";
 
 /* Styles for the English page only, such as the larger sizes its narrow headline face needs. */
 @custom-variant en (&:lang(en));
+@custom-variant ko (&:lang(ko));
 
 @custom-variant dark (&:is(.dark *));
 
@@ -167,6 +170,16 @@
     font-weight: 700;
     font-synthesis: none;
     letter-spacing: 0.005em;
+    }
+  /* The site's name: blocky sign lettering in English, and a heavy Korean face to match it. */
+  .font-wordmark {
+    font-family: 'Bungee', 'Black Han Sans', sans-serif;
+    font-weight: 400;
+    font-synthesis: none;
+    line-height: 1;
+    }
+  .font-wordmark:lang(ko) {
+    font-family: 'Black Han Sans', sans-serif;
     }
   /* Korean headlines are Do Hyeon throughout, numbers and Latin letters included. */
   .font-display:lang(ko) {

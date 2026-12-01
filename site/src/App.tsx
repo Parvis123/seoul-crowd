@@ -66,7 +66,7 @@ function App() {
               event.preventDefault()
               setAddress({ view: null, station: null, place: null }, { push: true })
             }}
-            className="shrink-0 rounded-full border px-2.5 py-1 font-display text-base whitespace-nowrap transition-colors hover:bg-accent en:text-lg sm:px-4 sm:text-xl sm:en:text-2xl"
+            className="font-wordmark shrink-0 text-base whitespace-nowrap transition-opacity hover:opacity-75 sm:text-2xl ko:text-xl sm:ko:text-3xl"
           >
             {s.title}
           </a>
