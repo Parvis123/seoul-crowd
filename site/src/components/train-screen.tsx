@@ -35,7 +35,7 @@ function DirectionCard({ outlook, station, directory, slot, slots }: { outlook: 
       </p>
       <p className="mt-4 flex items-center gap-2.5">
         {outlook.band !== null && <span className={`size-3 rounded-full ${LEVEL_DOT[outlook.band]}`} aria-hidden="true" />}
-        <span className="font-display text-3xl">{outlook.band === null ? s.trainNone : s.verdicts[outlook.band]}</span>
+        <span className="font-display text-3xl en:text-4xl">{outlook.band === null ? s.trainNone : s.verdicts[outlook.band]}</span>
       </p>
       <p className="mt-1 text-sm text-muted-foreground tabular-nums">
         {outlook.easesAt ? s.easesAt(outlook.easesAt) : s.worstAt(outlook.worstAt)}

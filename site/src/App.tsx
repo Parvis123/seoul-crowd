@@ -1,4 +1,4 @@
-import { TriangleAlert } from 'lucide-react'
+import { MapPin, TrainFront, TriangleAlert } from 'lucide-react'
 import { Suspense, lazy, useEffect } from 'react'
 
 import { useNetwork, usePlaces, useStations } from '@/api/queries'
@@ -59,9 +59,18 @@ function App() {
   return (
     <>
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
-        <header className="flex items-center justify-between gap-3">
-          <p className="font-display text-xl">{s.title}</p>
-          <div className="flex shrink-0 items-center gap-2">
+        <header className="flex items-center justify-between gap-2">
+          <a
+            href={import.meta.env.BASE_URL}
+            onClick={(event) => {
+              event.preventDefault()
+              setAddress({ view: null, station: null, place: null }, { push: true })
+            }}
+            className="shrink-0 rounded-full border px-2.5 py-1 font-display text-base whitespace-nowrap transition-colors hover:bg-accent en:text-lg sm:px-4 sm:text-xl sm:en:text-2xl"
+          >
+            {s.title}
+          </a>
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <ToggleGroup
               type="single"
               variant="outline"
@@ -70,11 +79,13 @@ function App() {
               onValueChange={(next) => next && setAddress({ view: next === 'places' ? 'places' : null, place: null })}
               aria-label={s.navLabel}
             >
-              <ToggleGroupItem value="trains" className="px-3">
-                {s.navTrains}
+              <ToggleGroupItem value="trains" aria-label={s.navTrains} className="px-2.5 sm:px-3">
+                <TrainFront />
+                <span className="max-sm:hidden">{s.navTrains}</span>
               </ToggleGroupItem>
-              <ToggleGroupItem value="places" className="px-3">
-                {s.navPlaces}
+              <ToggleGroupItem value="places" aria-label={s.navPlaces} className="px-2.5 sm:px-3">
+                <MapPin />
+                <span className="max-sm:hidden">{s.navPlaces}</span>
               </ToggleGroupItem>
             </ToggleGroup>
             <LanguageToggle />
