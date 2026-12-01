@@ -109,17 +109,17 @@ export function TrainScreen({ network, station, onChoose }: { network: Network; 
     )
   }
 
-  // The same search in two sizes: the centre of the first page, and a quiet bar once a station is chosen.
+  // The same search on both pages. On the first it takes the focus; once a station is chosen the location button tucks inside it.
   const picker = (hero: boolean) => (
-    <div className={hero ? 'flex flex-col items-center gap-3' : 'flex flex-wrap items-start gap-2'}>
+    <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-3">
       <form
-        className={`relative w-full ${hero ? '' : 'max-w-sm'}`}
+        className="relative w-full"
         onSubmit={(event) => {
           event.preventDefault()
           if (matches[0]) choose(matches[0])
         }}
       >
-        <Search className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground ${hero ? 'left-4 size-5' : 'left-3 size-4'}`} aria-hidden="true" />
+        <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <Input
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -128,8 +128,13 @@ export function TrainScreen({ network, station, onChoose }: { network: Network; 
           autoFocus={hero}
           autoComplete="off"
           enterKeyHint="search"
-          className={hero ? 'h-14 rounded-xl pl-12 text-lg md:text-lg' : 'pl-9'}
+          className={`h-14 rounded-xl pl-12 text-lg md:text-lg ${hero ? '' : 'pr-14'}`}
         />
+        {!hero && (
+          <Button type="button" variant="ghost" size="icon" onClick={nearest} aria-label={s.pickNearest} title={s.pickNearest} className="absolute top-1/2 right-2 -translate-y-1/2">
+            <LocateFixed />
+          </Button>
+        )}
         {matches.length > 0 && (
           <ul className="absolute inset-x-0 top-full z-10 mt-1 rounded-lg border bg-popover p-1 text-left shadow-md">
             {matches.map((each) => (
@@ -151,10 +156,12 @@ export function TrainScreen({ network, station, onChoose }: { network: Network; 
           </ul>
         )}
       </form>
-      <Button variant={hero ? 'ghost' : 'outline'} onClick={nearest}>
-        <LocateFixed />
-        {s.pickNearest}
-      </Button>
+      {hero && (
+        <Button variant="ghost" onClick={nearest}>
+          <LocateFixed />
+          {s.pickNearest}
+        </Button>
+      )}
     </div>
   )
 
@@ -188,8 +195,8 @@ export function TrainScreen({ network, station, onChoose }: { network: Network; 
   return (
     <section className="mt-8 sm:mt-10">
       {picker(false)}
-      <h1 className={`mt-8 ${HEADLINE}`}>{s.verdictHeadline(worstBand, known.name(lang))}</h1>
-      <p className="mt-4 max-w-2xl text-pretty break-keep text-muted-foreground">{s.usualNote(clock, s.dayKinds[day])}</p>
+      <h1 className={`mx-auto mt-10 text-center ${HEADLINE}`}>{s.verdictHeadline(worstBand, known.name(lang))}</h1>
+      <p className="mt-4 text-center text-pretty break-keep text-muted-foreground">{s.usualNote(clock, s.dayKinds[day])}</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {outlooks.map((outlook) => (
           <DirectionCard key={`${outlook.line.id}-${outlook.heading}`} outlook={outlook} station={known} directory={directory} slot={slot} slots={crowding.slots} />
