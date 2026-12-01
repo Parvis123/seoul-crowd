@@ -1,4 +1,4 @@
-import { LocateFixed } from 'lucide-react'
+import { LocateFixed, Search } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -109,12 +109,29 @@ export function TrainScreen({ network, station, onChoose }: { network: Network; 
     )
   }
 
-  const picker = (
-    <div className="flex flex-wrap items-start gap-2">
-      <div className="relative w-full max-w-sm">
-        <Input value={text} onChange={(event) => setText(event.target.value)} placeholder={s.pickSearch} aria-label={s.pickSearch} />
+  // The same search in two sizes: the centre of the first page, and a quiet bar once a station is chosen.
+  const picker = (hero: boolean) => (
+    <div className={hero ? 'flex flex-col items-center gap-3' : 'flex flex-wrap items-start gap-2'}>
+      <form
+        className={`relative w-full ${hero ? '' : 'max-w-sm'}`}
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (matches[0]) choose(matches[0])
+        }}
+      >
+        <Search className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground ${hero ? 'left-4 size-5' : 'left-3 size-4'}`} aria-hidden="true" />
+        <Input
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder={s.pickSearch}
+          aria-label={s.pickSearch}
+          autoFocus={hero}
+          autoComplete="off"
+          enterKeyHint="search"
+          className={hero ? 'h-14 rounded-xl pl-12 text-lg md:text-lg' : 'pl-9'}
+        />
         {matches.length > 0 && (
-          <ul className="absolute inset-x-0 top-full z-10 mt-1 rounded-lg border bg-popover p-1 shadow-md">
+          <ul className="absolute inset-x-0 top-full z-10 mt-1 rounded-lg border bg-popover p-1 text-left shadow-md">
             {matches.map((each) => (
               <li key={each.key}>
                 <button
@@ -133,8 +150,8 @@ export function TrainScreen({ network, station, onChoose }: { network: Network; 
             ))}
           </ul>
         )}
-      </div>
-      <Button variant="outline" onClick={nearest}>
+      </form>
+      <Button variant={hero ? 'ghost' : 'outline'} onClick={nearest}>
         <LocateFixed />
         {s.pickNearest}
       </Button>
@@ -144,12 +161,12 @@ export function TrainScreen({ network, station, onChoose }: { network: Network; 
   const known = station && covered.includes(station) ? station : null
   if (!known) {
     return (
-      <section className="mt-10 sm:mt-14">
+      <section className="mx-auto flex min-h-[62svh] max-w-xl flex-col items-center justify-center py-10 text-center">
         <h1 className={HEADLINE}>{s.pickTitle}</h1>
-        <p className="mt-4 mb-6 text-muted-foreground">{s.pickHint}</p>
-        {picker}
-        <p className="mt-8 text-sm text-muted-foreground">{s.pickBusy}</p>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <p className="mt-4 mb-8 text-muted-foreground">{s.pickHint}</p>
+        <div className="w-full">{picker(true)}</div>
+        <p className="mt-10 text-sm text-muted-foreground">{s.pickBusy}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
           {covered.slice(0, 8).map((each) => (
             <Button key={each.key} variant="secondary" size="sm" onClick={() => choose(each)}>
               {each.name(lang)}
@@ -170,7 +187,7 @@ export function TrainScreen({ network, station, onChoose }: { network: Network; 
 
   return (
     <section className="mt-8 sm:mt-10">
-      {picker}
+      {picker(false)}
       <h1 className={`mt-8 ${HEADLINE}`}>{s.verdictHeadline(worstBand, known.name(lang))}</h1>
       <p className="mt-4 max-w-2xl text-pretty break-keep text-muted-foreground">{s.usualNote(clock, s.dayKinds[day])}</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
