@@ -42,7 +42,7 @@ export const LAYER = {
   topPlaceNames: 'crowd-place-names-top',
   placeNames: 'crowd-place-names',
 } as const
-export const PLACE_LAYERS = [LAYER.glow, LAYER.rings, LAYER.topPlaceNames, LAYER.placeNames]
+export const PLACE_LAYERS = [LAYER.rings, LAYER.topPlaceNames, LAYER.placeNames]
 export const STATION_LAYERS = [LAYER.routes, LAYER.stations, LAYER.stationNames]
 
 // The crowd-level colours as the map library needs them. It cannot read the oklch()
@@ -111,8 +111,6 @@ export function stationFeatures(stations: readonly Station[], lang: Lang) {
 /** One point for each place that has a position, coloured by its crowd level. */
 /** The place rings. Give a step to draw them as the city expects them that many hours ahead. */
 export function placeFeatures(network: Network, lang: Lang, theme: Theme, step = 0) {
-  // Sizes are always measured against the biggest crowd right now, so a ring grows and shrinks as the forecast plays.
-  const most = network.places.mostPeople?.people ?? 1
   // Most people first, so big rings are drawn under small ones.
   const features = network.places.byPeople.flatMap((place): Feature[] => {
     const location = network.locationOf(place)
@@ -126,7 +124,7 @@ export function placeFeatures(network: Network, lang: Lang, theme: Theme, step =
           name: place.name(lang),
           color: LEVEL_HEX[theme][place.expected(step).level.rank],
           order: 0,
-          r: 5 + 12 * Math.sqrt(Math.min(1.6, place.expected(step).people / most)),
+          r: 6.5, // every place the same size
         },
       },
     ]
@@ -199,12 +197,6 @@ export function addOverlay(map: MapLibre, theme: Theme) {
     },
   })
   map.addLayer({
-    id: LAYER.glow,
-    type: 'circle',
-    source: SOURCE.places,
-    paint: { 'circle-radius': radius(2.8), 'circle-color': ['get', 'color'], 'circle-blur': 1, 'circle-opacity': dark ? 0.6 : 0.45 },
-  })
-  map.addLayer({
     id: LAYER.stations,
     type: 'circle',
     source: SOURCE.stations,
@@ -220,11 +212,12 @@ export function addOverlay(map: MapLibre, theme: Theme) {
     type: 'circle',
     source: SOURCE.places,
     paint: {
+      // One solid dot for each place. Its colour is the crowd level and nothing else varies,
+      // so the map reads at a glance. The edge in the map's own colour keeps neighbours apart.
       'circle-radius': radius(),
       'circle-color': ['get', 'color'],
-      'circle-opacity': 0.14,
-      'circle-stroke-color': ['get', 'color'],
-      'circle-stroke-width': 1.75,
+      'circle-stroke-color': dark ? '#0d1220' : '#ffffff',
+      'circle-stroke-width': 2,
     },
   })
   map.addLayer({

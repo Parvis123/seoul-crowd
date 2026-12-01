@@ -31,7 +31,6 @@ import {
 import { ForecastScrubber } from '@/components/map/forecast-scrubber'
 import { MAP_SIZE } from '@/components/page-skeleton'
 import { Button } from '@/components/ui/button'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { formatNumber, formatRange, useLanguage } from '@/lib/i18n'
 import type { LatLng } from '@/model/geo'
 import type { Journey } from '@/model/journey'
@@ -120,7 +119,6 @@ export function CityMap({
   // Goes up each time a style finishes loading, which is when this site's layers have to be added again.
   const [styleLoads, setStyleLoads] = useState(0)
   const [failed] = useState(() => !canDraw())
-  const [layers, setLayers] = useState(['places', 'stations'])
   const [hover, setHover] = useState<{ item: Item; left: number; top: number } | null>(null)
 
   const style = useMemo(
@@ -307,9 +305,10 @@ export function CityMap({
     if (!map || styleLoads === 0) return
     const show = (ids: string[], on: boolean) =>
       ids.forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'))
-    show(PLACE_LAYERS, layers.includes('places'))
-    show(STATION_LAYERS, layers.includes('stations'))
-  }, [styleLoads, layers])
+    // The subway lines and stations belong to the Trains screen. Here they would only bury the places.
+    show(PLACE_LAYERS, true)
+    show(STATION_LAYERS, false)
+  }, [styleLoads])
 
   const selectedId = selected ? idOf(selected) : null
   useEffect(() => {
@@ -359,27 +358,6 @@ export function CityMap({
             {s.mapUnavailable}
           </div>
         )}
-
-        {/* What is drawn */}
-        <ToggleGroup
-          type="multiple"
-          variant="outline"
-          size="sm"
-          spacing={0}
-          value={layers}
-          onValueChange={setLayers}
-          aria-label={s.layersLabel}
-          className="absolute top-3 left-3 rounded-lg bg-card"
-        >
-          <ToggleGroupItem value="places" className="gap-1.5 px-2.5">
-            <span className="size-2.5 rounded-full border-[1.5px] border-current" aria-hidden="true" />
-            {s.layerPlaces}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="stations" className="gap-1.5 px-2.5">
-            <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-            {s.layerStations}
-          </ToggleGroupItem>
-        </ToggleGroup>
 
         <div className="absolute top-3 right-3 flex flex-col gap-1.5">
           <Button variant="outline" size="icon-sm" className="bg-card" onClick={() => zoom(1)} aria-label={s.zoomIn}>
@@ -433,7 +411,7 @@ export function CityMap({
         )}
       </div>
       <figcaption className="mt-2 text-xs text-muted-foreground">
-        {s.legendPlaces} {s.legendStations}{' '}
+        {s.legendPlaces}{' '}
         {basemap.isError && s.mapStreetsFailed}
       </figcaption>
     </figure>

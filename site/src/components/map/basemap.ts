@@ -93,13 +93,18 @@ const LABEL: Record<Lang, Json> = {
   ko: ['coalesce', ['get', 'name:nonlatin'], ['get', 'name']],
 }
 
-// Road numbers, one-way arrows and airport icons are for drivers; here they only crowd the marks.
-const CLUTTER = /shield|oneway|highway_name_motorway|airport/
+// The map is a backdrop for a few dozen dots, so it keeps only what places them: the river,
+// the main roads and the names of districts. Buildings, paths, railways, road names and
+// numbers, and the smallest place names all go.
+const CLUTTER = /shield|oneway|airport|aeroway|^building$|pier|highway_path|^railway|highway[_-]name|_other$|_village$|boundary_state|boundary_3|waterway_line_label/
+/** Side streets come in only once the reader has zoomed well in. */
+const SIDE_STREETS_FROM_ZOOM = 13.5
 
 /** OpenFreeMap's style, recoloured for the theme, with labels in one language and the driving clutter removed. */
 export function styleFor(source: StyleSpecification, theme: Theme, lang: Lang): StyleSpecification {
   const layers = source.layers.filter((layer) => !CLUTTER.test(layer.id)).map((layer) => {
     const next = { ...layer } as Record<string, unknown>
+    if (layer.id === 'highway_minor') next.minzoom = SIDE_STREETS_FROM_ZOOM
     if ('paint' in layer && layer.paint) {
       next.paint = Object.fromEntries(
         Object.entries(layer.paint).map(([property, value]) => [
