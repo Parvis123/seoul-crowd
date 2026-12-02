@@ -45,6 +45,6 @@ The built site is a progressive web app: a browser can install it like an app, a
 
 ## What the numbers leave out
 
-- **Places:** the head count is the city's estimate from mobile phone data and includes residents at home, so each place is also compared with its own usual for the hour.
+- **Places:** the head count is the city's estimate from mobile phone data and includes residents at home, so each place is also compared with its own usual for the hour. In a place's week, a square's colour is the crowd level the city has most often given that hour so far, and its brightness is how busy the hour is for that place. Both rest on the days collected so far, so they firm up with time.
 - **Only what the data supports is shown.** Lines outside Seoul Metro's 1 to 8 have no train figures, so their stations are left out.
 - **Train crowding** is Seoul Metro's average for each half hour on Lines 1 to 8, published a few times a year. It is a usual day, not this moment.

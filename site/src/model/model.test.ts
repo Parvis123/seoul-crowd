@@ -259,6 +259,42 @@ describe('a place against its forecast and its usual', () => {
   })
 })
 
+describe('a place\'s week', () => {
+  // Quiet all week except Saturday evening, which the city rates crowded.
+  const grid: (number | null)[][] = Array.from({ length: 7 }, () => new Array(24).fill(1000))
+  const levels: (number | null)[][] = Array.from({ length: 7 }, () => new Array(24).fill(0))
+  grid[5][18] = 9000
+  grid[5][19] = 5000
+  grid[0][3] = null // nothing recorded yet at three on a Monday morning
+  levels[5][18] = 3
+  levels[5][19] = 2
+  levels[0][3] = null
+  const raw = { name: '성수', label: 'Seongsu', code: 'WEEK', readings: 1, first_reading: '2026-11-22 10:00', latest: { time: '2026-11-23 18:00', level: '여유', min: 900, max: 1100 }, grid }
+  const withLevels = PlaceDirectory.fromFile({ generated_at: '', level_names: ['여유', '보통', '약간 붐빔', '붐빔'], places: [{ ...raw, levels }] }).get('WEEK')!
+  const older = PlaceDirectory.fromFile({ generated_at: '', places: [raw] }).get('WEEK')!
+
+  it('reads the level the city usually gives each hour', () => {
+    expect(withLevels.usualLevels![5][18]).toBe(CrowdLevel.crowded)
+    expect(withLevels.usualLevels![5][19]!.korean).toBe('약간 붐빔')
+    expect(withLevels.usualLevels![2][9]!.rank).toBe(0)
+    expect(withLevels.usualLevels![0][3]).toBeNull()
+  })
+
+  it('goes without the levels when the file is an older one', () => {
+    expect(older.usualLevels).toBeNull()
+  })
+
+  it('finds the busiest hour of the week', () => {
+    expect(withLevels.busiestHour).toEqual({ day: 5, hour: 18 })
+  })
+
+  it('measures an hour against the place\'s own quietest and busiest', () => {
+    expect(withLevels.weekShare(1000)).toBe(0)
+    expect(withLevels.weekShare(9000)).toBe(1)
+    expect(withLevels.weekShare(5000)).toBe(0.5)
+  })
+})
+
 // ---------- drawing the lines ----------
 
 describe('the order of stops along a line', () => {

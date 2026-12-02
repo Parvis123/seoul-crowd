@@ -26,9 +26,16 @@ type RawPlace = {
   /** The usual number of people at this hour on earlier days of the same kind, and how many days that rests on. */
   usual?: { people: number; days: number } | null
   grid: (number | null)[][] // [weekday, Monday first][hour] = average people
+  /** [weekday][hour] = the crowd level the city most often gives then, as a place in the file's `level_names`. Older files lack it. */
+  levels?: (number | null)[][]
 }
 
-export type RawPlaceFile = { generated_at: string; places: RawPlace[] }
+export type RawPlaceFile = {
+  generated_at: string
+  /** The city's words for its crowd levels, in the order the `levels` grids count them. */
+  level_names?: string[]
+  places: RawPlace[]
+}
 
 // ---------- the city's crowd level ----------
 
@@ -112,17 +119,27 @@ export class Place {
   readonly usual: { people: number; days: number } | null
   /** An average over fewer earlier days than this says too little to call anything unusual. */
   static readonly USUAL_NEEDS_DAYS = 3
+  /**
+   * The crowd level the city most often gives for each [weekday, Monday first][hour], or null where
+   * nothing is recorded yet. Null altogether when the file is an older one without them.
+   */
+  readonly usualLevels: readonly (readonly (CrowdLevel | null)[])[] | null
+  /** The fewest and the most people recorded in any hour of the week. */
+  private readonly weekRange: { quietest: number; busiest: number }
   private readonly names: Record<Lang, string>
   private readonly terms: string[]
   private readonly koreanInitials: string
 
-  constructor(raw: RawPlace & { latest: RawReading & RawNow }) {
+  constructor(raw: RawPlace & { latest: RawReading & RawNow }, levelNames: readonly string[] = []) {
     this.code = raw.code
     this.names = { ko: raw.name, en: tidy(raw.label) }
     this.level = CrowdLevel.from(raw.latest.level)
     this.range = { min: raw.latest.min, max: raw.latest.max }
     this.time = raw.latest.time
     this.grid = raw.grid
+    const recorded = raw.grid.flat().filter((value): value is number => value !== null)
+    this.weekRange = { quietest: Math.min(...recorded), busiest: Math.max(...recorded) }
+    this.usualLevels = raw.levels?.map((row) => row.map((index) => (index === null || levelNames[index] === undefined ? null : CrowdLevel.from(levelNames[index])))) ?? null
     this.forecast = (raw.latest.forecast ?? []).map((hour) => new ForecastHour(hour))
     this.usual = raw.usual ?? null
     this.terms = [raw.name, raw.label].map(fold)
@@ -174,9 +191,30 @@ export class Place {
     return Date.UTC(y, mo - 1, d, h, mi) / 60000
   }
 
-  /** The most people recorded in any hour of the week. */
-  get weekPeak(): number {
-    return Math.max(0, ...this.grid.flat().filter((value): value is number => value !== null))
+  /** The busiest hour of the week so far, or null with nothing recorded. */
+  get busiestHour(): { day: number; hour: number } | null {
+    let best: { day: number; hour: number } | null = null
+    let most = -1
+    for (const [day, row] of this.grid.entries()) {
+      for (const [hour, people] of row.entries()) {
+        if (people !== null && people > most) {
+          most = people
+          best = { day, hour }
+        }
+      }
+    }
+    return best
+  }
+
+  /**
+   * Where a number of people sits between this place's quietest and busiest
+   * hour of the week: 0 at the quietest, 1 at the busiest. A place's week is
+   * measured against itself, because a quiet hour in Gangnam holds more people
+   * than a busy one in a park.
+   */
+  weekShare(people: number): number {
+    const { quietest, busiest } = this.weekRange
+    return busiest > quietest ? Math.min(1, Math.max(0, (people - quietest) / (busiest - quietest))) : 1
   }
 
   /** How well a search fits this place. See `matchScore`. */
@@ -209,7 +247,7 @@ export class PlaceDirectory {
   static fromFile(file: RawPlaceFile): PlaceDirectory {
     const all = file.places
       .filter((raw): raw is RawPlace & { latest: RawReading } => raw.latest !== null)
-      .map((raw) => new Place(raw))
+      .map((raw) => new Place(raw, file.level_names))
     // A place the collector could not reach keeps an old reading. Leave those out.
     const newest = Math.max(...all.map((place) => place.minutes))
     return new PlaceDirectory(all.filter((place) => newest - place.minutes <= 90))

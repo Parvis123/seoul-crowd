@@ -1,5 +1,7 @@
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
 
+import { LEVEL_DOT } from '@/components/level-colors'
+import { LevelKey } from '@/components/level-key'
 import { formatPeople, useLanguage } from '@/lib/i18n'
 import type { Place } from '@/model/place'
 import { seoulTime } from '@/model/seoul-time'
@@ -10,7 +12,10 @@ type Cell = { day: number; hour: number }
 const same = (a: Cell | null, b: Cell) => a?.day === b.day && a.hour === b.hour
 
 /**
- * One square per hour of the week. Brighter means busier, like lit windows.
+ * One square per hour of the week. Its colour is the crowd level the city
+ * usually gives that hour, the same colours as everywhere else on the site,
+ * and it is brighter the busier the hour is for this place. With a file too
+ * old to carry the levels, the squares are one colour and only the brightness speaks.
  *
  * The squares are small, so nothing depends on hitting one exactly: the whole
  * grid is one surface, each square's target runs edge to edge with its
@@ -19,7 +24,8 @@ const same = (a: Cell | null, b: Cell) => a?.day === b.day && a.hour === b.hour
  */
 export function WeekGrid({ place }: { place: Place }) {
   const { lang, s } = useLanguage()
-  const max = place.weekPeak
+  const levels = place.usualLevels
+  const busiest = place.busiestHour
   const now: Cell = seoulTime()
   // What the pointer or keyboard is on, and what a tap has pinned. The readout follows the first, then the second, then "now".
   const [pointed, setPointed] = useState<Cell | null>(null)
@@ -28,6 +34,16 @@ export function WeekGrid({ place }: { place: Place }) {
   const active = pointed ?? held ?? now
 
   const value = place.grid[active.day]?.[active.hour] ?? null
+  const level = levels?.[active.day]?.[active.hour] ?? null
+
+  // The quietest hour of this place's week is drawn faint and the busiest at full strength.
+  const paint = (people: number, day: number, hour: number) => {
+    const usual = levels?.[day]?.[hour]
+    const share = place.weekShare(people)
+    return usual
+      ? `color-mix(in oklab, var(--level-${usual.rank}) ${Math.round(38 + 62 * share)}%, transparent)`
+      : `color-mix(in oklab, var(--heat) ${Math.round(10 + 90 * share)}%, transparent)`
+  }
   const time = `${s.daysLong[active.day]} ${s.hour(active.hour)}`
 
   // Which square is under a point on screen. Works for a finger dragged across, where no square gets its own events.
@@ -59,13 +75,21 @@ export function WeekGrid({ place }: { place: Place }) {
 
   return (
     <div>
-      {/* The readout. It keeps its height, so the grid never shifts as it changes. */}
-      <p className="mb-3 flex items-baseline justify-between gap-3 rounded-lg bg-muted/60 px-3 py-2 text-sm" aria-hidden="true">
-        <span className="font-medium">{time}</span>
-        <span className="text-muted-foreground tabular-nums">
-          {value === null ? s.noReading : s.aboutPeople(formatPeople(lang, value))}
-        </span>
-      </p>
+      {busiest && <p className="-mt-1 mb-3 text-sm text-muted-foreground">{s.weekBusiest(s.daysLong[busiest.day], s.hour(busiest.hour))}</p>}
+
+      {/* The readout: the hour being read, its usual level, and the people under it. It keeps its height, so the grid never shifts as it changes. */}
+      <div className="mb-3 rounded-lg bg-muted/60 px-3 py-2 text-sm" aria-hidden="true">
+        <p className="flex items-baseline justify-between gap-3">
+          <span className="font-medium">{time}</span>
+          {level && value !== null && (
+            <span className="flex items-center gap-1.5">
+              <span className={`size-2 rounded-full ${LEVEL_DOT[level.rank]}`} />
+              {s.levels[level.korean] ?? level.korean}
+            </span>
+          )}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">{value === null ? s.noReading : s.aboutPeople(formatPeople(lang, value))}</p>
+      </div>
 
       <div
         ref={grid}
@@ -92,6 +116,8 @@ export function WeekGrid({ place }: { place: Place }) {
               const cell = { day, hour }
               const label = `${s.daysLong[day]} ${s.hour(hour)}`
               const isActive = same(active, cell)
+              const usual = levels?.[day]?.[hour]
+              const count = people === null ? null : formatPeople(lang, people)
               return (
                 <button
                   key={hour}
@@ -101,7 +127,7 @@ export function WeekGrid({ place }: { place: Place }) {
                   data-hour={hour}
                   // One stop for the Tab key. The arrow keys move within the grid.
                   tabIndex={isActive ? 0 : -1}
-                  aria-label={people === null ? s.cellEmpty(label) : s.cellPeople(label, formatPeople(lang, people))}
+                  aria-label={count === null ? s.cellEmpty(label) : usual ? s.cellLevel(label, s.levels[usual.korean] ?? usual.korean, count) : s.cellPeople(label, count)}
                   aria-selected={same(held, cell)}
                   onClick={() => setHeld(same(held, cell) ? null : cell)}
                   onFocus={() => setPointed(cell)}
@@ -123,7 +149,7 @@ export function WeekGrid({ place }: { place: Place }) {
                     style={
                       people === null
                         ? undefined
-                        : { background: `color-mix(in oklab, var(--heat) ${Math.round(12 + 88 * (max ? people / max : 0))}%, transparent)` }
+                        : { background: paint(people, day, hour) }
                     }
                   />
                 </button>
@@ -144,6 +170,7 @@ export function WeekGrid({ place }: { place: Place }) {
           </span>
         ))}
       </div>
+      {levels && <LevelKey className="mt-3 justify-end gap-x-4 text-xs" />}
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { LEVEL_DOT } from '@/components/level-colors'
+import { LevelKey } from '@/components/level-key'
 import { useLanguage } from '@/lib/i18n'
 import type { PlaceDirectory } from '@/model/place'
 
@@ -28,14 +29,7 @@ export function LevelStrip({ places, className = '' }: { places: PlaceDirectory;
             ),
         )}
       </div>
-      <ul aria-hidden="true" className="mt-2.5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm">
-        {counts.map(({ level }) => (
-          <li key={level.rank} className="flex items-center gap-1.5 text-muted-foreground">
-            <span className={`size-2 rounded-full ${LEVEL_DOT[level.rank]}`} />
-            {name(level.korean)}
-          </li>
-        ))}
-      </ul>
+      <LevelKey className="mt-2.5 justify-center gap-x-5 text-sm" />
     </div>
   )
 }

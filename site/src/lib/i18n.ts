@@ -34,10 +34,12 @@ const en = {
 
   panelNow: (range: string) => `About ${range} people`,
   weekTitle: 'The week here',
+  weekBusiest: (day: string, time: string) => `Busiest on ${day}s around ${time}.`,
   cellEmpty: (time: string) => `${time}: no reading yet`,
   noReading: 'No reading yet',
   aboutPeople: (people: string) => `About ${people} people`,
   cellPeople: (time: string, people: string) => `${time}: about ${people} people`,
+  cellLevel: (time: string, level: string, people: string) => `${time}: usually ${level.toLowerCase()}, about ${people} people`,
   days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   daysLong: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
 
@@ -129,10 +131,12 @@ const ko: Strings = {
 
   panelNow: (range) => `약 ${range}`,
   weekTitle: '요일·시간대별 인구',
+  weekBusiest: (day, time) => `${day} ${time}경 가장 붐빕니다.`,
   cellEmpty: (time) => `${time}: 아직 기록 없음`,
   noReading: '아직 기록 없음',
   aboutPeople: (people) => `약 ${people}명`,
   cellPeople: (time, people) => `${time}: 약 ${people}명`,
+  cellLevel: (time, level, people) => `${time}: 평소 ${level}, 약 ${people}명`,
   days: ['월', '화', '수', '목', '금', '토', '일'],
   daysLong: ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'],
 
