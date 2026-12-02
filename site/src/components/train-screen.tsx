@@ -89,10 +89,10 @@ export function TrainScreen({ stationKey, atStart = false }: { stationKey: strin
     <section className="mt-8 sm:mt-10">
       <StationSearch stations={stations} crowding={crowding} hero={false} onChoose={choose} />
       <h1 className={`mx-auto mt-10 text-center ${HEADLINE}`}>{s.verdictHeadline(worstBand, station.name(lang))}</h1>
-      <p className="mt-4 text-center text-pretty break-keep text-muted-foreground">{s.usualNote(seoulTime(now).clock, s.dayKinds[day])}</p>
-      {/* The plain way back to the first screen, for anyone who would not think to tap the site's name. */}
-      <div className="mt-2 flex justify-center">
-        <Button variant="ghost" onClick={() => setAddress({ view: 'home', station: null }, { push: true })} className="h-9 px-3 text-muted-foreground">
+      {/* The note, and the plain way back to the first screen: one under the other on a phone, side by side where there is room. */}
+      <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-center sm:gap-6">
+        <p className="text-center text-pretty break-keep text-muted-foreground">{s.usualNote(seoulTime(now).clock, s.dayKinds[day])}</p>
+        <Button variant="ghost" onClick={() => setAddress({ view: 'home', station: null }, { push: true })} className="h-9 shrink-0 px-3 text-muted-foreground">
           <ArrowLeftRight />
           {s.changeStation}
         </Button>

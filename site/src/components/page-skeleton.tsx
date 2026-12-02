@@ -61,11 +61,11 @@ export function TrainSkeleton() {
       <div className="mt-10">
         <HeadlineOutline wideLines={1} />
       </div>
-      <div className="mt-4">
-        <TextOutline className="w-[min(22rem,80%)]" />
-      </div>
-      <div className="mt-2 flex h-9 items-center justify-center">
-        <Skeleton className="h-4 w-32" />
+      <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-center sm:gap-6">
+        <TextOutline className="w-72 max-w-full" />
+        <div className="flex h-9 items-center">
+          <Skeleton className="h-4 w-32" />
+        </div>
       </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <CardOutline />
