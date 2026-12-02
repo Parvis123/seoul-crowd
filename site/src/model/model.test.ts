@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { Network } from '@/model/network'
-import { TrainCrowding } from '@/model/crowding'
+import { TrainCrowding, bandOf } from '@/model/crowding'
 import type { LatLng } from '@/model/geo'
 import { Line } from '@/model/line'
-import { CrowdLevel, PlaceDirectory, type RawPlaceFile } from '@/model/place'
+import { CrowdLevel, Place, PlaceDirectory, type RawPlaceFile } from '@/model/place'
 import { type RawStop, buildRoutes } from '@/model/route'
 import { Ridership } from '@/model/ridership'
 import { type RawStationFile, StationDirectory } from '@/model/station'
-import { fold, initials, isInitials } from '@/model/text'
+import { fold, initials, isInitials, readQuery } from '@/model/text'
 
 // ---------- small made-up files in the collector's shape ----------
 
@@ -20,16 +19,9 @@ const row = (line: string, station: string, label: string, peak: number, value: 
   label,
   on: hours(peak, value),
   off: hours(peak, value / 2),
-  monthly: [1000, null],
-  weekdays: [1, 2, 3, 4, 5, 6, 7],
 })
 
 const stationFile: RawStationFile = {
-  generated_at: '',
-  month: '2026-10',
-  month_days: 31,
-  months: ['2026-09', '2026-10'],
-  days: { from: '2026-09-25', to: '2026-11-19', count: 56 },
   stations: [
     row('2호선', '홍대입구', 'Hongik Univ.', 18, 9000),
     row('경의선', '홍대입구', 'Hongik Univ.', 18, 500),
@@ -82,7 +74,6 @@ const placeFile: RawPlaceFile = {
 
 const stations = StationDirectory.fromFile(stationFile)
 const places = PlaceDirectory.fromFile(placeFile)
-const network = new Network(places, stations)
 
 // ---------- tests ----------
 
@@ -98,28 +89,26 @@ describe('text', () => {
     expect(isInitials('ㅎㄷ')).toBe(true)
     expect(isInitials('홍대')).toBe(false)
   })
+
+  it('reads a search box, and finds nothing to search for in an empty one', () => {
+    expect(readQuery(' Myeong-dong ')).toEqual({ text: 'myeongdong', initials: null })
+    expect(readQuery('ㅎ ㄷ')?.initials).toBe('ㅎㄷ')
+    expect(readQuery('   ')).toBeNull()
+  })
 })
 
 describe('Ridership', () => {
-  const ridership = new Ridership(hours(18, 100), hours(8, 300), [5, 9, 1, 1, 1, 1, 1], [null, 40])
+  const ridership = new Ridership(hours(18, 100), hours(8, 300))
 
   it('answers for one hour or the whole day', () => {
-    expect(ridership.boardings(18)).toBe(100)
     expect(ridership.total(8)).toBe(310)
     expect(ridership.total()).toBe(100 + 23 * 10 + 300 + 23 * 10)
   })
 
-  it('finds the busiest hour, boarding hour and weekday', () => {
-    expect(ridership.busiestHour).toBe(8)
-    expect(ridership.busiestBoardingHour).toBe(18)
-    expect(ridership.busiestWeekday).toBe(1)
-  })
-
-  it('adds up, keeping a month empty only when every part is', () => {
-    const both = Ridership.combine([ridership, new Ridership(hours(18, 1), hours(18, 1), null, [null, 2])])
-    expect(both.boardings(18)).toBe(101)
-    expect(both.monthly).toEqual([null, 42])
-    expect(both.weekdays).toEqual([5, 9, 1, 1, 1, 1, 1])
+  it('adds several sets of gates together', () => {
+    const both = Ridership.combine([ridership, new Ridership(hours(18, 1), hours(18, 1))])
+    expect(both.on[18]).toBe(101)
+    expect(both.total(18)).toBe(101 + 11)
   })
 })
 
@@ -127,8 +116,7 @@ describe('StationDirectory', () => {
   it('makes one station of several lines and adds their gates together', () => {
     const hongdae = stations.get('홍대입구')!
     expect(hongdae.lines.map((line) => line.id)).toEqual(['2', 'gj', 'arex'])
-    expect(hongdae.ridership.boardings(18)).toBe(11500)
-    expect(hongdae.mainLine.id).toBe('2')
+    expect(hongdae.ridership.on[18]).toBe(11500)
   })
 
   it('files railway names under the line passengers know', () => {
@@ -154,32 +142,31 @@ describe('StationDirectory', () => {
     expect(stations.get('명동')!.location).toBeNull()
   })
 
-  it('counts a line\'s boardings at its own gates', () => {
-    const line2 = stations.lineSummaries(null).find((summary) => summary.line.id === '2')!
-    expect(line2.stations).toBe(3)
-    expect(line2.top.key).toBe('홍대입구')
-    expect(line2.on[18]).toBe(15010) // the peak hour at Hongdae and Hapjeong, plus an ordinary hour at Sinchon
-  })
-
-  it('ranks the stations on a line by the whole station, not by whose gates people used', () => {
-    const hapjeong = stations.get('합정')!
-    const gongdeok = stations.get('공덕')!
-    const line6 = stations.lineSummaries(null).find((summary) => summary.line.id === '6')!
-    // Line 6's own gates are busier at Gongdeok, yet Hapjeong is the busier station.
-    expect(gongdeok.gatesOn(line6.line)!.total()).toBeGreaterThan(hapjeong.gatesOn(line6.line)!.total())
-    expect(line6.top.key).toBe('합정')
-    expect(line6.topCount).toBe(hapjeong.ridership.total())
-    expect(line6.next.map((station) => station.key)).toEqual(['연신내', '공덕'])
-  })
-
   it('knows a line stops at a station even when it has no gates of its own there', () => {
-    const yeonsinnae = stations.get('연신내')!
-    const line6 = stations.lineSummaries(null).find((summary) => summary.line.id === '6')!
-    expect(yeonsinnae.lines.map((line) => line.id)).toEqual(['3', '6'])
-    expect(yeonsinnae.gatesOn(line6.line)).toBeNull()
-    expect(yeonsinnae.mainLine.id).toBe('3')
-    expect(stations.on(line6.line).map((station) => station.key)).toContain('연신내')
-    expect(line6.stations).toBe(3)
+    // Every tap at Yeonsinnae is filed under Line 3, though Line 6 stops there too.
+    expect(stations.get('연신내')!.lines.map((line) => line.id)).toEqual(['3', '6'])
+  })
+
+  it('finds stations the way people type them', () => {
+    const names = (text: string) => stations.search(text).map((station) => station.name('en'))
+    expect(names('hongdae')).toEqual(['Hongik Univ.'])
+    expect(names('myeongdong')).toEqual(['Myeong-dong'])
+    expect(names('ㅎㄷ')).toEqual(['Hongik Univ.'])
+    expect(names('isu')).toEqual(['Chongshin Univ. (Isu)'])
+    expect(names('zzz')).toEqual([])
+    expect(names('')).toEqual([])
+  })
+
+  it('puts an exact name before a longer one, then the busier station', () => {
+    expect(stations.search('sinchon').map((station) => station.key)).toEqual(['신촌', '신촌@gj'])
+    // The two that start with "h" come before the names with an "h" inside, and Hongdae has the busier gates.
+    expect(stations.search('h').slice(0, 2).map((station) => station.key)).toEqual(['홍대입구', '합정'])
+  })
+
+  it('searches only among the stations asked for, and stops at the limit', () => {
+    const onLine6 = (station: { lines: readonly { id: string }[] }) => station.lines.some((line) => line.id === '6')
+    expect(stations.search('h', { among: onLine6 }).map((station) => station.key)).toEqual(['합정'])
+    expect(stations.search('h', { limit: 1 }).map((station) => station.key)).toEqual(['홍대입구'])
   })
 })
 
@@ -189,51 +176,34 @@ describe('PlaceDirectory', () => {
     expect(places.newestClock).toBe('21:00')
   })
 
-  it('ranks by people, and separately by how crowded each place is for its size', () => {
-    expect(places.byPeople.map((p) => p.name('en'))).toEqual([
-      'Sinchon·Ewha Womans University station',
+  it('ranks by how crowded each place is for its size, not by how many people it holds', () => {
+    // Seoul Forest holds the fewest people but is the most crowded for its size.
+    expect([...places.places].sort(Place.byCrowding).map((p) => p.name('en'))).toEqual([
+      'Seoul Forest',
       'Hongik University station (Line 2)',
       'Seoul station',
-      'Seoul Forest',
+      'Sinchon·Ewha Womans University station',
     ])
-    expect(places.mostPeople!.name('ko')).toBe('신촌·이대역')
-    // Seoul Forest holds the fewest people but is the most crowded for its size.
-    expect(places.aboveRelaxed.map((p) => p.name('en'))).toEqual(['Seoul Forest', 'Hongik University station (Line 2)', 'Seoul station'])
   })
 
   it('counts the places at each crowd level', () => {
     expect(places.levelCounts().map((entry) => entry.count)).toEqual([1, 1, 1, 1])
     expect(places.at(CrowdLevel.from('붐빔')).map((p) => p.name('en'))).toEqual(['Seoul Forest'])
   })
-})
 
-describe('Network', () => {
-  const byName = (name: string) => places.places.find((p) => p.name('ko') === name)!
-
-  it('links a place to the stations in its name', () => {
-    expect(network.stationsFor(byName('홍대입구역(2호선)')).map((s) => s.key)).toEqual(['홍대입구'])
-    expect(network.stationsFor(byName('신촌·이대역')).map((s) => s.key)).toEqual(['신촌'])
-    expect(network.stationsFor(byName('서울숲공원'))).toEqual([])
-    expect(network.placesFor(stations.get('서울역')!).map((p) => p.name('en'))).toEqual(['Seoul station'])
-  })
-  it('finds things the way people type them', () => {
-    const names = (text: string) => network.search(text).stations.map((s) => s.name('en'))
-    expect(names('hongdae')).toEqual(['Hongik Univ.'])
-    expect(names('myeongdong')).toEqual(['Myeong-dong'])
-    expect(names('ㅎㄷ')).toEqual(['Hongik Univ.'])
-    expect(names('isu')).toEqual(['Chongshin Univ. (Isu)'])
+  it('finds places by name in either language, and gives everything for an empty search', () => {
+    const names = (text: string) => places.search(text).map((p) => p.name('en'))
+    expect(names('seoul')).toEqual(['Seoul station', 'Seoul Forest'])
+    expect(names('홍대입구')).toEqual(['Hongik University station (Line 2)'])
+    expect(names('ㅅㅇㅅ')).toEqual(['Seoul Forest'])
     expect(names('zzz')).toEqual([])
-  })
-
-  it('puts an exact name before a longer one, and searches places too', () => {
-    expect(network.search('sinchon').stations.map((s) => s.key)).toEqual(['신촌', '신촌@gj'])
-    expect(network.search('seoul').places.map((p) => p.name('en'))).toEqual(['Seoul station', 'Seoul Forest'])
+    expect(names('')).toHaveLength(4)
   })
 })
 
-// ---------- measures, the forecast and the usual ----------
+// ---------- the forecast and the usual ----------
 
-describe('ranking by a chosen measure', () => {
+describe('a place against its forecast and its usual', () => {
   const reading = (level: string, people: number, more: object = {}) => ({ time: '2026-11-23 18:00', level, min: people - 500, max: people + 500, ...more })
   const grid = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => null))
   const place = (code: string, latest: object, usual: { people: number; days: number } | null = null) =>
@@ -246,13 +216,12 @@ describe('ranking by a chosen measure', () => {
   const directory = PlaceDirectory.fromFile({
     generated_at: '',
     places: [
-      // A big district full of residents, a smaller one full of visitors, and one with no extras at all.
-      place('HOME', reading('여유', 60000, { visitors: 10 }), { people: 60000, days: 6 }),
-      place('NIGHT', reading('보통', 8000, { visitors: 90, forecast }), { people: 4000, days: 6 }),
+      // A big district at its usual, a smaller one at twice its usual, and one too new to have a usual.
+      place('HOME', reading('여유', 60000), { people: 60000, days: 6 }),
+      place('NIGHT', reading('보통', 8000, { forecast }), { people: 4000, days: 6 }),
       place('NEW', reading('여유', 20000), { people: 100, days: 1 }),
     ],
   })
-  const names = (list: { code: string }[]) => list.map((each) => each.code)
 
   it('compares a place with its own usual for the hour', () => {
     expect(directory.get('NIGHT')!.versusUsual).toBe(1) // twice its usual
@@ -262,23 +231,14 @@ describe('ranking by a chosen measure', () => {
     expect(directory.get('NEW')!.usualStep).toBeNull() // one earlier day is not a usual
   })
 
-  it('reads the forecast: the peak, and the first crowded hour', () => {
+  it('reads the city\'s forecast, hour by hour', () => {
     const night = directory.get('NIGHT')!
-    expect(night.peakAhead!.hour).toBe(20)
-    expect(night.crowdedAhead!.hour).toBe(20)
-    expect(directory.crowdedAhead.map(({ place: each }) => each.code)).toEqual(['NIGHT'])
+    expect(night.forecast.map((hour) => [hour.hour, hour.level.rank, hour.people])).toEqual([
+      [19, 2, 10000],
+      [20, 3, 15000],
+      [21, 3, 13000],
+    ])
     expect(directory.get('HOME')!.forecast).toEqual([])
-  })
-
-  it('steps the whole city forward through the forecast', () => {
-    expect(directory.forecastHours).toBe(3)
-    expect(directory.clockAt(0)).toBe('18:00')
-    expect(directory.clockAt(2)).toBe('20:00')
-    // Two hours on, NIGHT is expected to be crowded. The places with no forecast stay as they are.
-    expect(directory.levelCounts(0).map((entry) => entry.count)).toEqual([2, 1, 0, 0])
-    expect(directory.levelCounts(2).map((entry) => entry.count)).toEqual([2, 0, 0, 1])
-    expect(names(directory.at(CrowdLevel.crowded, 2))).toEqual(['NIGHT'])
-    expect(directory.get('NIGHT')!.expected(2).people).toBe(15000)
   })
 
   it('knows the moment of the newest reading', () => {
@@ -328,12 +288,7 @@ describe('the order of stops along a line', () => {
 describe('train crowding', () => {
   const slots = ['07:30', '08:00', '08:30']
   const directory = StationDirectory.fromFile({
-    generated_at: '',
-    month: '2026-10',
-    month_days: 31,
-    months: ['2026-10'],
-    days: null,
-    stations: [row('2호선', '사당', 'Sadang', 8, 100), row('4호선', '사당', 'Sadang', 8, 100), row('2호선', '방배', 'Bangbae', 8, 100)],
+    stations: [row('2호선', '사당', 'Sadang', 8, 900), row('4호선', '사당', 'Sadang', 8, 100), row('2호선', '방배', 'Bangbae', 8, 100), row('3호선', '교대', 'Gyodae', 8, 100)],
   })
   const crowding = new TrainCrowding(
     {
@@ -354,24 +309,31 @@ describe('train crowding', () => {
   const line2 = Line.get('2')
   const sadang = directory.get('사당')!
 
-  it('reads a station, direction, day and half hour', () => {
-    expect(crowding.at(line2, sadang, 'back', 'weekday', 1)).toBe(144.8) // the outer loop
-    expect(crowding.at(line2, sadang, 'on', 'weekday', 1)).toBe(60) // the inner loop
-    expect(crowding.at(line2, sadang, 'back', 'sunday', 1)).toBe(20)
-    expect(crowding.at(line2, sadang, 'back', 'saturday', 1)).toBeNull()
+  it('reads a station, direction and day', () => {
+    expect(crowding.through(line2, sadang, 'back', 'weekday')).toEqual([90, 144.8, 120]) // the outer loop
+    expect(crowding.through(line2, sadang, 'on', 'weekday')).toEqual([40, 60, 50]) // the inner loop
+    expect(crowding.through(line2, sadang, 'back', 'sunday')).toEqual([10, 20, 15])
+    expect(crowding.through(line2, sadang, 'back', 'saturday')).toBeNull()
   })
 
-  it('knows which lines it covers at a station', () => {
-    expect(crowding.covers(line2, sadang)).toBe(true)
-    expect(crowding.covers(Line.get('4'), sadang)).toBe(false)
+  it('knows which stations it covers, busiest first', () => {
+    expect(crowding.stations.map((station) => station.key)).toEqual(['사당', '방배'])
+    expect(crowding.covers(sadang)).toBe(true)
+    expect(crowding.covers(directory.get('교대')!)).toBe(false)
   })
 
-  it('ranks the fullest half hours, one for each station and direction', () => {
-    expect(crowding.peaks('weekday').map((peak) => [peak.station.key, peak.heading, peak.slot, peak.percent])).toEqual([
-      ['방배', 'on', '08:30', 146.3],
-      ['사당', 'back', '08:00', 144.8],
-      ['사당', 'on', '08:00', 60],
-    ])
+  it('says how each direction feels now, and when it eases or peaks', () => {
+    const [outer, inner] = crowding.outlooks(sadang, 'weekday', 1)
+    // The outer loop is a hell train at 08:00 and still crowded at 08:30, so there is no easing to promise.
+    expect([outer.heading, outer.band, outer.easesAt, outer.worstAt]).toEqual(['back', 3, null, '08:00'])
+    expect([inner.heading, inner.band, inner.easesAt, inner.worstAt]).toEqual(['on', 1, null, '08:00'])
+    // On a Sunday you get a seat, and outside service hours there is nothing to say about now.
+    expect(crowding.outlooks(sadang, 'sunday', 1).map((each) => each.band)).toEqual([0])
+    expect(crowding.outlooks(sadang, 'weekday', null).map((each) => each.band)).toEqual([null, null])
+  })
+
+  it('turns a percentage into how the train feels', () => {
+    expect([10, 34, 79.9, 80, 119.9, 120].map(bandOf)).toEqual([0, 1, 1, 2, 2, 3])
   })
 
   it('finds the half hour a moment in Seoul falls in', () => {

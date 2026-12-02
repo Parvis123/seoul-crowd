@@ -63,7 +63,7 @@ const en = {
   routeInner: 'inner loop, clockwise',
   routeOuter: 'outer loop, anticlockwise',
 
-  trainsBar: (time: string, percent: number) => `${time}: ${percent}% full`,
+  trainsBar: (time: string, verdict: string) => `${time}: ${verdict}`,
 
   navTrains: 'Trains',
   navPlaces: 'Places',
@@ -72,6 +72,7 @@ const en = {
   pickHint: 'Search for your station to find out.',
   pickSearch: 'Search for a station',
   pickNearest: 'Find my nearest station',
+  pickNone: 'No station by that name on Lines 1 to 8.',
   pickBusy: 'Or try a busy one',
   verdicts: ['You’ll get a seat', 'Standing, with room', 'Crowded', 'Hell train'],
   verdictHeadline: (band: number | null, station: string) =>
@@ -98,7 +99,7 @@ const en = {
   howCode: 'See the code on GitHub',
 }
 
-export type Strings = typeof en
+type Strings = typeof en
 
 const ko: Strings = {
   title: '서울 혼잡도',
@@ -156,7 +157,7 @@ const ko: Strings = {
   routeInner: '내선순환',
   routeOuter: '외선순환',
 
-  trainsBar: (time, percent) => `${time}: 혼잡도 ${percent}%`,
+  trainsBar: (time, verdict) => `${time}: ${verdict}`,
 
   navTrains: '열차',
   navPlaces: '장소',
@@ -165,6 +166,7 @@ const ko: Strings = {
   pickHint: '역을 검색해서 확인해 보세요.',
   pickSearch: '역 이름 검색',
   pickNearest: '가장 가까운 역 찾기',
+  pickNone: '1~8호선에 해당 이름의 역이 없습니다.',
   pickBusy: '붐비는 역부터 보기',
   verdicts: ['앉아서 갈 수 있음', '서서 가지만 여유', '혼잡', '지옥철'],
   verdictHeadline: (band, station) =>
@@ -193,7 +195,7 @@ const ko: Strings = {
 
 export const STRINGS: Record<Lang, Strings> = { en, ko }
 
-export type LanguageValue = { lang: Lang; setLang: (lang: Lang) => void; s: Strings }
+type LanguageValue = { lang: Lang; setLang: (lang: Lang) => void; s: Strings }
 
 export const LanguageContext = createContext<LanguageValue>({ lang: 'en', setLang: () => {}, s: en })
 
@@ -204,15 +206,7 @@ const formatters: Record<Lang, Intl.NumberFormat> = {
   ko: new Intl.NumberFormat('ko-KR'),
 }
 
-export const formatNumber = (lang: Lang, value: number) => formatters[lang].format(value)
-
-const compact: Record<Lang, Intl.NumberFormat> = {
-  en: new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 }),
-  ko: new Intl.NumberFormat('ko-KR', { notation: 'compact', maximumFractionDigits: 1 }),
-}
-
-/** A short form for chart axes: "12K" or "1.2만". */
-export const formatCompact = (lang: Lang, value: number) => compact[lang].format(value)
+const formatNumber = (lang: Lang, value: number) => formatters[lang].format(value)
 
 /** People rounded to the nearest hundred, since the source figures are estimates. */
 export const formatPeople = (lang: Lang, value: number) => formatNumber(lang, Math.round(value / 100) * 100)
@@ -220,26 +214,3 @@ export const formatPeople = (lang: Lang, value: number) => formatNumber(lang, Ma
 /** The city's estimated range, for example "12,000 to 14,000". */
 export const formatRange = (lang: Lang, range: { min: number; max: number }) =>
   STRINGS[lang].range(formatNumber(lang, range.min), formatNumber(lang, range.max))
-
-const LOCALE: Record<Lang, string> = { en: 'en-GB', ko: 'ko-KR' }
-
-/** "2026-10" as "October 2026" or "2026년 10월". Pass `short` for an axis label such as "Oct". */
-export function formatMonth(lang: Lang, month: string, short = false) {
-  const [y, m] = month.split('-').map(Number)
-  const options: Intl.DateTimeFormatOptions = short ? { month: 'short' } : { month: 'long', year: 'numeric' }
-  return new Intl.DateTimeFormat(LOCALE[lang], { ...options, timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)))
-}
-
-/** "2026-09-30" as "30 September 2026" or "2026년 9월 30일". */
-export function formatDate(lang: Lang, day: string) {
-  const [y, m, d] = day.split('-').map(Number)
-  return new Intl.DateTimeFormat(LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)))
-}
-
-/** "2026-09-25" as "25 September" or "9월 25일". */
-export function formatDay(lang: Lang, day: string) {
-  const [y, m, d] = day.split('-').map(Number)
-  return new Intl.DateTimeFormat(LOCALE[lang], { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(y, m - 1, d)),
-  )
-}

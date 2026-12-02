@@ -1,6 +1,6 @@
 import type { Lang } from '@/lib/i18n'
 
-export const LINE_IDS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'gj', 'sb', 'gc', 'gg', 'arex', 'ui', 'sl', 'sh', 'other'] as const
+const LINE_IDS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'gj', 'sb', 'gc', 'gg', 'arex', 'ui', 'sl', 'sh', 'other'] as const
 export type LineId = (typeof LINE_IDS)[number]
 
 const DARK_INK = '#101828'
@@ -70,7 +70,7 @@ export class Line {
     return new Line(String(n) as LineId, { ko: `${n}호선`, en: `Line ${n}` }, color, ink, String(n))
   }
 
-  /** Every line, in the order a map legend lists them. */
+  /** Every line, in the order a subway map's legend lists them. */
   static readonly all: readonly Line[] = [
     Line.numbered(1, '#0052A4'),
     Line.numbered(2, '#00A84D'),
@@ -111,16 +111,4 @@ export class Line {
   name(lang: Lang): string {
     return this.names[lang]
   }
-
-  get isNumbered(): boolean {
-    return this.digit !== null
-  }
-
-  /** Where the line sits in `Line.all`, for sorting. */
-  get order(): number {
-    return LINE_IDS.indexOf(this.id)
-  }
 }
-
-/** Seoul Metro's Lines 1 to 8, the lines the train crowding figures cover. */
-export const isMetro = (line: Line) => line.digit !== null && line.digit !== '9'

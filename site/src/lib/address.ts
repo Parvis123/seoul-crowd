@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 
 // The page keeps what you are looking at in its address, so any view can be
-// sent to someone: ?tab=stations&line=6, ?place=POI007, ?station=합정&lang=ko.
+// sent to someone: ?station=합정, ?view=places&place=POI007, ?lang=ko.
 
 const CHANGED = 'address-changed'
 

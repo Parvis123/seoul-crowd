@@ -2,7 +2,7 @@ import { type LatLng, kilometresBetween } from '@/model/geo'
 import { Line, type LineId } from '@/model/line'
 
 /** One stop on a line: the station's name as the station list writes it, and where its platform is. */
-export type Stop = { name: string; at: LatLng; /** True for the stops of a loop that trains go round one way only. */ oneWay?: boolean }
+type Stop = { name: string; at: LatLng }
 
 /**
  * A line as the order of its stops: one path for the main run and one for each
@@ -104,7 +104,7 @@ function pathsFor(line: LineId, stops: NumberedStop[]): NumberedStop[][] {
 const LONGEST_HOP_KM = 30
 
 /**
- * Draws each line through its stations, in the order the station list numbers them.
+ * Lays each line out through its stations, in the order the station list numbers them.
  * `locate` says where a line's platform at a named station is, or null if unknown.
  */
 export function buildRoutes(stops: readonly RawStop[], locate: (line: Line, station: string) => LatLng | null): Route[] {
@@ -126,8 +126,7 @@ export function buildRoutes(stops: readonly RawStop[], locate: (line: Line, stat
           if (piece.length > 1) paths.push(piece)
           piece = []
         }
-        // Line 6 trains go one way round the loop at its north-west end: 610 to 615, and 610 again.
-        piece.push({ name: stop.name, at: here, oneWay: line.id === '6' && stop.number >= 610 && stop.number <= 615 })
+        piece.push({ name: stop.name, at: here })
       }
       if (piece.length > 1) paths.push(piece)
     }

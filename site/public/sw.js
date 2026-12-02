@@ -5,7 +5,7 @@
 //   1. The data files      -> the network first, and the last copy saved if that fails.
 //   2. The built files     -> the saved copy first. Their names carry a hash, so a file never changes.
 //   3. The page itself     -> the network first, so a new version shows up straight away.
-// Map tiles and anything else from another site are left alone.
+// Anything else from another site is left alone.
 
 const SHELL = 'shell-v1'
 const DATA = 'data-v1'

@@ -13,7 +13,10 @@ export type RawCrowdingFile = {
   rows: [string, number, string, string, string, (number | null)[]][]
 }
 
-export const DAY_KINDS = ['weekday', 'saturday', 'sunday'] as const
+/** Every seat taken. Below this, you can sit. */
+const SEATS_FULL = 34
+
+const DAY_KINDS = ['weekday', 'saturday', 'sunday'] as const
 export type DayKind = (typeof DAY_KINDS)[number]
 
 /**
@@ -45,23 +48,16 @@ export type Outlook = {
   values: readonly (number | null)[]
 }
 
-export type Peak = { line: Line; station: Station; heading: Heading; slot: string; percent: number }
-
-/** Every seat taken. Below this, you can sit. */
-export const SEATS_FULL = 34
-/** What a car is built to carry. Above this it is a squeeze. */
-export const CAPACITY = 100
-
 export class TrainCrowding {
-  /** The date of Seoul Metro's file. */
-  readonly asOf: string
+  /** The start of each half hour the figures cover, "HH:MM", first train to last. */
   readonly slots: readonly string[]
+  /** Every station the figures cover, busiest gates first. */
+  readonly stations: readonly Station[]
   private readonly figures = new Map<string, readonly (number | null)[]>()
-  private readonly known: { day: DayKind; line: Line; station: Station; heading: Heading }[] = []
+  private readonly covered = new Set<Station>()
 
   /** `stationAt` says which station a line's stop is, by the name in the file. Rows for stops it does not know are left out. */
   constructor(file: RawCrowdingFile, lineOf: (n: number) => Line | null, stationAt: (line: Line, name: string) => Station | null) {
-    this.asOf = file.as_of
     this.slots = file.slots
     for (const [day, lineNumber, , name, direction, values] of file.rows) {
       const line = lineOf(lineNumber)
@@ -71,8 +67,9 @@ export class TrainCrowding {
       const key = TrainCrowding.key(day as DayKind, line, station, heading)
       if (this.figures.has(key)) continue
       this.figures.set(key, values)
-      this.known.push({ day: day as DayKind, line, station, heading })
+      this.covered.add(station)
     }
+    this.stations = [...this.covered].sort((a, b) => b.ridership.total() - a.ridership.total())
   }
 
   private static key(day: DayKind, line: Line, station: Station, heading: Heading) {
@@ -94,24 +91,14 @@ export class TrainCrowding {
     return index >= 0 ? index : null
   }
 
-  /** True when the file covers this line at this station. It covers Lines 1 to 8 only. */
-  covers(line: Line, station: Station): boolean {
-    return this.figures.has(TrainCrowding.key('weekday', line, station, 'on')) || this.figures.has(TrainCrowding.key('weekday', line, station, 'back'))
+  /** True when the figures cover this station. They cover Lines 1 to 8 only. */
+  covers(station: Station): boolean {
+    return this.covered.has(station)
   }
 
   /** The half-hourly figures for trains leaving a station one way on one kind of day. */
   through(line: Line, station: Station, heading: Heading, day: DayKind): readonly (number | null)[] | null {
     return this.figures.get(TrainCrowding.key(day, line, station, heading)) ?? null
-  }
-
-  /** How full the trains leaving a station one way are in one half hour. */
-  at(line: Line, station: Station, heading: Heading, day: DayKind, slot: number | null): number | null {
-    return slot === null ? null : (this.through(line, station, heading, day)?.[slot] ?? null)
-  }
-
-  /** Every station the figures cover, busiest gates first. */
-  get stations(): Station[] {
-    return [...new Set(this.known.map((each) => each.station))].sort((a, b) => b.ridership.total() - a.ridership.total())
   }
 
   /** What to expect each way on each line at a station, for one kind of day and half hour. */
@@ -129,20 +116,5 @@ export class TrainCrowding {
         return [{ line, heading, now, band: now === null ? null : bandOf(now), easesAt: eases >= 0 ? this.slots[eases] : null, worstAt: this.slots[worst], worst: values[worst] ?? 0, values }]
       }),
     )
-  }
-
-  /** The fullest half hour for each station and direction on one kind of day, fullest first. */
-  peaks(day: DayKind, line: Line | null = null): Peak[] {
-    return this.known
-      .filter((each) => each.day === day && (!line || each.line === line))
-      .flatMap((each): Peak[] => {
-        const values = this.through(each.line, each.station, each.heading, day) ?? []
-        let top = -1
-        values.forEach((value, index) => {
-          if (value !== null && (top < 0 || value > (values[top] as number))) top = index
-        })
-        return top < 0 ? [] : [{ line: each.line, station: each.station, heading: each.heading, slot: this.slots[top], percent: values[top] as number }]
-      })
-      .sort((a, b) => b.percent - a.percent)
   }
 }

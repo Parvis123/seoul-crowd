@@ -3,7 +3,7 @@ import type { Lang } from '@/lib/i18n'
 import { type LatLng, centreOf, kilometresBetween } from '@/model/geo'
 import { Line, type LineId } from '@/model/line'
 import { Ridership } from '@/model/ridership'
-import { baseName, fold, initials } from '@/model/text'
+import { type Query, baseName, fold, initials, matchScore, readQuery } from '@/model/text'
 
 // ---------- the file the collector saves ----------
 
@@ -13,16 +13,10 @@ type RawStation = {
   label: string | null // English name
   on: number[]
   off: number[]
-  monthly: (number | null)[]
-  weekdays: (number | null)[] | null
 }
 
+/** The parts of the collector's file the site reads. The file holds more: monthly and weekday totals. */
 export type RawStationFile = {
-  generated_at: string
-  month: string // "YYYY-MM", the month the hourly figures cover
-  month_days: number
-  months: string[]
-  days: { from: string; to: string; count: number } | null
   stations: RawStation[]
   /** { station name: [[railway, lat, lng], ...] } */
   coordinates?: Record<string, [string, number, number][]>
@@ -74,28 +68,26 @@ const NICKNAMES: Record<string, string[]> = {
 
 // ---------- a station ----------
 
-/** One station, with everything known about it. A station on several lines is still one station. */
+/** One station. A station on several lines is still one station. */
 export class Station {
-  readonly kind = 'station'
   /** A stable id: the Korean name, with "@gj" for the two names shared by different stations. */
   readonly key: string
-  /** The lines that stop here, in map order. */
+  /** The lines that stop here, in the order a subway map lists them. */
   readonly lines: readonly Line[]
   /** Everyone entering and leaving the station, through any line's gates. */
   readonly ridership: Ridership
   readonly location: LatLng | null
   private readonly names: Record<Lang, string>
-  /**
-   * The city files each tap under the line that owns the gate, not the train the
-   * person rides. A line with no gates of its own here is missing from this map.
-   */
-  private readonly gates: ReadonlyMap<LineId, Ridership>
   private readonly terms: string[]
   private readonly koreanInitials: string
 
   constructor(init: {
     key: string
     names: Record<Lang, string>
+    /**
+     * The taps at each line's own gates. The city files each tap under the line that owns the gate,
+     * not the train the person rides, so a line with no gates of its own here is missing from this map.
+     */
     gates: ReadonlyMap<LineId, Ridership>
     /** Lines the station list puts here that have no gates of their own. */
     otherLines?: readonly Line[]
@@ -103,7 +95,6 @@ export class Station {
   }) {
     this.key = init.key
     this.names = init.names
-    this.gates = init.gates
     this.location = init.location
     this.lines = Line.all.filter((line) => init.gates.has(line.id) || init.otherLines?.includes(line))
     this.ridership = Ridership.combine([...init.gates.values()])
@@ -116,45 +107,9 @@ export class Station {
     return this.names[lang]
   }
 
-  /** The name in the other language, for the small line in the panel. */
-  otherName(lang: Lang): { text: string; lang: Lang } {
-    const other: Lang = lang === 'ko' ? 'en' : 'ko'
-    return { text: this.names[other], lang: other }
-  }
-
-  /** One id across places and stations, used by the map, pins and links. */
-  get id(): string {
-    return `station:${this.key}`
-  }
-
-  serves(line: Line): boolean {
-    return this.lines.includes(line)
-  }
-
-  /**
-   * The taps at one line's own gates, or null when the line has none here.
-   * This says which entrance people used, not which train: at Hapjeong most
-   * Line 6 riders walk in through the Line 2 gates.
-   */
-  gatesOn(line: Line): Ridership | null {
-    return this.gates.get(line.id) ?? null
-  }
-
-  /** The line whose gates most people use. Its colour stands for the station on the map. */
-  get mainLine(): Line {
-    const taps = (line: Line) => this.gatesOn(line)?.total() ?? 0
-    return this.lines.reduce((best, line) => (taps(line) > taps(best) ? line : best))
-  }
-
-  /**
-   * How well a folded search query fits: 0 an exact name, 1 the start of one,
-   * 2 inside one, 3 Korean first consonants. Null when it does not fit.
-   */
-  match(query: string, queryInitials: string | null): number | null {
-    if (queryInitials) return this.koreanInitials.includes(queryInitials) ? 3 : null
-    if (this.terms.includes(query)) return 0
-    if (this.terms.some((term) => term.startsWith(query))) return 1
-    return this.terms.some((term) => term.includes(query)) ? 2 : null
+  /** How well a search fits this station. See `matchScore`. */
+  match(query: Query): number | null {
+    return matchScore(query, this.terms, this.koreanInitials)
   }
 }
 
@@ -162,29 +117,11 @@ export class Station {
 
 type Platform = LatLng & { line: Line | null }
 
-export type LineSummary = {
-  line: Line
-  stations: number
-  /** Boardings at the line's own gates for each clock hour. */
-  on: number[]
-  /** The busiest station the line stops at for the hour asked about, counting the whole station. */
-  top: Station
-  topCount: number
-  /** The two stations after it. */
-  next: Station[]
-}
-
 /** Every station, built from the collector's file. */
 export class StationDirectory {
   readonly stations: readonly Station[]
-  /** "YYYY-MM", the month the hourly figures are an average day of. */
-  readonly month: string
-  /** The months each station's `monthly` figures cover, oldest first. */
-  readonly months: readonly string[]
-  /** The days the weekday averages come from. */
-  readonly days: { from: string; to: string; count: number } | null
-  /** Each line as a path through its stations, for the map. Empty if the file has no stop order. */
-  readonly routes: readonly Route[]
+  /** Each line as a path through its stations, which is how a direction gets its name. Empty if the file has no stop order. */
+  private readonly routes: readonly Route[]
   private readonly byKey: Map<string, Station>
 
   private constructor(stations: readonly Station[], file: RawStationFile) {
@@ -196,9 +133,6 @@ export class StationDirectory {
       return platforms.find((platform) => platform.line === line) ?? platforms[0] ?? null
     })
     this.stations = stations
-    this.month = file.month
-    this.months = file.months
-    this.days = file.days
     this.byKey = new Map(stations.map((station) => [station.key, station]))
   }
 
@@ -231,7 +165,7 @@ export class StationDirectory {
     const drafts = new Map<string, Draft>()
 
     for (const row of file.stations) {
-      const figures = new Ridership(row.on, row.off, row.weekdays?.map((value) => value ?? 0) ?? null, row.monthly)
+      const figures = new Ridership(row.on, row.off)
       // A few rows are stray taps on a line that does not stop there.
       if (figures.total() < 10) continue
       const base = baseName(row.station)
@@ -288,27 +222,21 @@ export class StationDirectory {
     return this.byKey.get(key)
   }
 
-  /** The lines that have at least one station, in map order. */
-  get lines(): Line[] {
-    return Line.all.filter((line) => this.stations.some((station) => station.serves(line)))
-  }
-
-  on(line: Line | null): Station[] {
-    return line ? this.stations.filter((station) => station.serves(line)) : [...this.stations]
-  }
-
   /**
-   * For each line: the busiest station it stops at, and the boardings at its own
-   * gates through the day. The line with the busiest station comes first.
+   * Finds stations by name in either language, forgiving spaces, hyphens and
+   * nicknames ("hongdae"), and Korean first consonants ("ㅎㄷ"). Best matches
+   * first, then the busiest. Pass `among` to search only some stations.
    */
-  lineSummaries(hour: number | null): LineSummary[] {
-    return this.lines
-      .map((line) => {
-        const stations = this.on(line)
-        const on = Array.from({ length: 24 }, (_, h) => stations.reduce((total, st) => total + (st.gatesOn(line)?.on[h] ?? 0), 0))
-        const [top, ...next] = [...stations].sort((a, b) => b.ridership.total(hour) - a.ridership.total(hour))
-        return { line, stations: stations.length, on, top, topCount: top.ridership.total(hour), next: next.slice(0, 2) }
+  search(typed: string, { limit = 6, among }: { limit?: number; among?: (station: Station) => boolean } = {}): Station[] {
+    const query = readQuery(typed)
+    if (!query) return []
+    return this.stations
+      .flatMap((station) => {
+        const score = !among || among(station) ? station.match(query) : null
+        return score === null ? [] : [{ station, score }]
       })
-      .sort((a, b) => b.topCount - a.topCount)
+      .sort((a, b) => a.score - b.score || b.station.ridership.total() - a.station.ridership.total())
+      .slice(0, limit)
+      .map((hit) => hit.station)
   }
 }

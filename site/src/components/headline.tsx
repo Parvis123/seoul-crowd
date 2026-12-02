@@ -1,10 +1,9 @@
+import { HEADLINE } from '@/components/headline-style'
 import { LevelStrip } from '@/components/level-strip'
 import { LiveStamp } from '@/components/live-stamp'
 import { useNow } from '@/hooks/use-now'
 import { useLanguage } from '@/lib/i18n'
 import { CrowdLevel, Place, type PlaceDirectory } from '@/model/place'
-
-export const HEADLINE = 'max-w-4xl font-display text-4xl leading-[1.08] text-balance break-keep sm:text-5xl lg:text-6xl en:text-5xl en:leading-none sm:en:text-6xl lg:en:text-7xl'
 
 /** The longest place name a headline will carry, in characters. Korean letters are wider, so fewer fit. */
 const NAME_FITS = { en: 24, ko: 13 }

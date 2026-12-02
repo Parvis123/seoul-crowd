@@ -33,3 +33,24 @@ export function initials(text: string): string {
 
 /** True when the text is only Korean first consonants, such as "ㅎㄷ". */
 export const isInitials = (text: string) => text.length > 0 && [...text].every((char) => INITIALS.includes(char))
+
+/** What someone typed, made ready for matching. `initials` is set when they typed only Korean first consonants. */
+export type Query = { text: string; initials: string | null }
+
+/** Reads a search box. Null when there is nothing in it to search for. */
+export function readQuery(typed: string): Query | null {
+  const compact = typed.replace(/\s/g, '')
+  const query = { text: fold(typed), initials: isInitials(compact) ? compact : null }
+  return query.text || query.initials ? query : null
+}
+
+/**
+ * How well a query fits something known by these folded names: 0 an exact
+ * name, 1 the start of one, 2 inside one, 3 Korean first consonants. Null when it does not fit.
+ */
+export function matchScore(query: Query, terms: readonly string[], koreanInitials: string): number | null {
+  if (query.initials) return koreanInitials.includes(query.initials) ? 3 : null
+  if (terms.includes(query.text)) return 0
+  if (terms.some((term) => term.startsWith(query.text))) return 1
+  return terms.some((term) => term.includes(query.text)) ? 2 : null
+}

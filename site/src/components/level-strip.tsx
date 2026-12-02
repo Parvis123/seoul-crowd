@@ -5,12 +5,11 @@ import type { PlaceDirectory } from '@/model/place'
 /**
  * Every place as one strip, split by the city's crowd level, most crowded
  * first. The names under it are the key to the colours; hovering a part gives its count.
- * Give a step to show the city's forecast for that many hours ahead.
  */
-export function LevelStrip({ places, step = 0, className = '' }: { places: PlaceDirectory; step?: number; className?: string }) {
+export function LevelStrip({ places, className = '' }: { places: PlaceDirectory; className?: string }) {
   const { s } = useLanguage()
   // Crowded first, so the part worth reading sits at the start of the line.
-  const counts = places.levelCounts(step).reverse()
+  const counts = places.levelCounts().reverse()
   const name = (korean: string) => s.levels[korean] ?? korean
   const label = s.levelStripLabel(counts.map(({ level, count }) => s.levelCount(count, name(level.korean))))
 
