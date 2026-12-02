@@ -39,6 +39,7 @@ What you are looking at is kept in the address, so any view can be sent to someo
 | Address | Opens |
 |---|---|
 | `?station=사당` | The trains at Sadang |
+| `?view=home` | The first screen, the question, even with a station remembered |
 | `?view=places` | The table of crowded places |
 | `?view=places&place=POI014` | A place's panel |
 | `?lang=ko` | The site in Korean |

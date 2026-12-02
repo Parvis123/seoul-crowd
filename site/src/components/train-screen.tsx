@@ -1,8 +1,10 @@
+import { ArrowLeftRight, Undo2 } from 'lucide-react'
+
 import { useCrowding } from '@/api/queries'
 import { DirectionCard } from '@/components/direction-card'
 import { HEADLINE } from '@/components/headline-style'
 import { LoadFailed } from '@/components/load-failed'
-import { PageSkeleton } from '@/components/page-skeleton'
+import { TrainSkeleton } from '@/components/page-skeleton'
 import { StationSearch } from '@/components/station-search'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -22,15 +24,16 @@ const SHORTCUTS = 8
 /**
  * The first screen: is it hell-train time at your station? Pick a station once
  * and the site opens on it from then on. The station in the address wins, so a
- * link someone sends opens on theirs.
+ * link someone sends opens on theirs. `atStart` shows the question again, with
+ * a way back to the remembered station; the site's name leads there.
  */
-export function TrainScreen({ stationKey }: { stationKey: string | null }) {
+export function TrainScreen({ stationKey, atStart = false }: { stationKey: string | null; atStart?: boolean }) {
   const { lang, s } = useLanguage()
   const { stations, crowding, isError } = useCrowding()
   const home = useHomeStation()
   const now = useNow()
 
-  const wanted = stationKey ?? home
+  const wanted = atStart ? null : (stationKey ?? home)
   const asked = stations?.get(wanted ?? '')
   // Only Lines 1 to 8 have train figures. A station without them falls back to the search.
   const station = asked && crowding?.covers(asked) ? asked : null
@@ -38,21 +41,30 @@ export function TrainScreen({ stationKey }: { stationKey: string | null }) {
 
   const choose = (next: Station) => {
     setHomeStation(next.key)
-    setAddress({ station: next.key })
+    setAddress({ station: next.key, view: null })
   }
 
   if (!stations || !crowding) {
     if (isError) return <LoadFailed />
     // Someone with a station to open waits for it in outline. A first visit gets the question straight away.
-    if (wanted) return <PageSkeleton />
+    if (wanted) return <TrainSkeleton />
   }
 
   if (!stations || !crowding || !station) {
+    // Back at the question with a station remembered: one tap returns to it.
+    const last = stations?.get(home ?? '')
+    const remembered = last && crowding?.covers(last) ? last : null
     return (
       <section className="mx-auto flex min-h-[62svh] max-w-xl flex-col items-center justify-center py-10 text-center">
         <h1 className={HEADLINE}>{pick(s.pickTitle)}</h1>
         <p className="mt-4 mb-8 text-muted-foreground">{s.pickHint}</p>
         <StationSearch stations={stations} crowding={crowding} hero onChoose={choose} />
+        {remembered && (
+          <Button variant="outline" onClick={() => choose(remembered)} className="mt-6 h-10 px-4">
+            <Undo2 />
+            {s.pickBack(remembered.name(lang))}
+          </Button>
+        )}
         <p className="mt-10 text-sm text-muted-foreground">{s.pickBusy}</p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           {crowding
@@ -77,7 +89,14 @@ export function TrainScreen({ stationKey }: { stationKey: string | null }) {
     <section className="mt-8 sm:mt-10">
       <StationSearch stations={stations} crowding={crowding} hero={false} onChoose={choose} />
       <h1 className={`mx-auto mt-10 text-center ${HEADLINE}`}>{s.verdictHeadline(worstBand, station.name(lang))}</h1>
-      <p className="mt-4 text-center text-pretty break-keep text-muted-foreground">{s.usualNote(seoulTime(now).clock, s.dayKinds[day])}</p>
+      {/* The note, and the plain way back to the first screen: one under the other on a phone, side by side where there is room. */}
+      <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-center sm:gap-6">
+        <p className="text-center text-pretty break-keep text-muted-foreground">{s.usualNote(seoulTime(now).clock, s.dayKinds[day])}</p>
+        <Button variant="ghost" onClick={() => setAddress({ view: 'home', station: null }, { push: true })} className="h-9 shrink-0 px-3 text-muted-foreground">
+          <ArrowLeftRight />
+          {s.changeStation}
+        </Button>
+      </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {outlooks.map((outlook) => (
           <DirectionCard key={`${outlook.line.id}-${outlook.heading}`} outlook={outlook} station={station} stations={stations} slot={slot} slots={crowding.slots} />

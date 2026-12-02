@@ -2,9 +2,10 @@ import { MapPin, Moon, Sun, TrainFront } from 'lucide-react'
 import { Suspense, lazy } from 'react'
 
 import { About } from '@/components/about'
+import { CrowdMark } from '@/components/crowd-mark'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { LanguageToggle } from '@/components/language-toggle'
-import { PageSkeleton } from '@/components/page-skeleton'
+import { PlacesSkeleton } from '@/components/page-skeleton'
 import { TrainScreen } from '@/components/train-screen'
 import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/sonner'
@@ -22,12 +23,14 @@ const PlacesScreen = lazy(() => import('@/components/places-screen').then((modul
  * The page: a header, two screens and nothing else. Trains comes first, because
  * the question the site answers is "is it hell-train time at my station?".
  * Places is the second screen, for looking around.
- * Which screen, station and place are open lives in the address.
+ * Which screen, station and place are open lives in the address. `?view=home`
+ * is the Trains screen's own first page, the question, which the site's name links to.
  */
 function App() {
   const { s } = useLanguage()
   const address = useAddress()
-  const screen = address.get('view') === 'places' ? 'places' : 'trains'
+  const view = address.get('view')
+  const screen = view === 'places' ? 'places' : 'trains'
   useThemeColor()
 
   return (
@@ -35,13 +38,16 @@ function App() {
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
         <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
           <a
-            href={import.meta.env.BASE_URL}
+            href={`${import.meta.env.BASE_URL}?view=home`}
             onClick={(event) => {
               event.preventDefault()
-              setAddress({ view: null, station: null, place: null }, { push: true })
+              // The site's name always leads to the first screen, the question, even once a station is remembered.
+              setAddress({ view: 'home', station: null, place: null }, { push: true })
             }}
-            className="font-wordmark shrink-0 text-base whitespace-nowrap transition-opacity hover:opacity-75 sm:text-2xl ko:text-xl sm:ko:text-3xl"
+            className="font-wordmark flex shrink-0 items-center gap-1.5 text-base whitespace-nowrap transition-opacity hover:opacity-75 sm:gap-2.5 sm:text-2xl ko:text-xl sm:ko:text-3xl"
           >
+            {/* On the narrowest phones the name and the controls fill the row, so the mark steps aside. */}
+            <CrowdMark className="h-[1.5em] w-auto max-[389px]:hidden ko:h-[1.25em]" />
             {s.title}
           </a>
           <div className="flex min-w-0 items-center gap-2 sm:gap-4">
@@ -53,7 +59,13 @@ function App() {
               onValueChange={(next) => next && setAddress({ view: next === 'places' ? 'places' : null, place: null })}
               aria-label={s.navLabel}
             >
-              <ToggleGroupItem value="trains" aria-label={s.navTrains} className="px-2.5 max-sm:h-10 sm:px-3">
+              <ToggleGroupItem
+                value="trains"
+                aria-label={s.navTrains}
+                // Tapping Trains while already on it goes to the first screen, the way a tab bar in an app does.
+                onClick={() => screen === 'trains' && setAddress({ view: 'home', station: null }, { push: true })}
+                className="px-2.5 max-sm:h-10 sm:px-3"
+              >
                 <TrainFront />
                 <span className="max-sm:hidden">{s.navTrains}</span>
               </ToggleGroupItem>
@@ -79,9 +91,9 @@ function App() {
 
         <ErrorBoundary key={screen}>
           {screen === 'trains' ? (
-            <TrainScreen stationKey={address.get('station')} />
+            <TrainScreen stationKey={address.get('station')} atStart={view === 'home'} />
           ) : (
-            <Suspense fallback={<PageSkeleton />}>
+            <Suspense fallback={<PlacesSkeleton />}>
               <PlacesScreen placeCode={address.get('place')} />
             </Suspense>
           )}
