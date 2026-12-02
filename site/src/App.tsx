@@ -59,7 +59,13 @@ function App() {
               onValueChange={(next) => next && setAddress({ view: next === 'places' ? 'places' : null, place: null })}
               aria-label={s.navLabel}
             >
-              <ToggleGroupItem value="trains" aria-label={s.navTrains} className="px-2.5 max-sm:h-10 sm:px-3">
+              <ToggleGroupItem
+                value="trains"
+                aria-label={s.navTrains}
+                // Tapping Trains while already on it goes to the first screen, the way a tab bar in an app does.
+                onClick={() => screen === 'trains' && setAddress({ view: 'home', station: null }, { push: true })}
+                className="px-2.5 max-sm:h-10 sm:px-3"
+              >
                 <TrainFront />
                 <span className="max-sm:hidden">{s.navTrains}</span>
               </ToggleGroupItem>

@@ -1,4 +1,4 @@
-import { Undo2 } from 'lucide-react'
+import { ArrowLeftRight, Undo2 } from 'lucide-react'
 
 import { useCrowding } from '@/api/queries'
 import { DirectionCard } from '@/components/direction-card'
@@ -90,6 +90,13 @@ export function TrainScreen({ stationKey, atStart = false }: { stationKey: strin
       <StationSearch stations={stations} crowding={crowding} hero={false} onChoose={choose} />
       <h1 className={`mx-auto mt-10 text-center ${HEADLINE}`}>{s.verdictHeadline(worstBand, station.name(lang))}</h1>
       <p className="mt-4 text-center text-pretty break-keep text-muted-foreground">{s.usualNote(seoulTime(now).clock, s.dayKinds[day])}</p>
+      {/* The plain way back to the first screen, for anyone who would not think to tap the site's name. */}
+      <div className="mt-2 flex justify-center">
+        <Button variant="ghost" onClick={() => setAddress({ view: 'home', station: null }, { push: true })} className="h-9 px-3 text-muted-foreground">
+          <ArrowLeftRight />
+          {s.changeStation}
+        </Button>
+      </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {outlooks.map((outlook) => (
           <DirectionCard key={`${outlook.line.id}-${outlook.heading}`} outlook={outlook} station={station} stations={stations} slot={slot} slots={crowding.slots} />
