@@ -6,7 +6,7 @@ import { Headline } from '@/components/headline'
 import { LevelBadge } from '@/components/level-badge'
 import { LEVEL_DOT } from '@/components/level-colors'
 import { LoadFailed } from '@/components/load-failed'
-import { PageSkeleton } from '@/components/page-skeleton'
+import { PlacesSkeleton } from '@/components/page-skeleton'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -48,7 +48,7 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
   const open = places?.get(placeCode ?? '') ?? null
   useTitle(open?.name(lang))
 
-  if (!places) return isError ? <LoadFailed /> : <PageSkeleton />
+  if (!places) return isError ? <LoadFailed /> : <PlacesSkeleton />
 
   // Opening a place adds a step to the browser's history, so Back closes its panel.
   const openPlace = (next: Place) => setAddress({ place: next.code }, { push: placeCode === null, panel: true })

@@ -4,7 +4,7 @@ import { Suspense, lazy } from 'react'
 import { About } from '@/components/about'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { LanguageToggle } from '@/components/language-toggle'
-import { PageSkeleton } from '@/components/page-skeleton'
+import { PlacesSkeleton } from '@/components/page-skeleton'
 import { TrainScreen } from '@/components/train-screen'
 import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/sonner'
@@ -81,7 +81,7 @@ function App() {
           {screen === 'trains' ? (
             <TrainScreen stationKey={address.get('station')} />
           ) : (
-            <Suspense fallback={<PageSkeleton />}>
+            <Suspense fallback={<PlacesSkeleton />}>
               <PlacesScreen placeCode={address.get('place')} />
             </Suspense>
           )}

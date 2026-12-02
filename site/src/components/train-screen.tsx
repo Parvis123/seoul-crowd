@@ -2,7 +2,7 @@ import { useCrowding } from '@/api/queries'
 import { DirectionCard } from '@/components/direction-card'
 import { HEADLINE } from '@/components/headline-style'
 import { LoadFailed } from '@/components/load-failed'
-import { PageSkeleton } from '@/components/page-skeleton'
+import { TrainSkeleton } from '@/components/page-skeleton'
 import { StationSearch } from '@/components/station-search'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -44,7 +44,7 @@ export function TrainScreen({ stationKey }: { stationKey: string | null }) {
   if (!stations || !crowding) {
     if (isError) return <LoadFailed />
     // Someone with a station to open waits for it in outline. A first visit gets the question straight away.
-    if (wanted) return <PageSkeleton />
+    if (wanted) return <TrainSkeleton />
   }
 
   if (!stations || !crowding || !station) {
