@@ -12,7 +12,7 @@ Data: Seoul Open Data Plaza, Seoul real-time city data (`citydata_ppltn`). Reuse
 | `places.json` | The places to collect. Names must match the city's official place names exactly. |
 | `.github/workflows/collect.yml` | Runs the collector every 20 minutes on GitHub and saves the results to the repository. |
 | `data/readings-YYYY-MM.csv` | Every reading, one file per month. Created on the first run. |
-| `data/weekly.json` | For each place: the latest reading with the city's 12-hour forecast and who is there, the usual for this hour, and average people per weekday and hour. The website reads this for places. |
+| `data/weekly.json` | For each place: the latest reading with the city's 12-hour forecast and who is there, the usual for this hour, and the average people and usual crowd level per weekday and hour. The website reads this for places. |
 | `collect-stations.mjs` | Fetches subway ridership for every station. Same key, no dependencies. |
 | `.github/workflows/stations.yml` | Runs the station collector once a day. |
 | `data/stations.json` | Boardings and exits for every station. The website reads this for stations. |
