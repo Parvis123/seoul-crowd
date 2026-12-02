@@ -2,6 +2,7 @@ import { MapPin, Moon, Sun, TrainFront } from 'lucide-react'
 import { Suspense, lazy } from 'react'
 
 import { About } from '@/components/about'
+import { CrowdMark } from '@/components/crowd-mark'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { LanguageToggle } from '@/components/language-toggle'
 import { PlacesSkeleton } from '@/components/page-skeleton'
@@ -43,8 +44,10 @@ function App() {
               // The site's name always leads to the first screen, the question, even once a station is remembered.
               setAddress({ view: 'home', station: null, place: null }, { push: true })
             }}
-            className="font-wordmark shrink-0 text-base whitespace-nowrap transition-opacity hover:opacity-75 sm:text-2xl ko:text-xl sm:ko:text-3xl"
+            className="font-wordmark flex shrink-0 items-center gap-1.5 text-base whitespace-nowrap transition-opacity hover:opacity-75 sm:gap-2.5 sm:text-2xl ko:text-xl sm:ko:text-3xl"
           >
+            {/* On the narrowest phones the name and the controls fill the row, so the mark steps aside. */}
+            <CrowdMark className="h-[1.5em] w-auto max-[389px]:hidden ko:h-[1.25em]" />
             {s.title}
           </a>
           <div className="flex min-w-0 items-center gap-2 sm:gap-4">
