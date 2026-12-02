@@ -5,7 +5,30 @@
 @import "@fontsource/barlow-condensed/700.css";
 @import "@fontsource/do-hyeon";
 @import "@fontsource/bungee/400.css";
-@import "@fontsource/black-han-sans";
+
+/*
+ * Black Han Sans sets one thing: the site's name in Korean, 서울 혼잡도. The package's own stylesheet declares
+ * 88 font files to cover every Korean syllable, so only the three that hold these five are declared here.
+ * If the name in i18n.ts changes, its letters need listing here too, or they fall back to a plain face.
+ */
+@font-face {
+    font-family: 'Black Han Sans';
+    font-display: swap;
+    src: url('@fontsource/black-han-sans/files/black-han-sans-118-400-normal.woff2') format('woff2');
+    unicode-range: U+C11C, U+B3C4; /* 서 도 */
+}
+@font-face {
+    font-family: 'Black Han Sans';
+    font-display: swap;
+    src: url('@fontsource/black-han-sans/files/black-han-sans-117-400-normal.woff2') format('woff2');
+    unicode-range: U+C6B8; /* 울 */
+}
+@font-face {
+    font-family: 'Black Han Sans';
+    font-display: swap;
+    src: url('@fontsource/black-han-sans/files/black-han-sans-115-400-normal.woff2') format('woff2');
+    unicode-range: U+D63C, U+C7A1; /* 혼 잡 */
+}
 
 /* Styles for the English page only, such as the larger sizes its narrow headline face needs. */
 @custom-variant en (&:lang(en));

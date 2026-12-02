@@ -1,17 +1,20 @@
-import { MapPin, TrainFront } from 'lucide-react'
+import { MapPin, Moon, Sun, TrainFront } from 'lucide-react'
 import { Suspense, lazy } from 'react'
 
 import { About } from '@/components/about'
 import { LanguageToggle } from '@/components/language-toggle'
 import { PageSkeleton } from '@/components/page-skeleton'
-import { ThemeMenu } from '@/components/theme-menu'
 import { TrainScreen } from '@/components/train-screen'
+import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/sonner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useThemeColor } from '@/hooks/use-theme-color'
 import { setAddress, useAddress } from '@/lib/address'
 import { useLanguage } from '@/lib/i18n'
 
-// Trains is the first screen, so it comes with the page. Places loads when it is opened.
+// Trains is the first screen, so it comes with the page. Places loads when it is opened, and the
+// theme menu, which brings a dropdown and its positioning code, right after the page is up.
+const ThemeMenu = lazy(() => import('@/components/theme-menu').then((module) => ({ default: module.ThemeMenu })))
 const PlacesScreen = lazy(() => import('@/components/places-screen').then((module) => ({ default: module.PlacesScreen })))
 
 /**
@@ -24,6 +27,7 @@ function App() {
   const { s } = useLanguage()
   const address = useAddress()
   const screen = address.get('view') === 'places' ? 'places' : 'trains'
+  useThemeColor()
 
   return (
     <>
@@ -58,7 +62,17 @@ function App() {
               </ToggleGroupItem>
             </ToggleGroup>
             <LanguageToggle />
-            <ThemeMenu />
+            <Suspense
+              fallback={
+                // The menu's own button, not yet working, so the header does not shift when the menu arrives.
+                <Button variant="outline" size="icon" disabled aria-hidden="true" className="max-sm:size-10 disabled:opacity-100">
+                  <Sun className="dark:hidden" />
+                  <Moon className="hidden dark:block" />
+                </Button>
+              }
+            >
+              <ThemeMenu />
+            </Suspense>
           </div>
         </header>
 

@@ -102,6 +102,7 @@ const en = {
 type Strings = typeof en
 
 const ko: Strings = {
+  // The name is set in a face that index.css loads for these five letters only. Change one and list it there.
   title: '서울 혼잡도',
   language: '언어',
   loadFailedTitle: '데이터를 불러오지 못했습니다',

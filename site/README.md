@@ -22,10 +22,11 @@ The same three checks run on GitHub on every push to `dev` (`.github/workflows/s
 
 ## How it is put together
 
-- **`src/model`** holds everything the site knows, as plain classes with no React in them. `Place` and `Station` are the two things on the page. `PlaceDirectory` and `StationDirectory` build them from the collector's files and deal with the quirks in the city's data. `Network` joins the two and searches stations. `route.ts` works out the order of stops along each line, which is how a direction gets its name ("toward Oido"), and `crowding.ts` holds how full the trains are.
-- **`src/api/queries.ts`** fetches the three data files with React Query and hands them to the model.
-- **`src/components`** is the page, one section per file. `App.tsx` only arranges the two screens, `train-screen.tsx` and `places-screen.tsx`. `place-sheet.tsx` is the panel for one place.
-- **`src/lib`** has the text in both languages (`i18n.ts`), the state kept in the address (`address.ts`).
+- **`src/model`** holds everything the site knows, as plain classes with no React in them. `Station` and `Place` are the two things on the page. `StationDirectory` and `PlaceDirectory` build them from the collector's files, deal with the quirks in the city's data, and search them by name. `crowding.ts` holds how full the trains are and turns a figure into a verdict. `route.ts` works out the order of stops along each line, which is how a direction gets its name ("toward Oido"). `text.ts` is the matching behind both searches.
+- **`src/api/queries.ts`** fetches the data files with React Query and hands them to the model. Each screen asks only for its own: Trains for the stations and the train figures, Places for the crowd readings.
+- **`src/components`** is the page, one piece per file. `App.tsx` is the header and the choice between the two screens. `train-screen.tsx` is made of `station-search.tsx` and one `direction-card.tsx` for each way the trains go. `places-screen.tsx` is the table, and `place-sheet.tsx` the panel for one place.
+- **`src/lib`** has the text in both languages (`i18n.ts`), the state kept in the address (`address.ts`) and the station the reader chose last (`home.ts`).
+- **What loads when:** the Trains screen comes with the page. The Places screen, the place panel and the theme menu are separate chunks that load when they are needed.
 
 ## Links
 

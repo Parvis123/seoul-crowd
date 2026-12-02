@@ -36,7 +36,7 @@ export function usePlaces() {
 }
 
 /** The stations: their names, lines and where they are. The file changes once a day. */
-export function useStations() {
+function useStations() {
   return useQuery({
     queryKey: ['stations'],
     queryFn: async ({ signal }) => StationDirectory.fromFile(await getJson<RawStationFile>('stations.json', signal)),
