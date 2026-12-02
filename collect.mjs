@@ -6,11 +6,14 @@
 //
 // Each run appends new readings to data/readings-YYYY-MM.csv and rebuilds
 // data/weekly.json, which is the only file the website needs to read.
-// The CSV keeps the history. The city's forecast and its breakdown of who is
-// there describe this moment only, so they go straight into weekly.json.
+// The CSVs keep about the last eight weeks reading by reading. Older months are
+// folded into data/totals.json, which holds what the weekly averages need, and
+// their CSVs are deleted, so the data folder stops growing.
+// The city's forecast and its breakdown of who is there describe this moment
+// only, so they go straight into weekly.json.
 // Needs Node 18 or newer. No dependencies.
 
-import { readFile, writeFile, appendFile, mkdir, readdir } from "node:fs/promises";
+import { readFile, writeFile, appendFile, mkdir, readdir, unlink } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,6 +30,9 @@ const COLUMNS = ["collected_at", "ppltn_time", "area_cd", "area_nm", "congest_lv
 const QUOTA_CODE = "ERROR-337"; // daily call limit reached for this key
 const AGE_BANDS = [0, 10, 20, 30, 40, 50, 60, 70]; // under 10, 10s, 20s ... 70 and over
 const LEVELS = ["여유", "보통", "약간 붐빔", "붐빔"]; // the city's four crowd levels, relaxed to crowded
+const TOTALS_FILE = path.join(DATA_DIR, "totals.json");
+const KEEP_WEEKS = 8; // a month of readings is folded into the totals once all of it is older than this
+const READINGS_FILE = /^readings-(\d{4})-(\d{2})\.csv$/;
 
 // ---------- place list ----------
 
@@ -190,6 +196,72 @@ async function saveRows(rows) {
   return { saved, duplicates };
 }
 
+// ---------- running totals, and folding old months into them ----------
+
+// What is kept about a place for good: how many people were read at each
+// weekday and hour, how often, and how often each crowd level was given.
+function emptyTotals(code, first) {
+  return {
+    code,
+    readings: 0,
+    first,
+    sum: Array.from({ length: 7 }, () => new Array(24).fill(0)),
+    count: Array.from({ length: 7 }, () => new Array(24).fill(0)),
+    levels: Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => LEVELS.map(() => 0))),
+  };
+}
+
+// Adds one CSV row to a place's totals. Returns false for a row that cannot be counted.
+function addReading(totals, r) {
+  const min = Number(r.ppltn_min);
+  const max = Number(r.ppltn_max);
+  const { weekday, hour } = dayAndHour(r.ppltn_time);
+  if (!Number.isFinite(min) || !Number.isFinite(max) || !(weekday >= 0 && weekday < 7) || !(hour >= 0 && hour < 24)) return false;
+  totals.sum[weekday][hour] += (min + max) / 2;
+  totals.count[weekday][hour] += 1;
+  const level = LEVELS.indexOf(r.congest_lvl);
+  if (level >= 0) totals.levels[weekday][hour][level] += 1;
+  totals.readings += 1;
+  if (r.ppltn_time < totals.first) totals.first = r.ppltn_time;
+  return true;
+}
+
+async function loadTotals() {
+  if (!existsSync(TOTALS_FILE)) return { folded: [], places: {} };
+  const saved = JSON.parse(await readFile(TOTALS_FILE, "utf8"));
+  return { folded: saved.folded || [], places: saved.places || {} };
+}
+
+// True once every reading a month's file can hold is older than KEEP_WEEKS.
+function isOld(file, now) {
+  const [, year, month] = READINGS_FILE.exec(file);
+  const monthEnd = Date.UTC(Number(year), Number(month), 1); // the first moment of the next month
+  return now.getTime() - monthEnd > KEEP_WEEKS * 7 * 24 * 60 * 60 * 1000;
+}
+
+// Moves months that are old enough out of the CSVs and into totals.json.
+// The totals are saved, with the file's name on their list, before the file is
+// deleted. A run that stops between the two leaves the name on the list, so the
+// next run deletes the file without counting it a second time.
+async function foldOldReadings(now = new Date()) {
+  if (!existsSync(DATA_DIR)) return [];
+  const totals = await loadTotals();
+  const files = (await readdir(DATA_DIR)).filter((f) => READINGS_FILE.test(f)).sort();
+  const toFold = files.filter((f) => isOld(f, now) && !totals.folded.includes(f));
+  for (const file of toFold) {
+    for (const r of await readCsv(path.join(DATA_DIR, file))) {
+      if (!r.area_nm) continue;
+      totals.places[r.area_nm] ||= emptyTotals(r.area_cd, r.ppltn_time);
+      addReading(totals.places[r.area_nm], r);
+    }
+    totals.folded.push(file);
+  }
+  if (toFold.length) await writeFile(TOTALS_FILE, JSON.stringify(totals) + "\n");
+  const done = files.filter((f) => totals.folded.includes(f));
+  for (const file of done) await unlink(path.join(DATA_DIR, file));
+  return done;
+}
+
 // ---------- weekly summary for the website ----------
 
 // ppltn_time is Seoul local time, so the weekday and hour are read straight from the text.
@@ -223,38 +295,21 @@ function usualLevel(counts) {
 }
 
 async function buildWeekly(places, now = new Map()) {
-  const files = existsSync(DATA_DIR) ? (await readdir(DATA_DIR)).filter((f) => /^readings-\d{4}-\d{2}\.csv$/.test(f)).sort() : [];
-  const byPlace = new Map();
+  // Start from the months already folded into the totals, then add the months still kept reading by reading.
+  const totals = await loadTotals();
+  const byPlace = new Map(Object.entries(totals.places).map(([name, saved]) => [name, { ...saved, latest: null, hourly: new Map() }]));
+  const files = existsSync(DATA_DIR) ? (await readdir(DATA_DIR)).filter((f) => READINGS_FILE.test(f) && !totals.folded.includes(f)).sort() : [];
   for (const file of files) {
     for (const r of await readCsv(path.join(DATA_DIR, file))) {
-      const min = Number(r.ppltn_min);
-      const max = Number(r.ppltn_max);
-      if (!r.area_nm || !Number.isFinite(min) || !Number.isFinite(max)) continue;
-      if (!byPlace.has(r.area_nm)) {
-        byPlace.set(r.area_nm, {
-          code: r.area_cd,
-          readings: 0,
-          first: r.ppltn_time,
-          latest: null,
-          sum: Array.from({ length: 7 }, () => new Array(24).fill(0)),
-          count: Array.from({ length: 7 }, () => new Array(24).fill(0)),
-          levels: Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => LEVELS.map(() => 0))), // how often each level was read
-          hourly: new Map(), // "date|hour" -> sum and count, for the usual
-        });
-      }
+      if (!r.area_nm) continue;
+      if (!byPlace.has(r.area_nm)) byPlace.set(r.area_nm, { ...emptyTotals(r.area_cd, r.ppltn_time), latest: null, hourly: new Map() }); // hourly: "date|hour" -> sum and count, for the usual
       const p = byPlace.get(r.area_nm);
-      const { weekday, hour } = dayAndHour(r.ppltn_time);
-      if (!(hour >= 0 && hour < 24)) continue;
-      p.sum[weekday][hour] += (min + max) / 2;
-      p.count[weekday][hour] += 1;
-      const level = LEVELS.indexOf(r.congest_lvl);
-      if (level >= 0) p.levels[weekday][hour][level] += 1;
-      const slot = `${r.ppltn_time.slice(0, 10)}|${hour}`;
+      if (!addReading(p, r)) continue;
+      const people = (Number(r.ppltn_min) + Number(r.ppltn_max)) / 2;
+      const slot = `${r.ppltn_time.slice(0, 10)}|${dayAndHour(r.ppltn_time).hour}`;
       const soFar = p.hourly.get(slot) || { sum: 0, count: 0 };
-      p.hourly.set(slot, { sum: soFar.sum + (min + max) / 2, count: soFar.count + 1 });
-      p.readings += 1;
-      if (r.ppltn_time < p.first) p.first = r.ppltn_time;
-      if (!p.latest || r.ppltn_time >= p.latest.time) p.latest = { time: r.ppltn_time, level: r.congest_lvl, min, max };
+      p.hourly.set(slot, { sum: soFar.sum + people, count: soFar.count + 1 });
+      if (!p.latest || r.ppltn_time >= p.latest.time) p.latest = { time: r.ppltn_time, level: r.congest_lvl, min: Number(r.ppltn_min), max: Number(r.ppltn_max) };
     }
   }
   const labels = new Map(places.map((p) => [p.name, p.label]));
@@ -272,7 +327,8 @@ async function buildWeekly(places, now = new Map()) {
       first_reading: p.first,
       // The forecast and breakdown are added only when they belong to this same reading.
       latest: p.latest && now.get(name)?.time === p.latest.time ? { ...p.latest, ...now.get(name).now } : p.latest,
-      // The usual number of people at this hour on earlier days of the same kind, or null with no history yet.
+      // The usual number of people at this hour on earlier days of the same kind, going by the months still kept
+      // reading by reading, or null with no history yet.
       usual: p.latest ? usualFor(p.hourly, p.latest.time) : null,
       // grid[weekday][hour] = average people, or null when there is no reading yet
       grid: p.sum.map((row, d) => row.map((total, h) => (p.count[d][h] ? Math.round(total / p.count[d][h]) : null))),
@@ -310,7 +366,9 @@ async function main() {
   });
 
   const { saved, duplicates } = await saveRows(rows);
+  const folded = await foldOldReadings();
   const summarised = await buildWeekly(places, now);
+  if (folded.length) console.log(`Folded into the totals and removed: ${folded.join(", ")}`);
   console.log(`Saved ${saved} new reading${saved === 1 ? "" : "s"}, skipped ${duplicates} already stored, ${failed} failed`);
   console.log(`weekly.json now covers ${summarised} place${summarised === 1 ? "" : "s"}`);
   if (quotaHit) console.error("The daily call limit for this key was reached. Collect less often or ask the portal for a higher limit.");
