@@ -66,6 +66,11 @@ export function WeekGrid({ place }: { place: Place }) {
     focus(next)
   }
 
+  // Every sixth hour is labelled, and so is the hour being read. A label is about three squares wide, so a regular
+  // one steps aside when the hour being read is that close, and the last two hours go without (they would run off the edge).
+  const labelled = (hour: number) =>
+    hour === active.hour ? hour % 6 === 0 || hour < 22 : hour % 6 === 0 && Math.abs(hour - active.hour) >= 3
+
   return (
     <div>
       {/* The readout. It keeps its height, so the grid never shifts as it changes. */}
@@ -149,8 +154,7 @@ export function WeekGrid({ place }: { place: Place }) {
               hour === active.hour ? 'font-medium text-foreground' : 'text-muted-foreground'
             }`}
           >
-            {/* Every sixth hour is labelled, and so is the hour being read, unless the two would collide. */}
-            {hour % 6 === 0 ? s.hour(hour) : hour === active.hour && hour % 6 > 1 && hour % 6 < 5 ? s.hour(hour) : ''}
+            {labelled(hour) ? s.hour(hour) : ''}
           </span>
         ))}
       </div>

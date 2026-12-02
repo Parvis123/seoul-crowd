@@ -21,11 +21,18 @@ export function PlaceSheet({ place, onClose }: { place: Place | null; onClose: (
 
   return (
     <Sheet open={place !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="gap-0 outline-none data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
+      <SheetContent
+        className="gap-0 outline-none data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
+        // Opening the panel puts the focus on the panel, not on its first button, which would light up as if pressed.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          ;(event.currentTarget as HTMLElement | null)?.focus()
+        }}
+      >
         {place && (
           <>
             <SheetHeader className="border-b">
-              <SheetTitle className="pr-20 font-display text-2xl en:text-3xl">{place.name(lang)}</SheetTitle>
+              <SheetTitle className="pr-20 max-sm:pr-24 font-display text-2xl en:text-3xl">{place.name(lang)}</SheetTitle>
               <SheetDescription lang={place.otherName(lang).lang}>{place.otherName(lang).text}</SheetDescription>
               <PanelActions />
             </SheetHeader>

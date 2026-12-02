@@ -16,8 +16,8 @@ export function PanelActions() {
     }
   }
   return (
-    <div className="absolute top-3 right-12">
-      <Button variant="ghost" size="icon-sm" onClick={copy} aria-label={s.copyLink} title={s.copyLink}>
+    <div className="absolute top-3 right-12 max-sm:top-2 max-sm:right-13">
+      <Button variant="ghost" size="icon-sm" onClick={copy} aria-label={s.copyLink} title={s.copyLink} className="max-sm:size-10">
         <Link2 />
       </Button>
     </div>
