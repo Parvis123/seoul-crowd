@@ -4,6 +4,7 @@ import { TrainCrowding, bandOf } from '@/model/crowding'
 import type { LatLng } from '@/model/geo'
 import { Line } from '@/model/line'
 import { CrowdLevel, Place, PlaceDirectory, type RawPlaceFile } from '@/model/place'
+import { SHORT_NAMES } from '@/model/place-names'
 import { type RawStop, buildRoutes } from '@/model/route'
 import { Ridership } from '@/model/ridership'
 import { type RawStationFile, StationDirectory } from '@/model/station'
@@ -193,9 +194,9 @@ describe('PlaceDirectory', () => {
     // Seoul Forest holds the fewest people but is the most crowded for its size.
     expect([...places.places].sort(Place.byCrowding).map((p) => p.name('en'))).toEqual([
       'Seoul Forest',
-      'Hongik University station (Line 2)',
+      'Hongik Univ. station',
       'Seoul station',
-      'Sinchon·Ewha Womans University station',
+      'Sinchon·Ewha station',
     ])
   })
 
@@ -204,10 +205,28 @@ describe('PlaceDirectory', () => {
     expect(places.at(CrowdLevel.from('붐빔')).map((p) => p.name('en'))).toEqual(['Seoul Forest'])
   })
 
+  it('gives a long official name a short one for lists, and keeps the full one', () => {
+    const hongdae = places.places.find((p) => p.fullName('ko') === '홍대입구역(2호선)')!
+    expect(hongdae.name('en')).toBe('Hongik Univ. station')
+    expect(hongdae.fullName('en')).toBe('Hongik University station (Line 2)')
+    expect(hongdae.name('ko')).toBe('홍대입구역(2호선)') // the Korean name is short already
+    expect(hongdae.otherName('en').text).toBe('홍대입구역(2호선)')
+    // Found by either name.
+    expect(places.search('hongik univ').map((p) => p.code)).toEqual([hongdae.code])
+    expect(places.search('hongik university').map((p) => p.code)).toEqual([hongdae.code])
+  })
+
+  it('keeps every short name within what a headline can carry', () => {
+    for (const short of Object.values(SHORT_NAMES)) {
+      expect((short.en ?? '').length).toBeLessThanOrEqual(25)
+      expect((short.ko ?? '').length).toBeLessThanOrEqual(13)
+    }
+  })
+
   it('finds places by name in either language, and gives everything for an empty search', () => {
     const names = (text: string) => places.search(text).map((p) => p.name('en'))
     expect(names('seoul')).toEqual(['Seoul station', 'Seoul Forest'])
-    expect(names('홍대입구')).toEqual(['Hongik University station (Line 2)'])
+    expect(names('홍대입구')).toEqual(['Hongik Univ. station'])
     expect(names('ㅅㅇㅅ')).toEqual(['Seoul Forest'])
     expect(names('zzz')).toEqual([])
     expect(names('')).toHaveLength(4)

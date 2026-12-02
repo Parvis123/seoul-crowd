@@ -32,7 +32,7 @@ export function PlaceSheet({ place, onClose }: { place: Place | null; onClose: (
         {place && (
           <>
             <SheetHeader className="border-b">
-              <SheetTitle className="pr-20 max-sm:pr-24 font-display text-2xl en:text-3xl">{place.name(lang)}</SheetTitle>
+              <SheetTitle className="pr-20 max-sm:pr-24 font-display text-2xl en:text-3xl">{place.fullName(lang)}</SheetTitle>
               <SheetDescription lang={place.otherName(lang).lang}>{place.otherName(lang).text}</SheetDescription>
               <PanelActions />
             </SheetHeader>

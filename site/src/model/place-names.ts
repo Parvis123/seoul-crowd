@@ -1,0 +1,45 @@
+import type { Lang } from '@/lib/i18n'
+
+// The city's official names run long: one of them names five neighbourhoods.
+// These are the short names the table and the headline use, keyed by the
+// official Korean name. A place's panel still shows its full name. Korean
+// names are short already, so only a few have a short form of their own.
+export const SHORT_NAMES: Record<string, Partial<Record<Lang, string>>> = {
+  '명동 관광특구': { en: 'Myeong-dong' },
+  '국립중앙박물관·용산가족공원': { en: 'National Museum of Korea', ko: '국립중앙박물관' },
+  '교대역': { en: 'Gyodae station' },
+  '청량리 제기동 일대 전통시장': { en: 'Cheongnyangni markets', ko: '청량리 전통시장' },
+  '동대문 관광특구': { en: 'Dongdaemun Fashion Town' },
+  '홍대 관광특구': { en: 'Hongdae' },
+  '신촌·이대역': { en: 'Sinchon·Ewha station' },
+  '서울식물원·마곡나루역': { en: 'Seoul Botanic Park' },
+  '종로·청계 관광특구': { en: 'Jongno·Cheonggye' },
+  '창덕궁·종묘': { en: 'Changdeokgung & Jongmyo' },
+  '청담동 명품거리': { en: 'Cheongdam luxury street' },
+  '성신여대입구역': { en: 'Sungshin Univ. station' },
+  '홍대입구역(2호선)': { en: 'Hongik Univ. station' },
+  '총신대입구(이수)역': { en: 'Isu station' },
+  '서울대입구역': { en: 'Seoul Nat’l Univ. station' },
+  '강남 MICE 관광특구': { en: 'Gangnam MICE zone' },
+  '오목교역·목동운동장': { en: 'Omokgyo station' },
+  '잠실롯데타워·석촌호수': { en: 'Lotte Tower·Seokchon Lake' },
+  '서울 암사동 유적': { en: 'Amsa Prehistoric Site' },
+  '광화문·덕수궁': { en: 'Gwanghwamun & Deoksugung' },
+  '광장(전통)시장': { en: 'Gwangjang Market' },
+  '서리풀공원·몽마르뜨공원': { en: 'Seoripul·Montmartre Park' },
+  '잠실종합운동장': { en: 'Jamsil Sports Complex' },
+  '가산디지털단지역': { en: 'Gasan Digital station' },
+  'DDP(동대문디자인플라자)': { en: 'DDP', ko: 'DDP' },
+  '창동 신경제 중심지': { en: 'Changdong' },
+  '신논현역·논현역': { en: 'Sinnonhyeon station' },
+  '이태원 관광특구': { en: 'Itaewon' },
+  '구로디지털단지역': { en: 'Guro Digital station' },
+  '고속터미널역': { en: 'Express Bus Terminal' },
+  '덕수궁길·정동길': { en: 'Jeongdong-gil' },
+  '서대문독립공원': { en: 'Independence Park' },
+  '잠실 관광특구': { en: 'Jamsil' },
+  '해방촌·경리단길': { en: 'Haebangchon' },
+  '송리단길·호수단길': { en: 'Songridan-gil' },
+  '건대입구역': { en: 'Konkuk Univ. station' },
+  'DMC(디지털미디어시티)': { en: 'DMC', ko: 'DMC' },
+}

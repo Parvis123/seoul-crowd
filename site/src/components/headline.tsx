@@ -8,7 +8,7 @@ import { CrowdLevel, Place, type PlaceDirectory } from '@/model/place'
 import { seoulTime } from '@/model/seoul-time'
 
 /** The longest place name a headline will carry, in characters. Korean letters are wider, so fewer fit. */
-const NAME_FITS = { en: 24, ko: 13 }
+const NAME_FITS = { en: 25, ko: 13 }
 
 /**
  * The Places screen in one sentence. Only crowded places make the headline:

@@ -1,4 +1,5 @@
 import type { Lang } from '@/lib/i18n'
+import { SHORT_NAMES } from '@/model/place-names'
 import { type Query, fold, initials, matchScore, readQuery } from '@/model/text'
 
 // ---------- the file the collector saves ----------
@@ -127,12 +128,14 @@ export class Place {
   /** The fewest and the most people recorded in any hour of the week. */
   private readonly weekRange: { quietest: number; busiest: number }
   private readonly names: Record<Lang, string>
+  private readonly fullNames: Record<Lang, string>
   private readonly terms: string[]
   private readonly koreanInitials: string
 
   constructor(raw: RawPlace & { latest: RawReading & RawNow }, levelNames: readonly string[] = []) {
     this.code = raw.code
-    this.names = { ko: raw.name, en: tidy(raw.label) }
+    this.fullNames = { ko: raw.name, en: tidy(raw.label) }
+    this.names = { ...this.fullNames, ...SHORT_NAMES[raw.name] }
     this.level = CrowdLevel.from(raw.latest.level)
     this.range = { min: raw.latest.min, max: raw.latest.max }
     this.time = raw.latest.time
@@ -142,18 +145,25 @@ export class Place {
     this.usualLevels = raw.levels?.map((row) => row.map((index) => (index === null || levelNames[index] === undefined ? null : CrowdLevel.from(levelNames[index])))) ?? null
     this.forecast = (raw.latest.forecast ?? []).map((hour) => new ForecastHour(hour))
     this.usual = raw.usual ?? null
-    this.terms = [raw.name, raw.label].map(fold)
+    // A place is found by its full name or its short one, in either language.
+    this.terms = [...new Set([raw.name, raw.label, this.names.ko, this.names.en].map(fold))]
     this.koreanInitials = initials(raw.name)
   }
 
+  /** The name for a list or a headline: a short one where the city's own runs long. */
   name(lang: Lang): string {
     return this.names[lang]
   }
 
-  /** The name in the other language, for the small line in the panel. */
+  /** The city's own name in full, for the place's panel. */
+  fullName(lang: Lang): string {
+    return this.fullNames[lang]
+  }
+
+  /** The full name in the other language, for the small line in the panel. */
   otherName(lang: Lang): { text: string; lang: Lang } {
     const other: Lang = lang === 'ko' ? 'en' : 'ko'
-    return { text: this.names[other], lang: other }
+    return { text: this.fullNames[other], lang: other }
   }
 
   /** The middle of the city's estimated range. */
