@@ -26,6 +26,7 @@ const ATTEMPTS = 2;
 const COLUMNS = ["collected_at", "ppltn_time", "area_cd", "area_nm", "congest_lvl", "ppltn_min", "ppltn_max"];
 const QUOTA_CODE = "ERROR-337"; // daily call limit reached for this key
 const AGE_BANDS = [0, 10, 20, 30, 40, 50, 60, 70]; // under 10, 10s, 20s ... 70 and over
+const LEVELS = ["여유", "보통", "약간 붐빔", "붐빔"]; // the city's four crowd levels, relaxed to crowded
 
 // ---------- place list ----------
 
@@ -215,6 +216,12 @@ function usualFor(hourly, latestTime) {
   return { people: Math.round(days.reduce((a, b) => a + b, 0) / days.length), days: days.length };
 }
 
+// The level read most often, as its place in LEVELS. When two are read equally often, the more crowded one.
+function usualLevel(counts) {
+  const most = Math.max(...counts);
+  return most > 0 ? counts.lastIndexOf(most) : null;
+}
+
 async function buildWeekly(places, now = new Map()) {
   const files = existsSync(DATA_DIR) ? (await readdir(DATA_DIR)).filter((f) => /^readings-\d{4}-\d{2}\.csv$/.test(f)).sort() : [];
   const byPlace = new Map();
@@ -231,6 +238,7 @@ async function buildWeekly(places, now = new Map()) {
           latest: null,
           sum: Array.from({ length: 7 }, () => new Array(24).fill(0)),
           count: Array.from({ length: 7 }, () => new Array(24).fill(0)),
+          levels: Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => LEVELS.map(() => 0))), // how often each level was read
           hourly: new Map(), // "date|hour" -> sum and count, for the usual
         });
       }
@@ -239,6 +247,8 @@ async function buildWeekly(places, now = new Map()) {
       if (!(hour >= 0 && hour < 24)) continue;
       p.sum[weekday][hour] += (min + max) / 2;
       p.count[weekday][hour] += 1;
+      const level = LEVELS.indexOf(r.congest_lvl);
+      if (level >= 0) p.levels[weekday][hour][level] += 1;
       const slot = `${r.ppltn_time.slice(0, 10)}|${hour}`;
       const soFar = p.hourly.get(slot) || { sum: 0, count: 0 };
       p.hourly.set(slot, { sum: soFar.sum + (min + max) / 2, count: soFar.count + 1 });
@@ -253,6 +263,7 @@ async function buildWeekly(places, now = new Map()) {
     source: "Seoul Open Data Plaza, Seoul real-time city data",
     timezone: "Asia/Seoul",
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    level_names: LEVELS,
     places: [...byPlace.entries()].sort((a, b) => a[0].localeCompare(b[0], "ko")).map(([name, p]) => ({
       name,
       label: labels.get(name) || name,
@@ -265,6 +276,8 @@ async function buildWeekly(places, now = new Map()) {
       usual: p.latest ? usualFor(p.hourly, p.latest.time) : null,
       // grid[weekday][hour] = average people, or null when there is no reading yet
       grid: p.sum.map((row, d) => row.map((total, h) => (p.count[d][h] ? Math.round(total / p.count[d][h]) : null))),
+      // levels[weekday][hour] = the crowd level most often read then, as a place in level_names, or null with no reading yet
+      levels: p.levels.map((row) => row.map(usualLevel)),
     })),
   };
   await mkdir(DATA_DIR, { recursive: true });
