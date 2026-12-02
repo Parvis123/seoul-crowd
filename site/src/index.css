@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/do-hyeon";
+@import "@fontsource/bungee/400.css";
+
+/*
+ * Black Han Sans sets one thing: the site's name in Korean, 서울 혼잡도. The package's own stylesheet declares
+ * 88 font files to cover every Korean syllable, so only the three that hold these five are declared here.
+ * If the name in i18n.ts changes, its letters need listing here too, or they fall back to a plain face.
+ */
+@font-face {
+    font-family: 'Black Han Sans';
+    font-display: swap;
+    src: url('@fontsource/black-han-sans/files/black-han-sans-118-400-normal.woff2') format('woff2');
+    unicode-range: U+C11C, U+B3C4; /* 서 도 */
+}
+@font-face {
+    font-family: 'Black Han Sans';
+    font-display: swap;
+    src: url('@fontsource/black-han-sans/files/black-han-sans-117-400-normal.woff2') format('woff2');
+    unicode-range: U+C6B8; /* 울 */
+}
+@font-face {
+    font-family: 'Black Han Sans';
+    font-display: swap;
+    src: url('@fontsource/black-han-sans/files/black-han-sans-115-400-normal.woff2') format('woff2');
+    unicode-range: U+D63C, U+C7A1; /* 혼 잡 */
+}
+
+/* Styles for the English page only, such as the larger sizes its narrow headline face needs. */
+@custom-variant en (&:lang(en));
+@custom-variant ko (&:lang(ko));
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --color-level-0: var(--level-0);
+    --color-level-1: var(--level-1);
+    --color-level-2: var(--level-2);
+    --color-level-3: var(--level-3);
+    --color-heat: var(--heat);
+    --font-heading: var(--font-sans);
+    --font-sans: 'Pretendard Variable', sans-serif;
+    /* The headline face: Do Hyeon, drawn from the lettering on Korean street signs. It has one weight. */
+    /* English headlines are set in a narrow signage face; it has no Korean letters, so those fall through to Do Hyeon. */
+    --font-display: 'Barlow Condensed', 'Do Hyeon', 'Pretendard Variable', sans-serif;
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    /* Night city, daytime: cool paper and navy ink */
+    --background: oklch(0.975 0.008 255);
+    --foreground: oklch(0.22 0.045 262);
+    --card: oklch(0.995 0.003 255);
+    --card-foreground: oklch(0.22 0.045 262);
+    --popover: oklch(0.995 0.003 255);
+    --popover-foreground: oklch(0.22 0.045 262);
+    --primary: oklch(0.34 0.11 265);
+    --primary-foreground: oklch(0.98 0.005 255);
+    --secondary: oklch(0.94 0.015 255);
+    --secondary-foreground: oklch(0.26 0.06 262);
+    --muted: oklch(0.945 0.012 255);
+    --muted-foreground: oklch(0.48 0.035 260);
+    --accent: oklch(0.93 0.02 255);
+    --accent-foreground: oklch(0.26 0.06 262);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.895 0.018 255);
+    --input: oklch(0.895 0.018 255);
+    --ring: oklch(0.6 0.12 265);
+    --radius: 0.625rem;
+
+    /* Crowd levels, relaxed to crowded */
+    --level-0: oklch(0.62 0.15 160);
+    --level-1: oklch(0.7 0.15 95);
+    --level-2: oklch(0.67 0.18 55);
+    --level-3: oklch(0.58 0.23 22);
+    /* The week grid's one colour, for a file too old to say which crowd level each hour usually is */
+    --heat: oklch(0.34 0.11 265);
+}
+
+.dark {
+    /* Night city, after dark: deep navy with lit windows */
+    --background: oklch(0.165 0.035 265);
+    --foreground: oklch(0.95 0.012 250);
+    --card: oklch(0.21 0.042 265);
+    --card-foreground: oklch(0.95 0.012 250);
+    --popover: oklch(0.225 0.045 265);
+    --popover-foreground: oklch(0.95 0.012 250);
+    --primary: oklch(0.8 0.11 245);
+    --primary-foreground: oklch(0.18 0.04 265);
+    --secondary: oklch(0.27 0.045 265);
+    --secondary-foreground: oklch(0.95 0.012 250);
+    --muted: oklch(0.26 0.042 265);
+    --muted-foreground: oklch(0.73 0.03 255);
+    --accent: oklch(0.29 0.05 265);
+    --accent-foreground: oklch(0.95 0.012 250);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(0.85 0.05 255 / 14%);
+    --input: oklch(0.85 0.05 255 / 18%);
+    --ring: oklch(0.65 0.11 250);
+
+    --level-0: oklch(0.76 0.16 160);
+    --level-1: oklch(0.85 0.16 95);
+    --level-2: oklch(0.77 0.17 55);
+    --level-3: oklch(0.68 0.22 22);
+    --heat: oklch(0.84 0.15 85);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    /* A phone's own grey flash on tap is replaced by each control's pressed look. */
+    -webkit-tap-highlight-color: transparent;
+    }
+  /* A double tap on a control is two taps, not a zoom, so the first one is acted on at once. */
+  a, button, input, [role='option'], [tabindex] {
+    touch-action: manipulation;
+    }
+  .font-display {
+    font-weight: 700;
+    font-synthesis: none;
+    letter-spacing: 0.005em;
+    }
+  /* The site's name: blocky sign lettering in English, and a heavy Korean face to match it. */
+  .font-wordmark {
+    font-family: 'Bungee', 'Black Han Sans', sans-serif;
+    font-weight: 400;
+    font-synthesis: none;
+    line-height: 1;
+    }
+  .font-wordmark:lang(ko) {
+    font-family: 'Black Han Sans', sans-serif;
+    }
+  /* Korean headlines are Do Hyeon throughout, numbers and Latin letters included. */
+  .font-display:lang(ko) {
+    font-family: 'Do Hyeon', 'Pretendard Variable', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0;
+    }
+}
