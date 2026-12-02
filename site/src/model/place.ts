@@ -103,6 +103,9 @@ const tidy = (label: string) =>
     .replace('SeokchonhosuLake', 'Seokchon Lake')
     .replace('HongDae', 'Hongdae')
     .replace('Toruist', 'Tourist')
+    .replace(/ Station$/, ' station')
+    .replace('Time square', 'Times Square')
+    .replace(/ (island|street)$/, (_, word: string) => ` ${word[0].toUpperCase()}${word.slice(1)}`)
 
 /** One of the city's 121 places, with its latest reading and the history collected so far. */
 export class Place {

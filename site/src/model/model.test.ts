@@ -216,6 +216,15 @@ describe('PlaceDirectory', () => {
     expect(places.search('hongik university').map((p) => p.code)).toEqual([hongdae.code])
   })
 
+  it('puts the capitals in the city\'s English names right', () => {
+    const named = (label: string) => PlaceDirectory.fromFile({ generated_at: '', places: [place('테스트', label, '여유', 1000)] }).places[0].name('en')
+    expect(named('Jamsil Station')).toBe('Jamsil station')
+    expect(named('Yeongdeungpo Time square')).toBe('Yeongdeungpo Times Square')
+    expect(named('Nodeul island')).toBe('Nodeul Island')
+    expect(named('Itaewon Antiques street')).toBe('Itaewon Antiques Street')
+    expect(named('Seoul station')).toBe('Seoul station')
+  })
+
   it('keeps every short name within what a headline can carry', () => {
     for (const short of Object.values(SHORT_NAMES)) {
       expect((short.en ?? '').length).toBeLessThanOrEqual(25)
