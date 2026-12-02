@@ -131,7 +131,7 @@ export function StationSearch({
                   aria-selected={index === picked}
                   onClick={() => choose(each)}
                   onPointerMove={() => setActive(index)}
-                  className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-3 aria-selected:bg-accent sm:py-2"
+                  className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-3 active:bg-accent aria-selected:bg-accent sm:py-2"
                 >
                   <span className="truncate">{each.name(lang)}</span>
                   <span className="flex shrink-0 gap-1">
@@ -151,7 +151,7 @@ export function StationSearch({
         )}
       </form>
       {hero && (
-        <Button variant="ghost" onClick={nearest} className="h-10 px-3">
+        <Button variant="ghost" onClick={nearest} disabled={!crowding} className="h-10 px-3">
           <LocateFixed />
           {s.pickNearest}
         </Button>

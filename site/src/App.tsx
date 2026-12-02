@@ -2,6 +2,7 @@ import { MapPin, Moon, Sun, TrainFront } from 'lucide-react'
 import { Suspense, lazy } from 'react'
 
 import { About } from '@/components/about'
+import { ErrorBoundary } from '@/components/error-boundary'
 import { LanguageToggle } from '@/components/language-toggle'
 import { PageSkeleton } from '@/components/page-skeleton'
 import { TrainScreen } from '@/components/train-screen'
@@ -76,13 +77,15 @@ function App() {
           </div>
         </header>
 
-        {screen === 'trains' ? (
-          <TrainScreen stationKey={address.get('station')} />
-        ) : (
-          <Suspense fallback={<PageSkeleton />}>
-            <PlacesScreen placeCode={address.get('place')} />
-          </Suspense>
-        )}
+        <ErrorBoundary key={screen}>
+          {screen === 'trains' ? (
+            <TrainScreen stationKey={address.get('station')} />
+          ) : (
+            <Suspense fallback={<PageSkeleton />}>
+              <PlacesScreen placeCode={address.get('place')} />
+            </Suspense>
+          )}
+        </ErrorBoundary>
         <About />
       </main>
       <Toaster />

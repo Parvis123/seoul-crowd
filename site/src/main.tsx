@@ -23,6 +23,17 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
+// Once the page is up and the browser has a quiet moment, fetch the parts that load on demand,
+// so opening Places or a place's panel is instant, and works later with no connection.
+const warm = () => {
+  void import('./components/places-screen')
+  void import('./components/place-sheet')
+}
+window.addEventListener('load', () => {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 5000 })
+  else setTimeout(warm, 2000)
+})
+
 // The service worker makes the site installable and lets it open offline with the last readings it saw.
 // It is left out while developing, where a cache only gets in the way.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

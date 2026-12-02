@@ -103,7 +103,7 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
                   event.preventDefault()
                   openPlace(place)
                 }}
-                className="cursor-pointer focus-visible:bg-muted/50 focus-visible:outline-none"
+                className="cursor-pointer focus-visible:bg-muted/50 focus-visible:outline-none active:bg-muted/50"
               >
                 <TableCell className="px-4 py-3.5 whitespace-normal">
                   <span className="line-clamp-2 font-medium text-pretty break-keep">{place.name(lang)}</span>

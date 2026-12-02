@@ -142,6 +142,12 @@
     }
   html {
     @apply font-sans;
+    /* A phone's own grey flash on tap is replaced by each control's pressed look. */
+    -webkit-tap-highlight-color: transparent;
+    }
+  /* A double tap on a control is two taps, not a zoom, so the first one is acted on at once. */
+  a, button, input, [role='option'], [tabindex] {
+    touch-action: manipulation;
     }
   .font-display {
     font-weight: 700;
