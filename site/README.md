@@ -20,6 +20,10 @@ The site reads its data straight from the `main` branch on GitHub, so a local co
 
 The same three checks run on GitHub on every push to `dev` (`.github/workflows/site.yml`).
 
+## Publishing
+
+The live site is at https://parvis123.github.io/seoul-crowd/ and is built from the `main` branch. Work happens on `dev`; merging `dev` into `main` releases it. `.github/workflows/deploy.yml` runs the same three checks, builds the site and publishes it to GitHub Pages, which takes a couple of minutes. The collector's readings land on `main` too, but they do not set off a build: the published site reads them as they arrive.
+
 ## How it is put together
 
 - **`src/model`** holds everything the site knows, as plain classes with no React in them. `Station` and `Place` are the two things on the page. `StationDirectory` and `PlaceDirectory` build them from the collector's files, deal with the quirks in the city's data, and search them by name. `crowding.ts` holds how full the trains are and turns a figure into a verdict. `route.ts` works out the order of stops along each line, which is how a direction gets its name ("toward Oido"). `text.ts` is the matching behind both searches. `seoul-time.ts` reads any moment on Seoul's clock, so the site says the same thing whatever time zone it is opened in.
