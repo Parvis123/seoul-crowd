@@ -128,7 +128,7 @@ const ko: Strings = {
   headlineQuiet: ['서울은 평소와 같습니다.', '지금 서울은 한산합니다.'],
   headlineNight: ['서울은 잠들었습니다.'],
   headlineOthers: (count) => `다른 ${count}곳도 혼잡합니다.`,
-  headlineNowhere: '어디든 여유롭습니다.',
+  headlineNowhere: '혼잡한 곳이 없습니다.',
   levelStripLabel: (parts) => `혼잡도별 장소 수: ${parts.join(', ')}`,
   levelCount: (count, level) => `${level} ${count}곳`,
 
@@ -187,7 +187,7 @@ const ko: Strings = {
   verdictHeadline: (band, station) =>
     band === null
       ? `${station}, 지금은 열차가 없습니다.`
-      : [`${station}, 지금은 앉아서 갈 수 있습니다.`, `${station}, 지금은 괜찮습니다.`, `${station}, 지금 혼잡합니다.`, `${station}, 지금은 지옥철 시간입니다.`][band],
+      : [`${station}, 지금은 앉아서 갈 수 있습니다.`, `${station}, 지금은 여유롭습니다.`, `${station}, 지금 혼잡합니다.`, `${station}, 지금은 지옥철 시간입니다.`][band],
   trainNone: '이 시간대에는 열차가 없습니다',
   ahead: {
     eases: (time) => `${time}경부터 여유로워집니다.`,
