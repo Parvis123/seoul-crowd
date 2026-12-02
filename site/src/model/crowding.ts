@@ -1,4 +1,5 @@
 import type { Line } from '@/model/line'
+import { seoulTime } from '@/model/seoul-time'
 import type { Station } from '@/model/station'
 
 // How full the trains are, from Seoul Metro: the average crowding of the trains
@@ -76,18 +77,16 @@ export class TrainCrowding {
     return `${day}|${line.id}|${station.key}|${heading}`
   }
 
-  /** The kind of day it is in Seoul right now. */
-  static today(now = new Date()): DayKind {
-    const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', weekday: 'short' }).format(now)
-    return day === 'Sat' ? 'saturday' : day === 'Sun' ? 'sunday' : 'weekday'
+  /** The kind of day a moment falls on in Seoul. With no moment, now. */
+  static today(moment?: Date | number): DayKind {
+    const { day } = seoulTime(moment)
+    return day === 5 ? 'saturday' : day === 6 ? 'sunday' : 'weekday'
   }
 
   /** The half hour a moment in Seoul falls in, as an index into `slots`, or null outside service hours. */
-  slotAt(now = new Date()): number | null {
-    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now)
-    const hour = Number(parts.find((part) => part.type === 'hour')?.value) % 24
-    const minute = Number(parts.find((part) => part.type === 'minute')?.value)
-    const index = this.slots.indexOf(`${String(hour).padStart(2, '0')}:${minute < 30 ? '00' : '30'}`)
+  slotAt(moment?: Date | number): number | null {
+    const { clock, minute } = seoulTime(moment)
+    const index = this.slots.indexOf(`${clock.slice(0, 2)}:${minute < 30 ? '00' : '30'}`)
     return index >= 0 ? index : null
   }
 

@@ -12,13 +12,11 @@ import { setAddress } from '@/lib/address'
 import { setHomeStation, useHomeStation } from '@/lib/home'
 import { useLanguage } from '@/lib/i18n'
 import { TrainCrowding } from '@/model/crowding'
+import { seoulTime } from '@/model/seoul-time'
 import type { Station } from '@/model/station'
 
 /** How many busy stations the first visit offers as shortcuts. */
 const SHORTCUTS = 8
-
-/** Seoul's clock, "HH:MM". */
-const seoulClock = (moment: Date) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(moment)
 
 /**
  * The first screen: is it hell-train time at your station? Pick a station once
@@ -68,9 +66,8 @@ export function TrainScreen({ stationKey }: { stationKey: string | null }) {
     )
   }
 
-  const moment = new Date(now)
-  const day = TrainCrowding.today(moment)
-  const slot = crowding.slotAt(moment)
+  const day = TrainCrowding.today(now)
+  const slot = crowding.slotAt(now)
   const outlooks = crowding.outlooks(station, day, slot)
   // The headline goes by the worse direction: that is the one worth knowing about.
   const worstBand = outlooks.reduce<number | null>((worst, each) => (each.band !== null && (worst === null || each.band > worst) ? each.band : worst), null)
@@ -79,7 +76,7 @@ export function TrainScreen({ stationKey }: { stationKey: string | null }) {
     <section className="mt-8 sm:mt-10">
       <StationSearch stations={stations} crowding={crowding} hero={false} onChoose={choose} />
       <h1 className={`mx-auto mt-10 text-center ${HEADLINE}`}>{s.verdictHeadline(worstBand, station.name(lang))}</h1>
-      <p className="mt-4 text-center text-pretty break-keep text-muted-foreground">{s.usualNote(seoulClock(moment), s.dayKinds[day])}</p>
+      <p className="mt-4 text-center text-pretty break-keep text-muted-foreground">{s.usualNote(seoulTime(now).clock, s.dayKinds[day])}</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {outlooks.map((outlook) => (
           <DirectionCard key={`${outlook.line.id}-${outlook.heading}`} outlook={outlook} station={station} stations={stations} slot={slot} slots={crowding.slots} />

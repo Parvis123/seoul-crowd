@@ -2,24 +2,10 @@ import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
 
 import { formatPeople, useLanguage } from '@/lib/i18n'
 import type { Place } from '@/model/place'
+import { seoulTime } from '@/model/seoul-time'
 
-// Matches the weekday names Intl gives for en-GB, Monday first like the data.
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-
+/** One square of the grid: a weekday, Monday first, and an hour. */
 type Cell = { day: number; hour: number }
-
-function seoulNow(): Cell {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Seoul',
-    weekday: 'short',
-    hour: '2-digit',
-    hour12: false,
-  }).formatToParts(new Date())
-  return {
-    day: WEEKDAYS.indexOf(parts.find((p) => p.type === 'weekday')!.value),
-    hour: Number(parts.find((p) => p.type === 'hour')!.value) % 24,
-  }
-}
 
 const same = (a: Cell | null, b: Cell) => a?.day === b.day && a.hour === b.hour
 
@@ -34,7 +20,7 @@ const same = (a: Cell | null, b: Cell) => a?.day === b.day && a.hour === b.hour
 export function WeekGrid({ place }: { place: Place }) {
   const { lang, s } = useLanguage()
   const max = place.weekPeak
-  const now = seoulNow()
+  const now: Cell = seoulTime()
   // What the pointer or keyboard is on, and what a tap has pinned. The readout follows the first, then the second, then "now".
   const [pointed, setPointed] = useState<Cell | null>(null)
   const [held, setHeld] = useState<Cell | null>(null)

@@ -7,6 +7,7 @@ import { CrowdLevel, Place, PlaceDirectory, type RawPlaceFile } from '@/model/pl
 import { type RawStop, buildRoutes } from '@/model/route'
 import { Ridership } from '@/model/ridership'
 import { type RawStationFile, StationDirectory } from '@/model/station'
+import { seoulTime } from '@/model/seoul-time'
 import { fold, initials, isInitials, readQuery } from '@/model/text'
 
 // ---------- small made-up files in the collector's shape ----------
@@ -94,6 +95,18 @@ describe('text', () => {
     expect(readQuery(' Myeong-dong ')).toEqual({ text: 'myeongdong', initials: null })
     expect(readQuery('ㅎ ㄷ')?.initials).toBe('ㅎㄷ')
     expect(readQuery('   ')).toBeNull()
+  })
+})
+
+describe('Seoul time', () => {
+  it('reads a moment on Seoul\'s clock, wherever the reader is', () => {
+    // 23:10 on Monday in UTC is ten past eight on Tuesday morning in Seoul.
+    expect(seoulTime(new Date('2026-11-23T23:10:00Z'))).toEqual({ day: 1, hour: 8, minute: 10, clock: '08:10' })
+    expect(seoulTime(new Date('2026-11-22T03:00:00Z')).day).toBe(6) // Sunday
+  })
+
+  it('writes midnight as 00, not 24', () => {
+    expect(seoulTime(new Date('2026-11-23T15:05:00Z')).clock).toBe('00:05')
   })
 })
 

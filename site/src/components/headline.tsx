@@ -4,6 +4,7 @@ import { LiveStamp } from '@/components/live-stamp'
 import { useNow } from '@/hooks/use-now'
 import { useLanguage } from '@/lib/i18n'
 import { CrowdLevel, Place, type PlaceDirectory } from '@/model/place'
+import { seoulTime } from '@/model/seoul-time'
 
 /** The longest place name a headline will carry, in characters. Korean letters are wider, so fewer fit. */
 const NAME_FITS = { en: 24, ko: 13 }
@@ -12,9 +13,6 @@ const NAME_FITS = { en: 24, ko: 13 }
 // the sentence does not change under the reader when fresh readings arrive.
 const ROLL = Math.random()
 const pick = <T,>(pool: readonly T[]): T => pool[Math.floor(ROLL * pool.length)]
-
-/** Seoul's clock hour, 0 to 23. */
-const seoulHour = (moment: number) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', hour12: false }).format(moment)) % 24
 
 /**
  * The Places screen in one sentence. Only crowded places make the headline:
@@ -32,7 +30,7 @@ export function Headline({ places }: { places: PlaceDirectory }) {
     ? pick(s.headlineCrowded)(named.name(lang))
     : crowded.length
       ? s.headlineCount(crowded.length)
-      : pick(seoulHour(now) < 5 ? s.headlineNight : s.headlineQuiet)
+      : pick(seoulTime(now).hour < 5 ? s.headlineNight : s.headlineQuiet)
   const detail = crowded.length === 0 ? s.headlineNowhere : named && crowded.length > 1 ? s.headlineOthers(crowded.length - 1) : null
 
   return (

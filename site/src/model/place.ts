@@ -61,7 +61,7 @@ export class CrowdLevel {
 // ---------- one hour of the forecast ----------
 
 /** What the city expects at a place at one coming hour. */
-export class Outlook {
+export class ForecastHour {
   /** Seoul time, "YYYY-MM-DD HH:MM". */
   readonly time: string
   readonly level: CrowdLevel
@@ -107,7 +107,7 @@ export class Place {
   /** Average people for each [weekday, Monday first][hour], or null where nothing is recorded yet. */
   readonly grid: readonly (readonly (number | null)[])[]
   /** The city's forecast for the next hours, soonest first. Empty when it gave none. */
-  readonly forecast: readonly Outlook[]
+  readonly forecast: readonly ForecastHour[]
   /** The usual number of people at this hour, and how many earlier days that average rests on. */
   readonly usual: { people: number; days: number } | null
   /** An average over fewer earlier days than this says too little to call anything unusual. */
@@ -123,7 +123,7 @@ export class Place {
     this.range = { min: raw.latest.min, max: raw.latest.max }
     this.time = raw.latest.time
     this.grid = raw.grid
-    this.forecast = (raw.latest.forecast ?? []).map((hour) => new Outlook(hour))
+    this.forecast = (raw.latest.forecast ?? []).map((hour) => new ForecastHour(hour))
     this.usual = raw.usual ?? null
     this.terms = [raw.name, raw.label].map(fold)
     this.koreanInitials = initials(raw.name)
