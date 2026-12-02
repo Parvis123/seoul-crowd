@@ -11,6 +11,7 @@ import { useTitle } from '@/hooks/use-title'
 import { setAddress } from '@/lib/address'
 import { setHomeStation, useHomeStation } from '@/lib/home'
 import { useLanguage } from '@/lib/i18n'
+import { pick } from '@/lib/pick'
 import { TrainCrowding } from '@/model/crowding'
 import { seoulTime } from '@/model/seoul-time'
 import type { Station } from '@/model/station'
@@ -49,7 +50,7 @@ export function TrainScreen({ stationKey }: { stationKey: string | null }) {
   if (!stations || !crowding || !station) {
     return (
       <section className="mx-auto flex min-h-[62svh] max-w-xl flex-col items-center justify-center py-10 text-center">
-        <h1 className={HEADLINE}>{s.pickTitle}</h1>
+        <h1 className={HEADLINE}>{pick(s.pickTitle)}</h1>
         <p className="mt-4 mb-8 text-muted-foreground">{s.pickHint}</p>
         <StationSearch stations={stations} crowding={crowding} hero onChoose={choose} />
         <p className="mt-10 text-sm text-muted-foreground">{s.pickBusy}</p>

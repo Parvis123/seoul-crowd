@@ -70,7 +70,7 @@ const en = {
   navTrains: 'Trains',
   navPlaces: 'Places',
   navLabel: 'Screen',
-  pickTitle: ['Is it hell train time?', 'How busy is your destination?' ],
+  pickTitle: ['Is it hell train time?', 'How busy is your destination?'],
   pickHint: 'Search for your station to find out.',
   pickSearch: 'Search for a station',
   pickNearest: 'Find my nearest station',
@@ -82,8 +82,13 @@ const en = {
       ? `No trains at ${station} right now.`
       : [`You’ll get a seat at ${station}.`, `${station} is fine right now.`, `${station} is crowded right now.`, `Hell train time at ${station}.`][band],
   trainNone: 'No trains in this half hour',
-  easesAt: (time: string) => `Eases around ${time}.`,
-  worstAt: (time: string) => `Busiest around ${time}.`,
+  // What comes next today for the trains one way: see `Ahead` in the crowding model.
+  ahead: {
+    eases: (time: string) => `Eases around ${time}.`,
+    crowds: (time: string) => `Gets crowded around ${time}.`,
+    staysCrowded: 'Crowded until the last train.',
+    staysClear: 'Not crowded for the rest of the day.',
+  },
   usualWords: ['Much quieter than usual', 'Quieter than usual', 'About as busy as usual', 'A little busier than usual', 'Busier than usual', 'Much busier than usual'],
   placeSearch: 'Search for a place',
   placeNone: 'No place by that name.',
@@ -179,8 +184,12 @@ const ko: Strings = {
       ? `${station}, 지금은 열차가 없습니다.`
       : [`${station}, 지금은 앉아서 갈 수 있습니다.`, `${station}, 지금은 괜찮습니다.`, `${station}, 지금 혼잡합니다.`, `${station}, 지금은 지옥철 시간입니다.`][band],
   trainNone: '이 시간대에는 열차가 없습니다',
-  easesAt: (time) => `${time}경부터 여유로워집니다.`,
-  worstAt: (time) => `${time}경 가장 붐빕니다.`,
+  ahead: {
+    eases: (time) => `${time}경부터 여유로워집니다.`,
+    crowds: (time) => `${time}경부터 혼잡해집니다.`,
+    staysCrowded: '막차까지 혼잡합니다.',
+    staysClear: '오늘은 더 혼잡하지 않습니다.',
+  },
   usualWords: ['평소보다 훨씬 한산함', '평소보다 한산함', '평소와 비슷함', '평소보다 조금 붐빔', '평소보다 붐빔', '평소보다 훨씬 붐빔'],
   placeSearch: '장소 검색',
   placeNone: '해당 이름의 장소가 없습니다.',

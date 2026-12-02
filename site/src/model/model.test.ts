@@ -337,7 +337,7 @@ describe('the order of stops along a line', () => {
 describe('train crowding', () => {
   const slots = ['07:30', '08:00', '08:30']
   const directory = StationDirectory.fromFile({
-    stations: [row('2호선', '사당', 'Sadang', 8, 900), row('4호선', '사당', 'Sadang', 8, 100), row('2호선', '방배', 'Bangbae', 8, 100), row('3호선', '교대', 'Gyodae', 8, 100)],
+    stations: [row('2호선', '사당', 'Sadang', 8, 900), row('4호선', '사당', 'Sadang', 8, 100), row('2호선', '방배', 'Bangbae', 8, 100), row('2호선', '서초', 'Seocho', 8, 100), row('3호선', '교대', 'Gyodae', 8, 100)],
   })
   const crowding = new TrainCrowding(
     {
@@ -348,6 +348,7 @@ describe('train crowding', () => {
         ['weekday', 2, '226', '사당', '외선', [90, 144.8, 120]],
         ['weekday', 2, '226', '사당', '내선', [40, 60, 50]],
         ['weekday', 2, '225', '방배', '내선', [30, 50, 146.3]],
+        ['weekday', 2, '224', '서초', '내선', [130, 90, 40]],
         ['sunday', 2, '226', '사당', '외선', [10, 20, 15]],
         ['weekday', 2, '999', '어디에도없는역', '내선', [200, 200, 200]], // a stop the site does not know is left out
       ],
@@ -357,6 +358,7 @@ describe('train crowding', () => {
   )
   const line2 = Line.get('2')
   const sadang = directory.get('사당')!
+  const seocho = directory.get('서초')!
 
   it('reads a station, direction and day', () => {
     expect(crowding.through(line2, sadang, 'back', 'weekday')).toEqual([90, 144.8, 120]) // the outer loop
@@ -366,19 +368,35 @@ describe('train crowding', () => {
   })
 
   it('knows which stations it covers, busiest first', () => {
-    expect(crowding.stations.map((station) => station.key)).toEqual(['사당', '방배'])
+    expect(crowding.stations.map((station) => station.key)).toEqual(['사당', '방배', '서초'])
     expect(crowding.covers(sadang)).toBe(true)
     expect(crowding.covers(directory.get('교대')!)).toBe(false)
   })
 
-  it('says how each direction feels now, and when it eases or peaks', () => {
-    const [outer, inner] = crowding.outlooks(sadang, 'weekday', 1)
-    // The outer loop is a hell train at 08:00 and still crowded at 08:30, so there is no easing to promise.
-    expect([outer.heading, outer.band, outer.easesAt, outer.worstAt]).toEqual(['back', 3, null, '08:00'])
-    expect([inner.heading, inner.band, inner.easesAt, inner.worstAt]).toEqual(['on', 1, null, '08:00'])
-    // On a Sunday you get a seat, and outside service hours there is nothing to say about now.
-    expect(crowding.outlooks(sadang, 'sunday', 1).map((each) => each.band)).toEqual([0])
-    expect(crowding.outlooks(sadang, 'weekday', null).map((each) => each.band)).toEqual([null, null])
+  it('says how each direction feels now, and what comes next', () => {
+    // At 07:30 the outer loop is already crowded and never eases; the inner loop has room and stays that way.
+    const [outer, inner] = crowding.outlooks(sadang, 'weekday', 0)
+    expect([outer.heading, outer.band, outer.ahead]).toEqual(['back', 2, { kind: 'staysCrowded' }])
+    expect([inner.heading, inner.band, inner.ahead]).toEqual(['on', 1, { kind: 'staysClear' }])
+    // On a Sunday you get a seat all day.
+    expect(crowding.outlooks(sadang, 'sunday', 1).map((each) => [each.band, each.ahead.kind])).toEqual([[0, 'staysClear']])
+  })
+
+  it('names the time a train gets crowded, or eases', () => {
+    const [bangbae] = crowding.outlooks(directory.get('방배')!, 'weekday', 0)
+    // Seats at 07:30, standing at 08:00, a hell train at 08:30.
+    expect([bangbae.band, bangbae.ahead]).toEqual([0, { kind: 'crowds', at: '08:30' }])
+    expect(crowding.outlooks(seocho, 'weekday', 0)[0].ahead).toEqual({ kind: 'eases', at: '08:30' })
+  })
+
+  it('looks at the whole day when no trains are running yet', () => {
+    const [outer, inner] = crowding.outlooks(sadang, 'weekday', null)
+    expect([outer.band, outer.ahead]).toEqual([null, { kind: 'crowds', at: '07:30' }])
+    expect([inner.band, inner.ahead]).toEqual([null, { kind: 'staysClear' }])
+  })
+
+  it('knows how full the fullest half hour gets', () => {
+    expect(crowding.outlooks(sadang, 'weekday', 1).map((each) => each.worst)).toEqual([144.8, 60])
   })
 
   it('turns a percentage into how the train feels', () => {

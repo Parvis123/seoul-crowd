@@ -34,6 +34,13 @@ const HEADINGS: Record<string, Heading> = { 하선: 'on', 내선: 'on', 상선: 
 export type Band = 0 | 1 | 2 | 3
 export const bandOf = (percent: number): Band => (percent < SEATS_FULL ? 0 : percent < 80 ? 1 : percent < 120 ? 2 : 3)
 
+/**
+ * What the rest of the day holds one way from a station. A crowded train either
+ * `eases` at a time or `staysCrowded` until the last one; any other either
+ * `crowds` at a time or `staysClear`.
+ */
+export type Ahead = { kind: 'eases' | 'crowds'; at: string } | { kind: 'staysCrowded' | 'staysClear' }
+
 /** What to expect of the trains one way from a station around a given half hour. */
 export type Outlook = {
   line: Line
@@ -41,10 +48,9 @@ export type Outlook = {
   /** How full the trains are in this half hour, or null when none run. */
   now: number | null
   band: Band | null
-  /** When it next drops to "standing with room" or better, if it is worse than that now. */
-  easesAt: string | null
-  /** The fullest half hour of the day and how full it gets. */
-  worstAt: string
+  /** What comes next today, which is what someone deciding whether to wait wants to know. */
+  ahead: Ahead
+  /** How full the fullest half hour of the day gets, which sets the height of the day's chart. */
   worst: number
   values: readonly (number | null)[]
 }
@@ -107,12 +113,13 @@ export class TrainCrowding {
         const values = this.through(line, station, heading, day)
         if (!values) return []
         const now = slot === null ? null : (values[slot] ?? null)
-        let worst = 0
-        values.forEach((value, index) => {
-          if ((value ?? -1) > (values[worst] ?? -1)) worst = index
-        })
-        const eases = now !== null && bandOf(now) >= 2 && slot !== null ? values.findIndex((value, index) => index > slot && value !== null && bandOf(value) < 2) : -1
-        return [{ line, heading, now, band: now === null ? null : bandOf(now), easesAt: eases >= 0 ? this.slots[eases] : null, worstAt: this.slots[worst], worst: values[worst] ?? 0, values }]
+        const band = now === null ? null : bandOf(now)
+        const worst = Math.max(0, ...values.map((value) => value ?? 0))
+        // The first later half hour on the other side of "crowded". With no trains running yet, the whole day is still to come.
+        const crowdedNow = band !== null && band >= 2
+        const turn = values.findIndex((value, index) => (slot === null || index > slot) && value !== null && bandOf(value) >= 2 !== crowdedNow)
+        const ahead: Ahead = turn >= 0 ? { kind: crowdedNow ? 'eases' : 'crowds', at: this.slots[turn] } : { kind: crowdedNow ? 'staysCrowded' : 'staysClear' }
+        return [{ line, heading, now, band, ahead, worst, values }]
       }),
     )
   }
