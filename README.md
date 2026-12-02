@@ -11,7 +11,8 @@ Data: Seoul Open Data Plaza, Seoul real-time city data (`citydata_ppltn`). Reuse
 | `collect.mjs` | Fetches each place and saves the readings. Needs Node 18 or newer, no dependencies. |
 | `places.json` | The places to collect. Names must match the city's official place names exactly. |
 | `.github/workflows/collect.yml` | Runs the collector every 20 minutes on GitHub and saves the results to the repository. |
-| `data/readings-YYYY-MM.csv` | Every reading, one file per month. Created on the first run. |
+| `data/readings-YYYY-MM.csv` | Every reading from about the last eight weeks, one file per month. Created on the first run. |
+| `data/totals.json` | Months older than that, folded into running totals per place, weekday and hour. It holds what the weekly averages need, so the old CSVs can be deleted and the data folder stops growing. Appears the first time a month is folded. |
 | `data/weekly.json` | For each place: the latest reading with the city's 12-hour forecast and who is there, the usual for this hour, and the average people and usual crowd level per weekday and hour. The website reads this for places. |
 | `collect-stations.mjs` | Fetches subway ridership for every station. Same key, no dependencies. |
 | `.github/workflows/stations.yml` | Runs the station collector once a day. |
