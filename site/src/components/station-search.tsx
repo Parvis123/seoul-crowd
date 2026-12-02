@@ -115,7 +115,8 @@ export function StationSearch({
             onClick={nearest}
             aria-label={s.pickNearest}
             title={s.pickNearest}
-            className="absolute top-1/2 right-2 size-10 -translate-y-1/2"
+            // Centred with margins, not a transform: a button's pressed state is a transform too, and the two would fight.
+            className="absolute inset-y-0 right-2 my-auto size-10"
           >
             <LocateFixed />
           </Button>
