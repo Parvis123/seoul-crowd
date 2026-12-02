@@ -76,6 +76,7 @@ const en = {
   pickNearest: 'Find my nearest station',
   pickNone: 'No station by that name on Lines 1 to 8.',
   pickBusy: 'Or try a busy one',
+  pickBack: (station: string) => `Back to ${station}`,
   verdicts: ['You’ll get a seat', 'Standing, with room', 'Crowded', 'Hell train'],
   verdictHeadline: (band: number | null, station: string) =>
     band === null
@@ -178,6 +179,7 @@ const ko: Strings = {
   pickNearest: '가장 가까운 역 찾기',
   pickNone: '1~8호선에 해당 이름의 역이 없습니다.',
   pickBusy: '붐비는 역부터 보기',
+  pickBack: (station) => `${station} 다시 보기`,
   verdicts: ['앉아서 갈 수 있음', '서서 가지만 여유', '혼잡', '지옥철'],
   verdictHeadline: (band, station) =>
     band === null

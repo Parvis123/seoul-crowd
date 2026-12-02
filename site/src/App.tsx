@@ -22,12 +22,14 @@ const PlacesScreen = lazy(() => import('@/components/places-screen').then((modul
  * The page: a header, two screens and nothing else. Trains comes first, because
  * the question the site answers is "is it hell-train time at my station?".
  * Places is the second screen, for looking around.
- * Which screen, station and place are open lives in the address.
+ * Which screen, station and place are open lives in the address. `?view=home`
+ * is the Trains screen's own first page, the question, which the site's name links to.
  */
 function App() {
   const { s } = useLanguage()
   const address = useAddress()
-  const screen = address.get('view') === 'places' ? 'places' : 'trains'
+  const view = address.get('view')
+  const screen = view === 'places' ? 'places' : 'trains'
   useThemeColor()
 
   return (
@@ -35,10 +37,11 @@ function App() {
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
         <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
           <a
-            href={import.meta.env.BASE_URL}
+            href={`${import.meta.env.BASE_URL}?view=home`}
             onClick={(event) => {
               event.preventDefault()
-              setAddress({ view: null, station: null, place: null }, { push: true })
+              // The site's name always leads to the first screen, the question, even once a station is remembered.
+              setAddress({ view: 'home', station: null, place: null }, { push: true })
             }}
             className="font-wordmark shrink-0 text-base whitespace-nowrap transition-opacity hover:opacity-75 sm:text-2xl ko:text-xl sm:ko:text-3xl"
           >
@@ -79,7 +82,7 @@ function App() {
 
         <ErrorBoundary key={screen}>
           {screen === 'trains' ? (
-            <TrainScreen stationKey={address.get('station')} />
+            <TrainScreen stationKey={address.get('station')} atStart={view === 'home'} />
           ) : (
             <Suspense fallback={<PlacesSkeleton />}>
               <PlacesScreen placeCode={address.get('place')} />

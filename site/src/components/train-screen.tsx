@@ -1,3 +1,5 @@
+import { Undo2 } from 'lucide-react'
+
 import { useCrowding } from '@/api/queries'
 import { DirectionCard } from '@/components/direction-card'
 import { HEADLINE } from '@/components/headline-style'
@@ -22,15 +24,16 @@ const SHORTCUTS = 8
 /**
  * The first screen: is it hell-train time at your station? Pick a station once
  * and the site opens on it from then on. The station in the address wins, so a
- * link someone sends opens on theirs.
+ * link someone sends opens on theirs. `atStart` shows the question again, with
+ * a way back to the remembered station; the site's name leads there.
  */
-export function TrainScreen({ stationKey }: { stationKey: string | null }) {
+export function TrainScreen({ stationKey, atStart = false }: { stationKey: string | null; atStart?: boolean }) {
   const { lang, s } = useLanguage()
   const { stations, crowding, isError } = useCrowding()
   const home = useHomeStation()
   const now = useNow()
 
-  const wanted = stationKey ?? home
+  const wanted = atStart ? null : (stationKey ?? home)
   const asked = stations?.get(wanted ?? '')
   // Only Lines 1 to 8 have train figures. A station without them falls back to the search.
   const station = asked && crowding?.covers(asked) ? asked : null
@@ -38,7 +41,7 @@ export function TrainScreen({ stationKey }: { stationKey: string | null }) {
 
   const choose = (next: Station) => {
     setHomeStation(next.key)
-    setAddress({ station: next.key })
+    setAddress({ station: next.key, view: null })
   }
 
   if (!stations || !crowding) {
@@ -48,11 +51,20 @@ export function TrainScreen({ stationKey }: { stationKey: string | null }) {
   }
 
   if (!stations || !crowding || !station) {
+    // Back at the question with a station remembered: one tap returns to it.
+    const last = stations?.get(home ?? '')
+    const remembered = last && crowding?.covers(last) ? last : null
     return (
       <section className="mx-auto flex min-h-[62svh] max-w-xl flex-col items-center justify-center py-10 text-center">
         <h1 className={HEADLINE}>{pick(s.pickTitle)}</h1>
         <p className="mt-4 mb-8 text-muted-foreground">{s.pickHint}</p>
         <StationSearch stations={stations} crowding={crowding} hero onChoose={choose} />
+        {remembered && (
+          <Button variant="outline" onClick={() => choose(remembered)} className="mt-6 h-10 px-4">
+            <Undo2 />
+            {s.pickBack(remembered.name(lang))}
+          </Button>
+        )}
         <p className="mt-10 text-sm text-muted-foreground">{s.pickBusy}</p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           {crowding
