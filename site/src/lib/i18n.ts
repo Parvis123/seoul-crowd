@@ -2,10 +2,10 @@ import { createContext, useContext } from 'react'
 
 export type Lang = 'en' | 'ko'
 
-/** What each language calls itself: in full, and in the letter or two there is room for on a phone. */
+/** Each language: what it calls itself, for a screen reader, and the three letters the language menu shows beside its flag. */
 export const LANGUAGES: readonly { code: Lang; name: string; short: string }[] = [
-  { code: 'en', name: 'English', short: 'EN' },
-  { code: 'ko', name: '한국어', short: '한' },
+  { code: 'en', name: 'English', short: 'ENG' },
+  { code: 'ko', name: '한국어', short: 'KOR' },
 ]
 
 const en = {
