@@ -40,7 +40,16 @@ export type RawPlaceFile = {
 
 // ---------- the city's crowd level ----------
 
-/** One of the city's four crowd levels. `korean` is the city's own word for it. */
+/**
+ * One of the city's four crowd levels. `korean` is the city's own word for it.
+ *
+ * The city sets a level by comparing a place with itself: where today's count
+ * falls between that place's usual low and usual peak over the last four
+ * weeks, taken down a step or two where there is plenty of room per person
+ * (Seoul's real-time city data manual, chapter 3). Crowded is past the usual
+ * peak. So a level says how busy a place is for itself, and nothing about how
+ * many people are there.
+ */
 export class CrowdLevel {
   /** 0 relaxed to 3 crowded. */
   readonly rank: 0 | 1 | 2 | 3
@@ -236,9 +245,9 @@ export class Place {
   }
 
   /**
-   * Most crowded for its size first: the city's own crowd level, with the
-   * estimated number of people as the tie-breaker. A small market can come
-   * before a big district that holds ten times the people.
+   * Most crowded first: the city's own crowd level, with the estimated number
+   * of people as the tie-breaker. A level measures a place against itself, so
+   * a small market can come before a big district that holds ten times the people.
    */
   static byCrowding(a: Place, b: Place): number {
     return b.level.rank - a.level.rank || b.people - a.people
@@ -268,6 +277,22 @@ export class PlaceDirectory {
 
   get(code: string): Place | undefined {
     return this.byCode.get(code)
+  }
+
+  /**
+   * The places that are more than relaxed, most crowded first, up to `limit`
+   * of them. Fewer when few are, and none late at night when nowhere is.
+   */
+  mostCrowded(limit: number): Place[] {
+    return this.places
+      .filter((place) => place.level.rank > 0)
+      .sort(Place.byCrowding)
+      .slice(0, limit)
+  }
+
+  /** The `limit` places holding the most people, whatever their crowd level. */
+  mostPeople(limit: number): Place[] {
+    return [...this.places].sort((a, b) => b.people - a.people).slice(0, limit)
   }
 
   /** The places at one crowd level, most people first. */

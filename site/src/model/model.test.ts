@@ -200,6 +200,20 @@ describe('PlaceDirectory', () => {
     ])
   })
 
+  it('lists the most crowded places, leaving out any that are only relaxed', () => {
+    // Seoul Forest is crowded with 3,000 people; Sinchon·Ewha holds 30,000 and is relaxed.
+    expect(places.mostCrowded(5).map((p) => p.name('en'))).toEqual(['Seoul Forest', 'Hongik Univ. station', 'Seoul station'])
+    expect(places.mostCrowded(2).map((p) => p.name('en'))).toEqual(['Seoul Forest', 'Hongik Univ. station'])
+    const quiet = PlaceDirectory.fromFile({ generated_at: '', places: [place('서울역', 'Seoul station', '여유', 9000)] })
+    expect(quiet.mostCrowded(5)).toEqual([])
+  })
+
+  it('lists the places holding the most people, whatever their crowd level', () => {
+    expect(places.mostPeople(3).map((p) => p.name('en'))).toEqual(['Sinchon·Ewha station', 'Hongik Univ. station', 'Seoul station'])
+    // Listing leaves the directory's own order alone.
+    expect(places.places[0].name('en')).toBe('Hongik Univ. station')
+  })
+
   it('counts the places at each crowd level', () => {
     expect(places.levelCounts().map((entry) => entry.count)).toEqual([1, 1, 1, 1])
     expect(places.at(CrowdLevel.from('붐빔')).map((p) => p.name('en'))).toEqual(['Seoul Forest'])

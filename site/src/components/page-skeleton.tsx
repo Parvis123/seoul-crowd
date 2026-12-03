@@ -10,16 +10,18 @@ import { useLanguage } from '@/lib/i18n'
  * A headline as bars. Each bar sits in a line set in the headline's own type,
  * so it is as tall as a line of the real headline at every size and in both
  * languages. English headlines usually run to two lines and Korean to one;
- * `wideLines` is how many English takes once there is room.
+ * `wideLines` is how many English takes once there is room. On a phone a
+ * Korean headline that names a crowded place takes two as well, which is what
+ * `koPhoneLines` is for.
  */
-function HeadlineOutline({ wideLines }: { wideLines: 1 | 2 }) {
+function HeadlineOutline({ wideLines, koPhoneLines = 1 }: { wideLines: 1 | 2; koPhoneLines?: 1 | 2 }) {
   const line = 'flex h-[1lh] items-center justify-center'
   return (
     <div className={`mx-auto ${HEADLINE}`} aria-hidden="true">
       <div className={line}>
         <Skeleton className="h-[0.72lh] w-[min(11em,92%)]" />
       </div>
-      <div className={`${line} hidden en:flex ${wideLines === 1 ? 'sm:en:hidden' : ''}`}>
+      <div className={`${line} hidden en:flex ${wideLines === 1 ? 'sm:en:hidden' : ''} ${koPhoneLines === 2 ? 'max-sm:ko:flex' : ''}`}>
         <Skeleton className="h-[0.72lh] w-[min(8em,70%)]" />
       </div>
     </div>
@@ -75,12 +77,34 @@ export function TrainSkeleton() {
   )
 }
 
-/** The Places screen in outline: the headline, the line under it, the strip with its key, and the table. */
+/** One of the two short lists on Places in outline: its title row, then five places. */
+function ListOutline() {
+  return (
+    <div className="overflow-hidden rounded-xl border bg-card">
+      <div className="flex h-[49px] items-center justify-between border-b px-4">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-3.5 w-24" />
+      </div>
+      {Array.from({ length: 5 }, (_, row) => (
+        // On a phone each place takes two lines, its name and how many people are there.
+        <div key={row} className="flex h-[69px] items-center justify-between border-b px-4 last:h-[68px] last:border-b-0 sm:h-[49px] sm:last:h-12">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-4" style={{ width: `${7 + ((row * 5) % 6)}rem` }} />
+            <Skeleton className="h-3.5 w-32 sm:hidden" />
+          </div>
+          <Skeleton className="h-5 w-24 rounded-full" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** The Places screen in outline: the headline, the line under it, the strip with its key, the two lists and the search. */
 export function PlacesSkeleton() {
   const { s } = useLanguage()
   return (
     <div role="status" aria-label={s.loading} className="mt-8 sm:mt-10">
-      <HeadlineOutline wideLines={2} />
+      <HeadlineOutline wideLines={2} koPhoneLines={2} />
       {/* On a phone the line under the headline wraps to two. */}
       <div className="mt-4 flex flex-col gap-1">
         <TextOutline className="w-40" />
@@ -93,20 +117,12 @@ export function PlacesSkeleton() {
         <Skeleton className="h-3.5 w-[min(24rem,80%)]" />
       </div>
 
-      <div className="mt-8 overflow-hidden rounded-xl border bg-card">
-        <div className="flex h-12 items-center border-b px-4">
-          <Skeleton className="h-4 w-36" />
-        </div>
-        <div className="flex h-[41px] items-center justify-between border-b px-4">
-          <Skeleton className="h-3.5 w-12" />
-          <Skeleton className="h-3.5 w-10" />
-        </div>
-        {Array.from({ length: 10 }, (_, row) => (
-          <div key={row} className="flex h-[49px] items-center justify-between border-b px-4 last:border-b-0">
-            <Skeleton className="h-4" style={{ width: `${7 + ((row * 5) % 8)}rem` }} />
-            <Skeleton className="h-5 w-24 rounded-full" />
-          </div>
-        ))}
+      <div className="mt-8 grid gap-4 lg:grid-cols-2">
+        <ListOutline />
+        <ListOutline />
+      </div>
+      <div className="mt-4 flex h-[50px] items-center rounded-xl border bg-card px-4">
+        <Skeleton className="h-4 w-36" />
       </div>
     </div>
   )

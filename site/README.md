@@ -1,6 +1,6 @@
 # Seoul crowd: the site
 
-Is it hell-train time at your station? The first screen says how full the trains on Seoul Metro's Lines 1 to 8 usually are right now, each way, and when it eases. A second screen is a table of how crowded the city's busy places are, most crowded first, with the forecast for each. The data is collected by the scripts on the `main` branch; this folder is the website that reads it.
+Is it hell-train time at your station? The first screen says how full the trains on Seoul Metro's Lines 1 to 8 usually are right now, each way, and when it eases. A second screen shows the city's busy places: the most crowded ones and the ones holding the most people, side by side, with every place one search away. The data is collected by the scripts on the `main` branch; this folder is the website that reads it.
 
 ## Run it
 
@@ -28,7 +28,7 @@ The live site is at https://parvis123.github.io/seoul-crowd/ and is built from t
 
 - **`src/model`** holds everything the site knows, as plain classes with no React in them. `Station` and `Place` are the two things on the page. `StationDirectory` and `PlaceDirectory` build them from the collector's files, deal with the quirks in the city's data, and search them by name. `crowding.ts` holds how full the trains are and turns a figure into a verdict. `route.ts` works out the order of stops along each line, which is how a direction gets its name ("toward Oido"). `text.ts` is the matching behind both searches. `seoul-time.ts` reads any moment on Seoul's clock, so the site says the same thing whatever time zone it is opened in.
 - **`src/api/queries.ts`** fetches the data files with React Query and hands them to the model. Each screen asks only for its own: Trains for the stations and the train figures, Places for the crowd readings.
-- **`src/components`** is the page, one piece per file. `App.tsx` is the header and the choice between the two screens. `train-screen.tsx` is made of `station-search.tsx` and one `direction-card.tsx` for each way the trains go. `places-screen.tsx` is the table, and `place-sheet.tsx` the panel for one place.
+- **`src/components`** is the page, one piece per file. `App.tsx` is the header and the choice between the two screens. `train-screen.tsx` is made of `station-search.tsx` and one `direction-card.tsx` for each way the trains go. `places-screen.tsx` is two `place-list.tsx` lists and the full table behind the search bar, and `place-sheet.tsx` the panel for one place.
 - **`src/lib`** has the text in both languages (`i18n.ts`), the state kept in the address (`address.ts`) and the station the reader chose last (`home.ts`).
 - **What loads when:** the Trains screen comes with the page. The Places screen, the place panel and the theme menu are separate chunks that load when they are needed.
 
@@ -40,7 +40,7 @@ What you are looking at is kept in the address, so any view can be sent to someo
 |---|---|
 | `?station=사당` | The trains at Sadang |
 | `?view=home` | The first screen, the question, even with a station remembered |
-| `?view=places` | The table of crowded places |
+| `?view=places` | The Places screen |
 | `?view=places&place=POI014` | A place's panel |
 | `?lang=ko` | The site in Korean |
 
