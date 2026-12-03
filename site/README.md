@@ -28,9 +28,9 @@ The live site is at https://parvis123.github.io/seoul-crowd/ and is built from t
 
 - **`src/model`** holds everything the site knows, as plain classes with no React in them. `Station` and `Place` are the two things on the page. `StationDirectory` and `PlaceDirectory` build them from the collector's files, deal with the quirks in the city's data, and search them by name. `crowding.ts` holds how full the trains are and turns a figure into a verdict. `route.ts` works out the order of stops along each line, which is how a direction gets its name ("toward Oido"). `text.ts` is the matching behind both searches. `seoul-time.ts` reads any moment on Seoul's clock, so the site says the same thing whatever time zone it is opened in.
 - **`src/api/queries.ts`** fetches the data files with React Query and hands them to the model. Each screen asks only for its own: Trains for the stations and the train figures, Places for the crowd readings.
-- **`src/components`** is the page, one piece per file. `App.tsx` is the header and the choice between the two screens. `train-screen.tsx` is made of `station-search.tsx` and one `direction-card.tsx` for each way the trains go. `places-screen.tsx` is two `place-list.tsx` lists and the full table behind the search bar, and `place-sheet.tsx` the panel for one place.
+- **`src/components`** is the page, one piece per file. `App.tsx` is the header and the choice between the two screens; the header's controls are `screen-switch.tsx`, `language-menu.tsx` and `theme-switch.tsx`. `train-screen.tsx` is made of `station-search.tsx` and one `direction-card.tsx` for each way the trains go. `places-screen.tsx` is two `place-list.tsx` lists and the full table behind the search bar, and `place-sheet.tsx` the panel for one place.
 - **`src/lib`** has the text in both languages (`i18n.ts`), the state kept in the address (`address.ts`) and the station the reader chose last (`home.ts`).
-- **What loads when:** the Trains screen comes with the page. The Places screen, the place panel and the theme menu are separate chunks that load when they are needed.
+- **What loads when:** the Trains screen comes with the page. The Places screen, the place panel and the language menu are separate chunks that load when they are needed.
 
 ## Links
 

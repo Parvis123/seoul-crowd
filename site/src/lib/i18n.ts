@@ -2,16 +2,19 @@ import { createContext, useContext } from 'react'
 
 export type Lang = 'en' | 'ko'
 
+/** What each language calls itself: in full, and in the letter or two there is room for on a phone. */
+export const LANGUAGES: readonly { code: Lang; name: string; short: string }[] = [
+  { code: 'en', name: 'English', short: 'EN' },
+  { code: 'ko', name: '한국어', short: '한' },
+]
+
 const en = {
   title: 'Seoul crowd',
   language: 'Language',
   loadFailedTitle: "The readings didn't load",
   loadFailedBody: 'Check your connection, then reload the page.',
 
-  themeChoose: 'Choose light or dark mode',
-  themeLight: 'Light',
-  themeDark: 'Dark',
-  themeSystem: 'System',
+  themeDark: 'Dark mode',
 
   asOf: (time: string) => `${time} in Seoul`,
   // Each headline has a few wordings; one is chosen per visit.
@@ -125,10 +128,7 @@ const ko: Strings = {
   loadFailedTitle: '데이터를 불러오지 못했습니다',
   loadFailedBody: '인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
 
-  themeChoose: '화면 모드 선택',
-  themeLight: '라이트',
-  themeDark: '다크',
-  themeSystem: '시스템',
+  themeDark: '다크 모드',
 
   asOf: (time) => `서울 ${time} 기준`,
   headlineCrowded: [(place) => `${place}, 지금 매우 혼잡합니다.`, (place) => `${place}, 발 디딜 틈이 없습니다.`],

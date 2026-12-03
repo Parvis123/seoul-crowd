@@ -1,22 +1,21 @@
-import { MapPin, Moon, Sun, TrainFront } from 'lucide-react'
 import { Suspense, lazy } from 'react'
 
 import { About } from '@/components/about'
 import { CrowdMark } from '@/components/crowd-mark'
 import { ErrorBoundary } from '@/components/error-boundary'
-import { LanguageToggle } from '@/components/language-toggle'
+import { LanguageButton } from '@/components/language-button'
 import { PlacesSkeleton } from '@/components/page-skeleton'
+import { ScreenSwitch } from '@/components/screen-switch'
+import { ThemeSwitch } from '@/components/theme-switch'
 import { TrainScreen } from '@/components/train-screen'
-import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/sonner'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useThemeColor } from '@/hooks/use-theme-color'
 import { setAddress, useAddress } from '@/lib/address'
 import { useLanguage } from '@/lib/i18n'
 
 // Trains is the first screen, so it comes with the page. Places loads when it is opened, and the
-// theme menu, which brings a dropdown and its positioning code, right after the page is up.
-const ThemeMenu = lazy(() => import('@/components/theme-menu').then((module) => ({ default: module.ThemeMenu })))
+// language menu, which brings a dropdown and its positioning code, right after the page is up.
+const LanguageMenu = lazy(() => import('@/components/language-menu').then((module) => ({ default: module.LanguageMenu })))
 const PlacesScreen = lazy(() => import('@/components/places-screen').then((module) => ({ default: module.PlacesScreen })))
 
 /**
@@ -51,41 +50,12 @@ function App() {
             {s.title}
           </a>
           <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              spacing={0}
-              value={screen}
-              onValueChange={(next) => next && setAddress({ view: next === 'places' ? 'places' : null, place: null })}
-              aria-label={s.navLabel}
-            >
-              <ToggleGroupItem
-                value="trains"
-                aria-label={s.navTrains}
-                // Tapping Trains while already on it goes to the first screen, the way a tab bar in an app does.
-                onClick={() => screen === 'trains' && setAddress({ view: 'home', station: null }, { push: true })}
-                className="px-2.5 max-sm:h-10 sm:px-3"
-              >
-                <TrainFront />
-                <span className="max-sm:hidden">{s.navTrains}</span>
-              </ToggleGroupItem>
-              <ToggleGroupItem value="places" aria-label={s.navPlaces} className="px-2.5 max-sm:h-10 sm:px-3">
-                <MapPin />
-                <span className="max-sm:hidden">{s.navPlaces}</span>
-              </ToggleGroupItem>
-            </ToggleGroup>
-            <LanguageToggle />
-            <Suspense
-              fallback={
-                // The menu's own button, not yet working, so the header does not shift when the menu arrives.
-                <Button variant="outline" size="icon" disabled aria-hidden="true" className="max-sm:size-10 disabled:opacity-100">
-                  <Sun className="dark:hidden" />
-                  <Moon className="hidden dark:block" />
-                </Button>
-              }
-            >
-              <ThemeMenu />
+            <ScreenSwitch screen={screen} />
+            {/* The menu's own button, not yet working, so the header does not shift when the menu arrives. */}
+            <Suspense fallback={<LanguageButton disabled aria-hidden="true" className="disabled:opacity-100" />}>
+              <LanguageMenu />
             </Suspense>
+            <ThemeSwitch />
           </div>
         </header>
 
