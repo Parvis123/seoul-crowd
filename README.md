@@ -1,81 +1,59 @@
-# Seoul crowd history: collector
+# Seoul crowd
 
-Every 20 minutes this fetches how many people are in a few Seoul places and stores the readings. After a few weeks the readings show when each place is usually busy or quiet, which the city's own live service does not keep.
+**How busy is your destination?** How crowded Seoul's trains and busy places are right now.
 
-Data: Seoul Open Data Plaza, Seoul real-time city data (`citydata_ppltn`). Reuse requires naming the source.
+**[Open the site](https://parvis123.github.io/seoul-crowd/)**
 
-## What is here
+![The Trains screen in light mode and the Places screen in dark mode, on a phone](docs/screens.png)
 
-| File | What it does |
-| --- | --- |
-| `collect.mjs` | Fetches each place and saves the readings. Needs Node 18 or newer, no dependencies. |
-| `places.json` | The places to collect. Names must match the city's official place names exactly. |
-| `.github/workflows/collect.yml` | Runs the collector every 20 minutes on GitHub and saves the results to the repository. |
-| `data/readings-YYYY-MM.csv` | Every reading from about the last eight weeks, one file per month. Created on the first run. |
-| `data/totals.json` | Months older than that, folded into running totals per place, weekday and hour. It holds what the weekly averages need, so the old CSVs can be deleted and the data folder stops growing. Appears the first time a month is folded. |
-| `data/weekly.json` | For each place: the latest reading with the city's 12-hour forecast and who is there, the usual for this hour, and the average people and usual crowd level per weekday and hour. The website reads this for places. |
-| `collect-stations.mjs` | Fetches subway ridership for every station. Same key, no dependencies. |
-| `.github/workflows/stations.yml` | Runs the station collector once a day. |
-| `data/stations.json` | Boardings and exits for every station. The website reads this for stations. |
-| `collect-congestion.mjs` | Fetches how full the trains are on Lines 1 to 8, from Seoul Metro's public spreadsheet. No key, no dependencies. |
-| `.github/workflows/congestion.yml` | Checks for a newer spreadsheet about once a week. |
-| `data/congestion.json` | Train crowding by station, direction and half hour, for weekdays, Saturdays and Sundays. |
+## What it does
 
-## Setup
+- **Trains.** Search for a station on Seoul Metro's Lines 1 to 8. The site says how full the trains usually are at this time of day, each way, and when it eases.
+- **Places.** The city estimates how many people are in 121 busy places. The site shows which are most crowded and which hold the most people, with the forecast for the next 12 hours and the usual week for each one.
+- **On any device.** It comes in English and Korean, in light and dark, and installs on a phone as an app that still opens with no connection.
 
-1. **Get an API key.** Sign up at data.seoul.go.kr and request a general Open API key (인증키 신청). It is free.
-2. **Create a GitHub repository** and add these files to it, keeping the `.github/workflows` folder.
-3. **Add the key as a secret.** In the repository: Settings, then Secrets and variables, then Actions, then New repository secret. Name it `SEOUL_API_KEY`.
-4. **Run it once by hand.** Actions tab, "Collect crowd readings", Run workflow. Check that a `data` folder appears with a CSV and `weekly.json`.
+## How it works
 
-After that it runs by itself every 20 minutes. GitHub's schedule can be several minutes late.
+There is no server and no database.
 
-To try it on your own computer first:
+1. A scheduled job on GitHub asks the city for its latest readings every 20 minutes and saves them to this repository as plain files.
+2. The site is a set of static pages on GitHub Pages. It reads those files straight from the repository when it is opened.
+
+The city's own service shows only the present moment. Keeping every reading is what lets the site say what is usual for a place at a given hour.
+
+## How it is built
+
+- React, TypeScript and Vite, styled with Tailwind and shadcn/ui.
+- Everything the site knows is held in plain classes with no React in them, in `site/src/model`, and covered by tests.
+- What you are looking at is kept in the address, so any view can be shared as a link: a station, a place, a language.
+- The first screen comes with the page. The second screen and the panel for a place load when they are opened.
+- Pushes to `dev` are linted, tested and built by GitHub Actions, and merging into `main` publishes the site.
+
+[The site's own README](site/README.md) goes through the code file by file.
+
+## A few decisions
+
+- **Words, not percentages.** "Standing, with room" is easier to act on at a platform than a number.
+- **One question per screen.** Trains answers "is it hell-train time at my station?". Places is for looking around.
+- **Two lists, not one ranking.** The city calls a place crowded by comparing it with its own usual peak, so a small park can be crowded with a few thousand people. The Places screen puts the most crowded places beside the ones holding the most people, so nobody takes one list for the other.
+- **Plain about what is live.** The place figures are live estimates. The train figures are Seoul Metro's usual levels for each half hour, and the site says so beside them.
+
+## Run it yourself
 
 ```
-SEOUL_API_KEY=your-key node collect.mjs
+cd site
+npm install
+npm run dev
 ```
 
-## Stations
+The site reads its data from this repository, so a local copy shows live numbers.
 
-`collect-stations.mjs` uses four more datasets from the same portal, with the same key:
+## Collecting the data
 
-| Dataset | What it gives |
-| --- | --- |
-| `CardSubwayTime` | Boardings and exits for each station and hour, as a total for the month. A month appears a few days after it ends. |
-| `CardSubwayStatsNew` | Boardings and exits for each station and day, about three days behind. |
-| `SearchSTNBySubwayLineInfo` | The English name of each station. |
-| `subwayStationMaster` | Where each station is. |
+The collectors are three small Node scripts with no dependencies, run on a schedule by GitHub Actions. [The collector's guide](docs/collector.md) says what each one fetches and how to set it up with a key of your own.
 
-Each run asks for the last 12 months and the last 8 weeks, about 75 requests, and rewrites `data/stations.json`. The city keeps this history itself, so the collector stores nothing else and a failed run loses nothing.
+## Where the data comes from
 
-In `data/stations.json`, each entry is one station on one line:
-
-- `on` and `off`: boardings and exits for an average day of the latest month, one number for each hour from 00 to 23.
-- `monthly`: boardings plus exits for each month listed in `months`.
-- `weekdays`: average boardings plus exits for each weekday, Monday first.
-
-`coordinates` lists where each station is, by name, with one position for each line that stops there.
-
-`stops` lists every stop as line, stop number and station name. The stop numbers give the order of stations along a line, which the website uses to draw the lines on the map.
-
-These are card taps at the gates, so they show how busy a station is, not how full the trains are. The hourly figures are monthly totals, so they cannot be split by weekday.
-
-## If a place fails
-
-The run prints each failed place with the code the API returned. A wrong or misspelled name shows up here on the first run. The official list of 121 names and codes is the spreadsheet attached to the dataset page on data.seoul.go.kr ("서울시 주요 121장소 목록"). A place code such as `POI033` works in place of a name.
-
-`ERROR-337` means the key's daily call limit was reached.
-
-## Scaling up to all 121 places
-
-1. Copy the 121 official names from that spreadsheet into a text file, one name per line, for example `places-all.txt`.
-2. Change the run line in `collect.yml` to `node collect.mjs --places places-all.txt`.
-
-Hourly collection of 121 places is about 2,900 calls a day. Check your key's daily limit on the portal's key page before going more often than hourly.
-
-## Notes
-
-- The API uses plain HTTP and the key is part of the address, so the collector never prints the address. Keep the key in the secret, not in the code.
-- Readings are stamped with Seoul local time (`ppltn_time`). The city publishes each reading roughly 15 minutes after the period it covers.
-- The same reading is never stored twice, so running the collector more often than the data changes is harmless.
+- **Places:** Seoul real-time city data from the Seoul Open Data Plaza (서울 열린데이터광장, 서울특별시 공공데이터). The city estimates the figures from mobile phone data.
+- **Stations:** station names, positions and the order of stops, from the same portal.
+- **Trains:** how full the trains are by station, direction and half hour, published by Seoul Metro (서울교통공사).
