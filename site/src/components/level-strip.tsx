@@ -7,9 +7,9 @@ import type { PlaceDirectory } from '@/model/place'
 
 /**
  * Every place as one strip, split by the city's crowd level, most crowded
- * first. The names under it are the key to the colours, with the number of
- * crowded places beside "Crowded". Pointing at a part of the strip, or at its
- * name, lights that part up and shows its number; on a touch screen a tap does the same.
+ * first. The names under it are the key to the colours, each with the number
+ * of places at that level. Pointing at a part of the strip, or at its name,
+ * lights that part up; on a touch screen a tap does the same.
  */
 export function LevelStrip({ places, className = '' }: { places: PlaceDirectory; className?: string }) {
   const { s } = useLanguage()

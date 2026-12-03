@@ -4,10 +4,8 @@ import { CrowdLevel } from '@/model/place'
 
 /**
  * The key to the four crowd-level colours: a dot and the level's name for each,
- * most crowded first. Give it `counts` to put a number beside a name: Crowded
- * always shows its own, since that is the one worth knowing, and the others
- * show theirs while that level is `lit`. Every number keeps its room when
- * hidden, so the key does not shift as they come and go.
+ * most crowded first. Give it `counts` to put the number of places beside each
+ * name. The level being pointed at, `lit`, is written in full ink.
  */
 export function LevelKey({
   className = '',
@@ -34,13 +32,7 @@ export function LevelKey({
         >
           <span className={`size-2 rounded-full ${LEVEL_DOT[level.rank]}`} />
           {s.levels[level.korean] ?? level.korean}
-          {counts && (
-            <span
-              className={`font-medium text-foreground tabular-nums transition-opacity ${level === CrowdLevel.crowded || lit === level.rank ? '' : 'opacity-0'}`}
-            >
-              {counts.get(level.rank) ?? 0}
-            </span>
-          )}
+          {counts && <span className="font-medium text-foreground tabular-nums">{counts.get(level.rank) ?? 0}</span>}
         </li>
       ))}
     </ul>

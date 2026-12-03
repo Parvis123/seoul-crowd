@@ -2,16 +2,19 @@ import { createContext, useContext } from 'react'
 
 export type Lang = 'en' | 'ko'
 
+/** Each language: what it calls itself, for a screen reader, and the three letters the language menu shows beside its flag. */
+export const LANGUAGES: readonly { code: Lang; name: string; short: string }[] = [
+  { code: 'en', name: 'English', short: 'ENG' },
+  { code: 'ko', name: '한국어', short: 'KOR' },
+]
+
 const en = {
   title: 'Seoul crowd',
   language: 'Language',
   loadFailedTitle: "The readings didn't load",
   loadFailedBody: 'Check your connection, then reload the page.',
 
-  themeChoose: 'Choose light or dark mode',
-  themeLight: 'Light',
-  themeDark: 'Dark',
-  themeSystem: 'System',
+  themeDark: 'Dark mode',
 
   asOf: (time: string) => `${time} in Seoul`,
   // Each headline has a few wordings; one is chosen per visit.
@@ -92,10 +95,18 @@ const en = {
     staysClear: 'Not crowded for the rest of the day.',
   },
   usualWords: ['Much quieter than usual', 'Quieter than usual', 'About as busy as usual', 'A little busier than usual', 'Busier than usual', 'Much busier than usual'],
+  // The two short lists on Places. Each note says what its list is ordered by.
+  listCrowded: 'Most crowded',
+  listCrowdedNote: 'for the place itself',
+  listPeople: 'Most people',
+  listPeopleNote: 'by headcount',
+  allPlaces: (count: number) => `All ${count} places`,
+  allPlacesShort: (count: number) => `All ${count}`,
   placeSearch: 'Search for a place',
   placeNone: 'No place by that name.',
   colPlace: 'Place',
   colAhead: 'Next 12 hours',
+  colPeople: 'People',
   colNow: 'Now',
   pageOf: (page: number, pages: number, count: number) => `Page ${page} of ${pages} · ${count} places`,
   pagePrevious: 'Previous',
@@ -117,10 +128,7 @@ const ko: Strings = {
   loadFailedTitle: '데이터를 불러오지 못했습니다',
   loadFailedBody: '인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
 
-  themeChoose: '화면 모드 선택',
-  themeLight: '라이트',
-  themeDark: '다크',
-  themeSystem: '시스템',
+  themeDark: '다크 모드',
 
   asOf: (time) => `서울 ${time} 기준`,
   headlineCrowded: [(place) => `${place}, 지금 매우 혼잡합니다.`, (place) => `${place}, 발 디딜 틈이 없습니다.`],
@@ -196,10 +204,17 @@ const ko: Strings = {
     staysClear: '오늘은 더 혼잡하지 않습니다.',
   },
   usualWords: ['평소보다 훨씬 한산함', '평소보다 한산함', '평소와 비슷함', '평소보다 조금 혼잡', '평소보다 혼잡', '평소보다 훨씬 혼잡'],
+  listCrowded: '가장 혼잡한 곳',
+  listCrowdedNote: '그 장소의 평소 대비',
+  listPeople: '사람이 가장 많은 곳',
+  listPeopleNote: '인구수 기준',
+  allPlaces: (count) => `전체 ${count}곳`,
+  allPlacesShort: (count) => `전체 ${count}곳`,
   placeSearch: '장소 검색',
   placeNone: '해당 이름의 장소가 없습니다.',
   colPlace: '장소',
   colAhead: '앞으로 12시간',
+  colPeople: '인구',
   colNow: '현재',
   pageOf: (page, pages, count) => `${pages}페이지 중 ${page}페이지 · ${count}곳`,
   pagePrevious: '이전',

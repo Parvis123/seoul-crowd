@@ -36,6 +36,33 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The theme switch: the sun and the moon turn into each other. One spins and shrinks away as the other spins in. */
+@theme {
+    --animate-turn-in: turn-in 0.4s cubic-bezier(0.3, 1.3, 0.6, 1) both;
+    --animate-turn-out: turn-out 0.25s ease-in both;
+
+    @keyframes turn-in {
+        from {
+            opacity: 0;
+            transform: rotate(-90deg) scale(0.3);
+        }
+        to {
+            opacity: 1;
+            transform: rotate(0) scale(1);
+        }
+    }
+    @keyframes turn-out {
+        from {
+            opacity: 1;
+            transform: rotate(0) scale(1);
+        }
+        to {
+            opacity: 0;
+            transform: rotate(90deg) scale(0.3);
+        }
+    }
+}
+
 @theme inline {
     --color-level-0: var(--level-0);
     --color-level-1: var(--level-1);
