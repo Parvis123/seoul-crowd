@@ -65,6 +65,9 @@ const en = {
   updatedLongAgo: (hours: number) => `last reading ${hours} h ago`,
 
   routeToward: (station: string) => `toward ${station}`,
+  // Line 6 ends in a one-way loop, and at Eungam one platform's trains set out round it.
+  routeLoop: (station: string) => `round the loop, toward ${station}`,
+  noFigures: (lines: string[]) => `Seoul Metro has no figures for ${lines.join(' or ')} at this station.`,
   routeInner: 'inner loop, clockwise',
   routeOuter: 'outer loop, anticlockwise',
 
@@ -175,6 +178,8 @@ const ko: Strings = {
   updatedLongAgo: (hours) => `마지막 기록 ${hours}시간 전`,
 
   routeToward: (station) => `${station} 방면`,
+  routeLoop: (station) => `응암순환, ${station} 방면`,
+  noFigures: (lines) => `이 역의 ${lines.join(', ')}은 서울교통공사 혼잡도 자료가 없습니다.`,
   routeInner: '내선순환',
   routeOuter: '외선순환',
 
