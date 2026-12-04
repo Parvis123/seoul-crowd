@@ -437,6 +437,67 @@ describe('train crowding', () => {
     expect([inner.band, inner.ahead]).toEqual([null, { kind: 'staysClear' }])
   })
 
+  it('takes a row of zeros to mean no figures, not empty trains', () => {
+    // The rows as Seoul Metro files them for Seongsu, where a branch leaves the loop, and for Banghwa, the end of Line 5.
+    const junction = StationDirectory.fromFile({ stations: [row('2호선', '성수', 'Seongsu', 8, 500), row('5호선', '방화', 'Banghwa', 8, 100)] })
+    const filed = new TrainCrowding(
+      {
+        file: 'test.xlsx',
+        as_of: '2026-09-30',
+        slots,
+        rows: [
+          ['weekday', 2, '211', '성수', '내선', [56.4, 68.6, 74.9]],
+          ['weekday', 2, '211', '성수', '외선', [0, 0, 0]], // the outer loop is not here...
+          ['weekday', 2, '9001', '성수E', '내선', [0, 0, 0]],
+          ['weekday', 2, '9001', '성수E', '외선', [50.8, 60.6, 61.9]], // ...it is here
+          ['weekday', 2, '9002', '성수', '내선', [0, 0, 0]],
+          ['weekday', 2, '9002', '성수', '외선', [44.3, 71.1, 53.5]], // the branch to Sinseol-dong
+          ['weekday', 5, '2511', '방화', '상선', [0, 0, 0]], // no train leaves the last stop this way
+          ['weekday', 5, '2511', '방화', '하선', [20, 45, 30]],
+        ],
+      },
+      (n) => Line.all.find((line) => line.digit === String(n)) ?? null,
+      (line, name) => junction.stationAt(line, name),
+    )
+    const seongsu = junction.get('성수')!
+    expect(filed.through(line2, seongsu, 'on', 'weekday')).toEqual([56.4, 68.6, 74.9])
+    expect(filed.through(line2, seongsu, 'back', 'weekday')).toEqual([50.8, 60.6, 61.9])
+    // At 18:30 the outer loop is standing room, where zeros would have promised a seat.
+    expect(filed.outlooks(seongsu, 'weekday', 2).map((each) => [each.heading, each.band])).toEqual([
+      ['back', 1],
+      ['on', 1],
+    ])
+    // A last stop has one way to go, and one card.
+    expect(filed.outlooks(junction.get('방화')!, 'weekday', 1).map((each) => each.heading)).toEqual(['on'])
+  })
+
+  it('reads the two ways along the Seongsu branch the right way round', () => {
+    const branch = StationDirectory.fromFile({ stations: [row('2호선', '용답', 'Yongdap', 8, 100), row('2호선', '신설동', 'Sinseol-dong', 8, 100), row('1호선', '신설동', 'Sinseol-dong', 8, 300)] })
+    const filed = new TrainCrowding(
+      {
+        file: 'test.xlsx',
+        as_of: '2026-09-30',
+        slots,
+        rows: [
+          ['weekday', 2, '244', '용답', '내선', [44.8, 72.7, 81.2]], // the morning rush, in to Seongsu
+          ['weekday', 2, '244', '용답', '외선', [9.7, 15.6, 15.7]],
+          ['weekday', 2, '246', '신설동', '내선', [30, 40, 35]], // the only trains leaving the branch's last stop
+          ['weekday', 2, '246', '신설동', '외선', [0, 0, 0]],
+          ['weekday', 1, '126', '신설동', '상선', [50, 60, 70]], // Line 1 at the same station is filed the usual way
+        ],
+      },
+      (n) => Line.all.find((line) => line.digit === String(n)) ?? null,
+      (line, name) => branch.stationAt(line, name),
+    )
+    const yongdap = branch.get('용답')!
+    const sinseol = branch.get('신설동')!
+    expect(filed.through(line2, yongdap, 'back', 'weekday')).toEqual([44.8, 72.7, 81.2]) // back toward Seongsu
+    expect(filed.through(line2, yongdap, 'on', 'weekday')).toEqual([9.7, 15.6, 15.7]) // on toward Sinseol-dong
+    expect(filed.through(line2, sinseol, 'back', 'weekday')).toEqual([30, 40, 35])
+    expect(filed.through(line2, sinseol, 'on', 'weekday')).toBeNull()
+    expect(filed.through(Line.get('1'), sinseol, 'back', 'weekday')).toEqual([50, 60, 70])
+  })
+
   it('knows how full the fullest half hour gets', () => {
     expect(crowding.outlooks(sadang, 'weekday', 1).map((each) => each.worst)).toEqual([144.8, 60])
   })

@@ -14,6 +14,21 @@ export type RawCrowdingFile = {
   rows: [string, number, string, string, string, (number | null)[]][]
 }
 
+/**
+ * Seoul Metro files one platform under a name of its own. At Seongsu the outer
+ * loop is "성수E", and the row for plain 성수 that way is left as zeros.
+ */
+const FILED_AS: Record<string, string> = { 성수E: '성수' }
+
+/**
+ * The four stops on Line 2's branch from Seongsu to Sinseol-dong. The file
+ * names the two ways along it the other way round from the rest of the line:
+ * there 내선 is the way back to Seongsu, against the rising stop numbers.
+ * (A last stop only has figures for the trains leaving it, which is how the
+ * file shows which way each name runs.)
+ */
+const SEONGSU_BRANCH = new Set(['용답', '신답', '용두', '신설동'])
+
 /** Every seat taken. Below this, you can sit. */
 const SEATS_FULL = 34
 
@@ -63,15 +78,26 @@ export class TrainCrowding {
   private readonly figures = new Map<string, readonly (number | null)[]>()
   private readonly covered = new Set<Station>()
 
-  /** `stationAt` says which station a line's stop is, by the name in the file. Rows for stops it does not know are left out. */
+  /**
+   * `stationAt` says which station a line's stop is, by the name in the file. Rows for stops it does not know are left out.
+   *
+   * So is a row of nothing but zeros. The file writes zeros where it has no
+   * figures: for the way out of a line's last stop, where no train goes, and
+   * for a platform it has filed under another row. Read as figures they would
+   * say every train that way is empty all day.
+   */
   constructor(file: RawCrowdingFile, lineOf: (n: number) => Line | null, stationAt: (line: Line, name: string) => Station | null) {
     this.slots = file.slots
     for (const [day, lineNumber, , name, direction, values] of file.rows) {
       const line = lineOf(lineNumber)
-      const station = line && stationAt(line, name)
-      const heading = HEADINGS[direction]
-      if (!line || !station || !heading || !DAY_KINDS.includes(day as DayKind)) continue
+      const station = line && stationAt(line, FILED_AS[name] ?? name)
+      const filed = HEADINGS[direction]
+      if (!line || !station || !filed || !DAY_KINDS.includes(day as DayKind)) continue
+      const reversed = lineNumber === 2 && SEONGSU_BRANCH.has(name)
+      const heading: Heading = reversed ? (filed === 'on' ? 'back' : 'on') : filed
+      if (values.every((value) => !value)) continue
       const key = TrainCrowding.key(day as DayKind, line, station, heading)
+      // The first row for a platform is the one kept. A station where a branch leaves is filed again further down, for the branch.
       if (this.figures.has(key)) continue
       this.figures.set(key, values)
       this.covered.add(station)
