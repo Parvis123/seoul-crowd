@@ -149,18 +149,43 @@ export class StationDirectory {
   }
 
   /**
+   * The run of a line that a station sits on, and where along it. Where a
+   * branch leaves, the station is the first stop of the branch and a stop
+   * along the main run. The main run is the one to go by.
+   */
+  private runThrough(line: Line, station: Station) {
+    const route = this.routes.find((each) => each.line === line)
+    const index = (path: { name: string }[]) => path.findIndex((stop) => this.stationAt(line, stop.name)?.key === station.key)
+    const through = route?.paths.filter((each) => index(each) >= 0) ?? []
+    const path = through.find((each) => index(each) > 0 && index(each) < each.length - 1) ?? through[0]
+    if (!route || !path) return null
+    return { path, at: index(path), circle: route.circle && path === route.paths[0] }
+  }
+
+  /**
    * Where a line's trains are heading from a station, as station names: `back`
    * is the direction of falling stop numbers ("up" on Lines 1 to 8) and `on`
    * of rising ones ("down"). Null on a circle, or if the station is not on the line.
    */
   ends(line: Line, station: Station): { back: string; on: string } | null {
-    const route = this.routes.find((each) => each.line === line)
-    const index = (path: { name: string }[]) => path.findIndex((stop) => this.stationAt(line, stop.name)?.key === station.key)
-    const through = route?.paths.filter((each) => index(each) >= 0) ?? []
-    // Where a branch leaves, the station is the first stop of the branch and a stop along the main run. The main run is the one to go by.
-    const path = through.find((each) => index(each) > 0 && index(each) < each.length - 1) ?? through[0]
-    if (!route || !path || (route.circle && path === route.paths[0])) return null
-    return { back: path[0].name, on: path[path.length - 1].name }
+    const run = this.runThrough(line, station)
+    if (!run || run.circle) return null
+    return { back: run.path[0].name, on: run.path[run.path.length - 1].name }
+  }
+
+  /**
+   * A station's place on a line, as its platform sign gives it: its stop
+   * number, the stop before (`back`, the falling numbers) and the stop after
+   * (`on`, the rising ones), as the station list names them. A side is null
+   * where the line ends. Null if the station is not on the line.
+   */
+  neighbours(line: Line, station: Station): { code: string; back: string | null; on: string | null } | null {
+    const run = this.runThrough(line, station)
+    if (!run) return null
+    const { path, at, circle } = run
+    // A circle's path ends on its first stop again, so the stop before the first is the last but one.
+    const stop = (index: number) => (circle ? path[(index + path.length - 1) % (path.length - 1)] : path[index])
+    return { code: path[at].code, back: stop(at - 1)?.name ?? null, on: stop(at + 1)?.name ?? null }
   }
 
   static fromFile(file: RawStationFile): StationDirectory {

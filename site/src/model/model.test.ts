@@ -374,6 +374,31 @@ describe('the order of stops along a line', () => {
     expect(forked.ends(line5, forked.get('둔촌동')!)).toEqual({ back: '강동', on: '마천' })
   })
 
+  it('gives a station its stop number and the stop on either side', () => {
+    const name = (station: string) => row('2호선', station, station, 8, 100)
+    const spot = (n: number): [string, number, number][] => [['2호선', 37.5 + n / 1000, 127]]
+    const directory = StationDirectory.fromFile({
+      stations: [name('시청'), name('을지로입구'), name('충정로'), row('3호선', '충정로', 'c', 8, 100), row('3호선', '구파발', 'g', 8, 100), row('3호선', '연신내', 'y', 8, 100)],
+      coordinates: { 시청: spot(1), 을지로입구: spot(2), 충정로: [...spot(3), ['3호선', 37.503, 127]], 구파발: [['3호선', 37.51, 127]], 연신내: [['3호선', 37.52, 127]] },
+      stops: [['02호선', '201', '시청'], ['02호선', '202', '을지로입구'], ['02호선', '243', '충정로'], ['03호선', '320', '구파발'], ['03호선', '321', '연신내'], ['03호선', '322', '충정로']],
+    })
+    const [line2, line3] = [Line.get('2'), Line.get('3')]
+    expect(directory.neighbours(line2, directory.get('을지로입구')!)).toEqual({ code: '202', back: '시청', on: '충정로' })
+    // The circle's first stop comes after its last.
+    expect(directory.neighbours(line2, directory.get('시청')!)).toEqual({ code: '201', back: '충정로', on: '을지로입구' })
+    expect(directory.neighbours(line2, directory.get('충정로')!)).toEqual({ code: '243', back: '을지로입구', on: '시청' })
+    // A line's last stop has nothing after it, and each line at a station has its own number.
+    expect(directory.neighbours(line3, directory.get('충정로')!)).toEqual({ code: '322', back: '연신내', on: null })
+    expect(directory.neighbours(line3, directory.get('구파발')!)).toEqual({ code: '320', back: null, on: '연신내' })
+    expect(directory.neighbours(line3, directory.get('시청')!)).toBeNull()
+  })
+
+  it('sets a line\'s number in dark or white, whichever reads better on its colour', () => {
+    expect(Line.get('1').ink).toBe('#FFFFFF')
+    expect(Line.get('2').ink).toBe('#11161D')
+    expect(Line.get('6').ink).toBe('#11161D')
+  })
+
   it('passes Eungam twice on the Line 6 loop', () => {
     const [line6] = routes([['06호선', '610', 'a'], ['06호선', '611', 'b'], ['06호선', '615', 'c'], ['06호선', '616', 'd']])
     expect(line6.paths.map(order)).toEqual(['abcad'])

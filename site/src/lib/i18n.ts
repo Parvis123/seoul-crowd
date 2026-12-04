@@ -85,10 +85,12 @@ const en = {
   pickBack: (station: string) => `Back to ${station}`,
   changeStation: 'Change station',
   verdicts: ['You’ll get a seat', 'Standing, with room', 'Crowded', 'Hell train'],
-  verdictHeadline: (band: number | null, station: string) =>
-    band === null
-      ? `No trains at ${station} right now.`
-      : [`You’ll get a seat at ${station}.`, `${station} is fine right now.`, `${station} is crowded right now.`, `Hell train time at ${station}.`][band],
+  // The name board above the headline says which station, so the headline does not.
+  verdictHeadline: (band: number | null) =>
+    band === null ? 'No trains right now.' : ['You’ll get a seat.', 'Fine right now.', 'Crowded right now.', 'Hell train time.'][band],
+  // The name board, for a screen reader: what the board is, and the ring that holds a line's stop number.
+  boardLabel: 'This station',
+  stopLabel: (line: string, stop: string) => `${line}, ${stop}`,
   trainNone: 'No trains in this half hour',
   // What comes next today for the trains one way: see `Ahead` in the crowding model.
   ahead: {
@@ -114,7 +116,9 @@ const en = {
   pageOf: (page: number, pages: number, count: number) => `Page ${page} of ${pages} · ${count} places`,
   pagePrevious: 'Previous',
   pageNext: 'Next',
-  aboutLine: 'Train figures are Seoul Metro’s usual levels for each half hour on Lines 1 to 8, not a live count. Place figures are the city’s live estimates from mobile phone data.',
+  // Each screen's foot explains that screen's own figures.
+  aboutTrains: 'Train figures are Seoul Metro’s usual levels for each half hour on Lines 1 to 8, not a live count.',
+  aboutPlaces: 'Place figures are the city’s live estimates from mobile phone data.',
   dayKinds: { weekday: 'weekday', saturday: 'Saturday', sunday: 'Sunday' } as Record<string, string>,
   usualNote: (time: string, day: string) => `${time} on a usual ${day}. Not a live reading.`,
   trainChart: (direction: string) => `How full the trains are through the day, ${direction}`,
@@ -197,10 +201,10 @@ const ko: Strings = {
   pickBack: (station) => `${station} 다시 보기`,
   changeStation: '역 바꾸기',
   verdicts: ['앉아서 갈 수 있음', '좌석은 없지만 여유', '혼잡', '지옥철'],
-  verdictHeadline: (band, station) =>
-    band === null
-      ? `${station}, 지금은 열차가 없습니다.`
-      : [`${station}, 지금은 앉아서 갈 수 있습니다.`, `${station}, 지금은 여유롭습니다.`, `${station}, 지금 혼잡합니다.`, `${station}, 지금은 지옥철 시간입니다.`][band],
+  verdictHeadline: (band) =>
+    band === null ? '지금은 열차가 없습니다.' : ['지금은 앉아서 갈 수 있습니다.', '지금은 여유롭습니다.', '지금 혼잡합니다.', '지금은 지옥철 시간입니다.'][band],
+  boardLabel: '이 역',
+  stopLabel: (line, stop) => `${line}, ${stop}`,
   trainNone: '이 시간대에는 열차가 없습니다',
   ahead: {
     eases: (time) => `${time}경부터 여유로워집니다.`,
@@ -224,7 +228,8 @@ const ko: Strings = {
   pageOf: (page, pages, count) => `${pages}페이지 중 ${page}페이지 · ${count}곳`,
   pagePrevious: '이전',
   pageNext: '다음',
-  aboutLine: '열차 혼잡도는 서울교통공사의 1~8호선 30분 단위 평소 수치이며 실시간이 아닙니다. 장소 혼잡도는 서울시가 통신 데이터로 추정한 실시간 값입니다.',
+  aboutTrains: '열차 혼잡도는 서울교통공사의 1~8호선 30분 단위 평소 수치이며 실시간이 아닙니다.',
+  aboutPlaces: '장소 혼잡도는 서울시가 통신 데이터로 추정한 실시간 값입니다.',
   dayKinds: { weekday: '평일', saturday: '토요일', sunday: '일요일' },
   usualNote: (time, day) => `평소 ${day} ${time} 기준입니다. 실시간 정보가 아닙니다.`,
   trainChart: (direction) => `하루 동안의 열차 혼잡도, ${direction}`,

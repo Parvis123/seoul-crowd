@@ -2,7 +2,7 @@ import { useTheme } from 'next-themes'
 import { useEffect } from 'react'
 
 // The page background in each theme, as index.css sets it (--background), written the way a browser's own frame understands.
-const BACKGROUND = { light: '#f3f7fc', dark: '#070e1d' }
+const BACKGROUND = { light: '#eceef0', dark: '#0b0e13' }
 
 /**
  * Paints the browser's frame (a phone's status bar, an installed app's title bar)

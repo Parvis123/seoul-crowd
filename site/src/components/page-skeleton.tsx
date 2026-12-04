@@ -1,4 +1,4 @@
-import { HEADLINE } from '@/components/headline-style'
+import { HEADLINE, TRAIN_HEADLINE } from '@/components/headline-style'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/lib/i18n'
 
@@ -35,43 +35,76 @@ const TextOutline = ({ className }: { className: string }) => (
   </div>
 )
 
-/** A train card in outline, with the real card's padding and line heights. */
-function CardOutline() {
+/** A bar on a sign plate, where the page's own grey would not show. */
+const PLATE_BAR = 'animate-pulse rounded-md bg-plate-rule'
+
+/** A direction plate in outline, with the real plate's padding, gaps and line heights. */
+function PlateOutline() {
   return (
-    <div className="rounded-xl border bg-card p-5">
+    <div className="flex flex-col gap-2.5 rounded-lg bg-plate px-4 pt-4 pb-3">
+      <div className="flex h-[22px] items-center">
+        <div className={`h-4 w-44 ${PLATE_BAR}`} />
+      </div>
+      <div className="mt-1 flex h-9 items-center ko:h-[38px]">
+        <div className={`h-7 w-48 ${PLATE_BAR}`} />
+      </div>
       <div className="flex h-5 items-center">
-        <Skeleton className="h-4 w-36" />
+        <div className={`h-3.5 w-40 ${PLATE_BAR}`} />
       </div>
-      <div className="mt-4 flex h-9 items-center en:h-10">
-        <Skeleton className="h-7 w-52" />
-      </div>
-      <div className="mt-1 flex h-5 items-center">
-        <Skeleton className="h-3.5 w-44" />
-      </div>
-      <Skeleton className="mt-5 h-16 rounded-md" />
-      <div className="mt-1 h-[16.5px]" />
+      {/* The chart and the track under it, then the room its four times take. */}
+      <div className={`mt-1.5 h-[65px] rounded-none ${PLATE_BAR}`} />
+      <div className="-mt-1 h-4" />
     </div>
   )
 }
 
-/** The Trains screen in outline: the search, the headline, the line under it and two cards. */
+/** The name board in outline, for a station on one line: the band, the name in both languages, the row of neighbours and the way to another station. */
+function BoardOutline() {
+  return (
+    <div className="flex flex-col overflow-hidden rounded-lg border bg-card">
+      <Skeleton className="h-3 rounded-none" />
+      <div className="flex flex-col items-center gap-1 pt-[18px]">
+        <div className="flex h-[30px] items-center">
+          <Skeleton className="h-6 w-36" />
+        </div>
+        <Skeleton className="h-[13px] w-10" />
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-2.5 pt-3.5">
+        <Skeleton className="ml-1 h-3.5 w-20" />
+        <Skeleton className="size-[38px] rounded-full" />
+        <Skeleton className="mr-1 h-3.5 w-20 justify-self-end" />
+      </div>
+      <div className="flex h-14 items-center justify-center pt-1 pb-2">
+        <Skeleton className="h-4 w-32" />
+      </div>
+    </div>
+  )
+}
+
+/** The Trains screen in outline: the name board, the headline, the line under it and two plates. */
 export function TrainSkeleton() {
   const { s } = useLanguage()
+  const line = 'flex h-[1lh] items-center'
   return (
-    <div role="status" aria-label={s.loading} className="mt-8 sm:mt-10">
-      <Skeleton className="mx-auto h-14 w-full max-w-xl rounded-xl" />
-      <div className="mt-10">
-        <HeadlineOutline wideLines={1} />
-      </div>
-      <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-center sm:gap-6">
-        <TextOutline className="w-72 max-w-full" />
-        <div className="flex h-9 items-center">
-          <Skeleton className="h-4 w-32" />
+    <div role="status" aria-label={s.loading} className="mt-[18px] sm:mt-10">
+      <BoardOutline />
+      <div className="mt-7 flex flex-col gap-2.5">
+        {/* On a phone the headline takes two lines in either language. */}
+        <div className={TRAIN_HEADLINE} aria-hidden="true">
+          <div className={line}>
+            <Skeleton className="h-[0.72lh] w-[min(6em,100%)]" />
+          </div>
+          <div className={`${line} sm:hidden`}>
+            <Skeleton className="h-[0.72lh] w-[3em]" />
+          </div>
+        </div>
+        <div className="flex h-[22px] items-center">
+          <Skeleton className="h-4 w-72 max-w-full" />
         </div>
       </div>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <CardOutline />
-        <CardOutline />
+      <div className="mt-[22px] grid gap-3 sm:grid-cols-2">
+        <PlateOutline />
+        <PlateOutline />
       </div>
     </div>
   )
