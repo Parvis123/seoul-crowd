@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>Platform: Places</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&amp;family=Bungee&amp;family=Noto+Sans+KR:wght@500&amp;display=swap">
+<style>body{margin:0;display:flex;justify-content:center;background:#888}</style>
+</head>
+<body>
+<div style="width: 390px; box-sizing: border-box; background: #ECEEF0; color: #11161D; font-family: Overpass, 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; display: flex; flex-direction: column; padding-bottom: 28px">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px 12px">
+<a href="#" style="display: flex; align-items: center; gap: 7px; height: 44px; text-decoration: none; color: #11161D"><svg width="29" height="26" viewBox="24 37 102 91" aria-hidden="true" style="flex-shrink: 0"><circle cx="40" cy="50" r="11" fill="#2FD08C"></circle><path d="M26 124V79a14 14 0 0 1 28 0V124Z" fill="#2FD08C"></path><circle cx="75" cy="50" r="11" fill="#F0CD38"></circle><path d="M61 124V79a14 14 0 0 1 28 0V124Z" fill="#F0CD38"></path><circle cx="110" cy="50" r="11" fill="#FF9438"></circle><path d="M96 124V79a14 14 0 0 1 28 0V124Z" fill="#FF9438"></path><circle cx="57" cy="80" r="16" fill="#ECEEF0"></circle><path d="M37 126V114a20 20 0 0 1 40 0V126Z" fill="#ECEEF0"></path><circle cx="57" cy="80" r="13" fill="#FF4D5E"></circle><path d="M40 126V114a17 17 0 0 1 34 0V126Z" fill="#FF4D5E"></path><circle cx="93" cy="80" r="16" fill="#ECEEF0"></circle><path d="M73 126V114a20 20 0 0 1 40 0V126Z" fill="#ECEEF0"></path><circle cx="93" cy="80" r="13" fill="#2FD08C"></circle><path d="M76 126V114a17 17 0 0 1 34 0V126Z" fill="#2FD08C"></path></svg>
+<span style="font-family: Bungee, Overpass, sans-serif; font-size: 15px; line-height: 1; white-space: nowrap">SEOUL CROWD</span></a>
+<div style="display: flex; align-items: center; gap: 6px">
+<div style="display: flex; background: #11161D; border-radius: 6px"><button aria-label="Trains" aria-pressed="false" style="width: 46px; height: 44px; border: 0; border-radius: 6px; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><rect x="5" y="3" width="14" height="14" rx="3"></rect><path d="M5 11h14M9 21l1.5-4M15 21l-1.5-4"></path><circle cx="9" cy="14" r=".6"></circle><circle cx="15" cy="14" r=".6"></circle></svg></button><button aria-label="Places" aria-pressed="true" style="width: 46px; height: 44px; border: 0; border-radius: 6px; background: #FFFFFF; box-shadow: inset 0 0 0 3px #11161D; color: #11161D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 0 1 14 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></button></div>
+<button aria-label="Language: English" style="height: 44px; border: 1px solid #D3D8DE; background: #FFFFFF; color: #11161D; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: inherit; cursor: pointer; box-sizing: border-box; width: 48px; font-size: 13px; font-weight: 800">ENG</button>
+<button aria-label="Dark mode" aria-pressed="false" style="height: 44px; border: 1px solid #D3D8DE; background: #FFFFFF; color: #11161D; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: inherit; cursor: pointer; box-sizing: border-box; width: 44px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+</div>
+</header>
+<section aria-label="Places by crowd level" style="margin: 6px 16px 0; background: #FFFFFF; border: 1px solid #D3D8DE; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
+<div style="height: 12px; display: flex; gap: 2px; background: #FFFFFF"><span style="flex: 16 1 0; background: #FF4D5E"></span><span style="flex: 32 1 0; background: #FF9438"></span><span style="flex: 44 1 0; background: #F0CD38"></span><span style="flex: 29 1 0; background: #2FD08C"></span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 12px 0">
+<span style="font-size: 30px; line-height: 1; font-weight: 900; letter-spacing: -0.015em">Seoul</span>
+<span lang="ko" style="font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 13px; line-height: 1; font-weight: 500; color: #56606E">서울</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 18px 16px 16px"><div style="display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 24px; line-height: 1; font-weight: 900"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FF4D5E; flex-shrink: 0"></span>16</span>
+<span style="font-size: 12px; line-height: 15px; color: #56606E">Crowded</span>
+</div><div style="display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 24px; line-height: 1; font-weight: 900"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FF9438; flex-shrink: 0"></span>32</span>
+<span style="font-size: 12px; line-height: 15px; color: #56606E">Slightly crowded</span>
+</div><div style="display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 24px; line-height: 1; font-weight: 900"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #F0CD38; flex-shrink: 0"></span>44</span>
+<span style="font-size: 12px; line-height: 15px; color: #56606E">About normal</span>
+</div><div style="display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 24px; line-height: 1; font-weight: 900"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #2FD08C; flex-shrink: 0"></span>29</span>
+<span style="font-size: 12px; line-height: 15px; color: #56606E">Relaxed</span>
+</div></div>
+</section>
+<div style="padding: 28px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: 44px; line-height: 1; font-weight: 900; letter-spacing: -0.022em">Gangnam station is packed right now.</h1>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #56606E">So are 15 other places.</p>
+<p style="margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; line-height: 22px; color: #56606E">
+<span style="display: flex; align-items: center; gap: 6px; font-weight: 600; color: #11161D"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #0B7F4F"></span>Live</span>18:00 in Seoul, updated 6 min ago</p>
+</div>
+<div style="padding: 22px 16px 0; display: flex; flex-direction: column; gap: 12px">
+<article style="background: #11161D; color: #FFFFFF; border-radius: 6px; padding: 16px 16px 4px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px">
+<h2 style="margin: 0; font-size: 22px; line-height: 1.1; font-weight: 900; letter-spacing: -0.01em">Most crowded</h2>
+<span style="font-size: 14px; line-height: 18px; color: #B9C0CA">for the place itself</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column"><li style="margin: 0"><button style="width: 100%; min-height: 58px; margin: 0; padding: 9px 0; border: 0; border-top: 1px solid #2A313B; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; line-height: 21px; font-weight: 600">Gangnam station</span><span style="font-size: 13px; line-height: 17px; color: #B9C0CA">About 83,000 people</span></span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; flex-shrink: 0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FF4D5E"></span>Crowded</span>
+</button></li><li style="margin: 0"><button style="width: 100%; min-height: 58px; margin: 0; padding: 9px 0; border: 0; border-top: 1px solid #2A313B; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; line-height: 21px; font-weight: 600">Changdong</span><span style="font-size: 13px; line-height: 17px; color: #B9C0CA">About 43,000 people</span></span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; flex-shrink: 0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FF4D5E"></span>Crowded</span>
+</button></li><li style="margin: 0"><button style="width: 100%; min-height: 58px; margin: 0; padding: 9px 0; border: 0; border-top: 1px solid #2A313B; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; line-height: 21px; font-weight: 600">Express Bus Terminal</span><span style="font-size: 13px; line-height: 17px; color: #B9C0CA">About 33,000 people</span></span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; flex-shrink: 0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FF4D5E"></span>Crowded</span>
+</button></li><li style="margin: 0"><button style="width: 100%; min-height: 58px; margin: 0; padding: 9px 0; border: 0; border-top: 1px solid #2A313B; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; line-height: 21px; font-weight: 600">Yongsan station</span><span style="font-size: 13px; line-height: 17px; color: #B9C0CA">About 29,000 people</span></span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; flex-shrink: 0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FF4D5E"></span>Crowded</span>
+</button></li><li style="margin: 0"><button style="width: 100%; min-height: 58px; margin: 0; padding: 9px 0; border: 0; border-top: 1px solid #2A313B; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; line-height: 21px; font-weight: 600">Sadang station</span><span style="font-size: 13px; line-height: 17px; color: #B9C0CA">About 25,000 people</span></span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; flex-shrink: 0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FF4D5E"></span>Crowded</span>
+</button></li></ul>
+</article>
+<article style="background: #11161D; color: #FFFFFF; border-radius: 6px; padding: 16px 16px 4px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px">
+<h2 style="margin: 0; font-size: 22px; line-height: 1.1; font-weight: 900; letter-spacing: -0.01em">Most people</h2>
+<span style="font-size: 14px; line-height: 18px; color: #B9C0CA">by headcount</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column"><li style="margin: 0"><button style="width: 100%; min-height: 58px; margin: 0; padding: 9px 0; border: 0; border-top: 1px solid #2A313B; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; line-height: 21px; font-weight: 600">Yeouido</span><span style="font-size: 13px; line-height: 17px; color: #B9C0CA">About 127,500 people</span></span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; flex-shrink: 0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #F0CD38"></span>About normal</span>
+</button></li><li style="margin: 0"><button style="width: 100%; min-height: 58px; margin: 0; padding: 9px 0; border: 0; border-top: 1px solid #2A313B; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; line-height: 21px; font-weight: 600">Hongdae</span><span style="font-size: 13px; line-height: 17px; color: #B9C0CA">About 93,000 people</span></span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; flex-shrink: 0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FF9438"></span>Slightly crowded</span>
+</button></li><li style="margin: 0"><button style="width: 100%; min-height: 58px; margin: 0; padding: 9px 0; border: 0; border-top: 1px solid #2A313B; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; line-height: 21px; font-weight: 600">Myeong-dong</span><span style="font-size: 13px; line-height: 17px; color: #B9C0CA">About 85,000 people</span></span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; flex-shrink: 0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #F0CD38"></span>About normal</span>
+</button></li><li style="margin: 0"><button style="width: 100%; min-height: 58px; margin: 0; padding: 9px 0; border: 0; border-top: 1px solid #2A313B; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; line-height: 21px; font-weight: 600">Jamsil</span><span style="font-size: 13px; line-height: 17px; color: #B9C0CA">About 85,000 people</span></span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; flex-shrink: 0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FF9438"></span>Slightly crowded</span>
+</button></li><li style="margin: 0"><button style="width: 100%; min-height: 58px; margin: 0; padding: 9px 0; border: 0; border-top: 1px solid #2A313B; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; line-height: 21px; font-weight: 600">Gangnam station</span><span style="font-size: 13px; line-height: 17px; color: #B9C0CA">About 83,000 people</span></span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; flex-shrink: 0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FF4D5E"></span>Crowded</span>
+</button></li></ul>
+</article>
+<div style="position: relative; display: flex; align-items: center; background: #FFFFFF; border: 1px solid #D3D8DE; border-radius: 6px">
+<label for="place-search" style="position: absolute; left: 14px; display: flex; align-items: center; gap: 10px; font-size: 16px; color: #56606E; pointer-events: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Search for a place</label>
+<input id="place-search" type="search" style="flex: 1 1 0; min-width: 0; height: 54px; box-sizing: border-box; border: 0; background: transparent; color: #11161D; font-family: inherit; font-size: 16px; padding: 0 8px 0 44px; outline: none">
+<button aria-expanded="false" style="height: 44px; margin-right: 5px; padding: 0 6px 0 10px; border: 0; border-radius: 4px; background: transparent; color: #11161D; font-family: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 2px; cursor: pointer">All 121 places<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="m10 6 6 6-6 6"></path></svg></button>
+</div>
+</div>
+<footer style="margin: 28px 16px 0; padding-top: 16px; border-top: 1px solid #D3D8DE; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 19px; color: #56606E">
+<p style="margin: 0; word-break: keep-all">Place figures are the city’s live estimates from mobile phone data.</p>
+<a href="#" style="color: #11161D; font-weight: 600; text-underline-offset: 3px; display: flex; align-items: center; align-self: flex-start; min-height: 44px">See the code on GitHub</a>
+</footer>
+</div>
+</body>
+</html>
