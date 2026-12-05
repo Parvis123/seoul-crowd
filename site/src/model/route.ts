@@ -1,8 +1,8 @@
 import { type LatLng, kilometresBetween } from '@/model/geo'
 import { Line, type LineId } from '@/model/line'
 
-/** One stop on a line: the station's name as the station list writes it, and where its platform is. */
-type Stop = { name: string; at: LatLng }
+/** One stop on a line: the station's name and stop number as the station list writes them, and where its platform is. */
+type Stop = { name: string; code: string; at: LatLng }
 
 /**
  * A line as the order of its stops: one path for the main run and one for each
@@ -126,7 +126,7 @@ export function buildRoutes(stops: readonly RawStop[], locate: (line: Line, stat
           if (piece.length > 1) paths.push(piece)
           piece = []
         }
-        piece.push({ name: stop.name, at: here })
+        piece.push({ name: stop.name, code: stop.code, at: here })
       }
       if (piece.length > 1) paths.push(piece)
     }

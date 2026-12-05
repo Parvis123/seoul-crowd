@@ -1,4 +1,3 @@
-import { MapPin, TrainFront } from 'lucide-react'
 import { ToggleGroup } from 'radix-ui'
 
 import { setAddress } from '@/lib/address'
@@ -6,8 +5,28 @@ import { useLanguage } from '@/lib/i18n'
 
 export type Screen = 'trains' | 'places'
 
+// The switch is a dark block, and the chosen side is a white key set into it. The other side's icon is white on the block.
 const ITEM =
-  'relative z-10 inline-flex items-center justify-center gap-1 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=on]:text-foreground sm:px-3 [&_svg]:size-4 [&_svg]:shrink-0'
+  'relative z-10 inline-flex h-11 w-[46px] cursor-pointer items-center justify-center gap-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring data-[state=off]:text-white data-[state=on]:text-ink sm:w-auto sm:px-4 dark:data-[state=off]:text-foreground [&_svg]:size-5 [&_svg]:shrink-0'
+
+// The two signs, drawn as the platform's own pictograms are: a train seen head on, and a map pin.
+const SIGN = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
+
+const TrainSign = () => (
+  <svg {...SIGN}>
+    <rect x="5" y="3" width="14" height="14" rx="3" />
+    <path d="M5 11h14M9 21l1.5-4M15 21l-1.5-4" />
+    <circle cx="9" cy="14" r=".6" />
+    <circle cx="15" cy="14" r=".6" />
+  </svg>
+)
+
+const PlaceSign = () => (
+  <svg {...SIGN}>
+    <path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 0 1 14 0Z" />
+    <circle cx="12" cy="10" r="2.5" />
+  </svg>
+)
 
 /**
  * The switch between the two screens, Trains and Places. Both halves are the
@@ -22,11 +41,11 @@ export function ScreenSwitch({ screen }: { screen: Screen }) {
       value={screen}
       onValueChange={(next) => next && setAddress({ view: next === 'places' ? 'places' : null, place: null })}
       aria-label={s.navLabel}
-      className="relative grid h-8 shrink-0 grid-cols-2 rounded-lg border bg-background p-0.5 max-sm:h-10 dark:border-input dark:bg-input/30"
+      className="relative grid h-11 shrink-0 grid-cols-2 rounded-lg bg-plate"
     >
       <span
         aria-hidden="true"
-        className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-md bg-muted transition-transform duration-300 ease-out motion-reduce:transition-none ${screen === 'places' ? 'translate-x-full' : ''}`}
+        className={`absolute inset-y-[3px] left-[3px] w-[calc(50%-6px)] rounded-[3px] bg-white transition-transform duration-300 ease-out motion-reduce:transition-none dark:bg-foreground ${screen === 'places' ? 'translate-x-[calc(100%+6px)]' : ''}`}
       />
       <ToggleGroup.Item
         value="trains"
@@ -35,11 +54,11 @@ export function ScreenSwitch({ screen }: { screen: Screen }) {
         onClick={() => screen === 'trains' && setAddress({ view: 'home', station: null }, { push: true })}
         className={ITEM}
       >
-        <TrainFront />
+        <TrainSign />
         <span className="max-sm:hidden">{s.navTrains}</span>
       </ToggleGroup.Item>
       <ToggleGroup.Item value="places" aria-label={s.navPlaces} className={ITEM}>
-        <MapPin />
+        <PlaceSign />
         <span className="max-sm:hidden">{s.navPlaces}</span>
       </ToggleGroup.Item>
     </ToggleGroup.Root>

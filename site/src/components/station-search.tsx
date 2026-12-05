@@ -17,20 +17,17 @@ const NEARBY_KM = 15
 const HAS_KEYBOARD = typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches
 
 /**
- * The station search, and the button that finds the nearest station instead.
- * As the page's `hero` it is the first thing on the first visit, with the
- * location button under it; above a station's trains the button tucks inside.
+ * The station search, and under it the button that finds the nearest station
+ * instead. It is the first thing on the first screen, the question.
  * It can be typed into before the figures arrive, and answers once they have.
  */
 export function StationSearch({
   stations,
   crowding,
-  hero,
   onChoose,
 }: {
   stations: StationDirectory | null
   crowding: TrainCrowding | null
-  hero: boolean
   onChoose: (station: Station) => void
 }) {
   const { lang, s } = useLanguage()
@@ -100,27 +97,13 @@ export function StationSearch({
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={matches.length ? `${listId}-${picked}` : undefined}
-          autoFocus={hero && HAS_KEYBOARD}
+          autoFocus={HAS_KEYBOARD}
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="search"
-          className={`h-14 rounded-xl pl-12 text-lg md:text-lg ${hero ? '' : 'pr-14'}`}
+          className="h-14 rounded-xl pl-12 text-lg md:text-lg"
         />
-        {!hero && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={nearest}
-            aria-label={s.pickNearest}
-            title={s.pickNearest}
-            // Centred with margins, not a transform: a button's pressed state is a transform too, and the two would fight.
-            className="absolute inset-y-0 right-2 my-auto size-10"
-          >
-            <LocateFixed />
-          </Button>
-        )}
         {searched && (
           <div className="absolute inset-x-0 top-full z-10 mt-1 rounded-lg border bg-popover p-1 text-left shadow-md">
             <ul id={listId} role="listbox" aria-label={s.pickSearch}>
@@ -151,12 +134,10 @@ export function StationSearch({
           </div>
         )}
       </form>
-      {hero && (
-        <Button variant="ghost" onClick={nearest} disabled={!crowding} className="h-10 px-3">
-          <LocateFixed />
-          {s.pickNearest}
-        </Button>
-      )}
+      <Button variant="ghost" onClick={nearest} disabled={!crowding} className="h-10 px-3">
+        <LocateFixed />
+        {s.pickNearest}
+      </Button>
     </div>
   )
 }
