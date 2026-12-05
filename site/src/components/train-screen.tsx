@@ -1,4 +1,5 @@
 import { Undo2 } from 'lucide-react'
+import { useEffect } from 'react'
 
 import { useCrowding } from '@/api/queries'
 import { DirectionPlate } from '@/components/direction-plate'
@@ -15,12 +16,19 @@ import { setAddress } from '@/lib/address'
 import { setHomeStation, useHomeStation } from '@/lib/home'
 import { useLanguage } from '@/lib/i18n'
 import { pick } from '@/lib/pick'
+import { type Shape, rememberShape, shapeOf } from '@/lib/shape'
 import { TrainCrowding } from '@/model/crowding'
 import { halfHour } from '@/model/seoul-time'
 import type { Station } from '@/model/station'
 
 /** How many busy stations the first visit offers as shortcuts. */
 const SHORTCUTS = 8
+
+/** Keeps what a station's screen is made of, so its outline is the right size on the next visit. Draws nothing. */
+function KeepShape({ station, rows, spurs, plates }: Shape & { station: string }) {
+  useEffect(() => rememberShape(station, { rows, spurs, plates }), [station, rows, spurs, plates])
+  return null
+}
 
 /**
  * The first screen: is it hell-train time at your station? Pick a station once
@@ -48,7 +56,7 @@ export function TrainScreen({ stationKey, atStart = false }: { stationKey: strin
   if (!stations || !crowding) {
     if (isError) return <LoadFailed />
     // Someone with a station to open waits for it in outline. A first visit gets the question straight away.
-    if (wanted) return <TrainSkeleton />
+    if (wanted) return <TrainSkeleton shape={shapeOf(wanted)} />
   }
 
   if (!stations || !crowding || !station) {
@@ -97,16 +105,19 @@ export function TrainScreen({ stationKey, atStart = false }: { stationKey: strin
 
   // The board shows the lines that have plates, in the plates' order.
   const lines = [...new Set(outlooks.map((each) => each.line))]
+  // Eungam's loop is its own case, so it is left as it was.
+  const branches = outlooks.flatMap(({ line, heading, toward, loop }) => (toward && !loop ? [{ line, heading, toward }] : []))
+  const spurs = new Set(branches.filter((each) => stations.stopToward(each.line, station, each.toward)).map((each) => each.line)).size
 
   return (
     <section className="mt-[18px] sm:mt-10">
+      <KeepShape station={station.key} rows={lines.length} spurs={spurs} plates={outlooks.length} />
       {/* "Change station" leads to the first screen, the question, where the search is. */}
       <NameBoard
         station={station}
         stations={stations}
         lines={lines}
-        // Eungam's loop is its own case, so it is left as it was.
-        branches={outlooks.flatMap(({ line, heading, toward, loop }) => (toward && !loop ? [{ line, heading, toward }] : []))}
+        branches={branches}
         opens={opens}
         onOpen={open}
         onChange={() => setAddress({ view: 'home', station: null }, { push: true })}

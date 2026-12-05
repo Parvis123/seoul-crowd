@@ -30,7 +30,7 @@ export function Columns({
   return (
     <TooltipProvider delayDuration={80}>
       <div role="group" aria-label={label}>
-        <div className="flex h-28 items-end gap-0.5 border-b border-border pt-5">
+        <div className={`flex items-end gap-1 border-b border-border ${peakValue ? 'h-28 pt-5' : 'h-[88px]'}`}>
           {items.map((item) => (
             <Tooltip key={item.id}>
               <TooltipTrigger asChild>
@@ -40,7 +40,7 @@ export function Columns({
                   className="group relative flex h-full min-w-0 flex-1 items-end justify-center focus-visible:outline-none"
                 >
                   <span
-                    className={`relative w-full max-w-6 rounded-t-[4px] transition-opacity group-hover:opacity-80 group-focus-visible:ring-2 group-focus-visible:ring-ring ${
+                    className={`relative w-full rounded-t-[2px] transition-opacity group-hover:opacity-80 group-focus-visible:ring-2 group-focus-visible:ring-ring ${
                       item.tone ?? (item === peak ? 'bg-heat' : 'bg-muted-foreground/30')
                     }`}
                     style={{ height: `${Math.max(1.5, (item.value / max) * 100)}%` }}
@@ -57,9 +57,9 @@ export function Columns({
             </Tooltip>
           ))}
         </div>
-        <div className="mt-1 flex gap-0.5 text-[11px] text-muted-foreground tabular-nums" aria-hidden="true">
+        <div className="mt-1.5 flex gap-1 text-xs leading-[15px] text-muted-foreground tabular-nums" aria-hidden="true">
           {items.map((item) => (
-            <span key={item.id} className="flex min-w-0 flex-1 justify-center">
+            <span key={item.id} className="flex min-w-0 flex-1">
               <span className="shrink-0 whitespace-nowrap">{item.axis}</span>
             </span>
           ))}

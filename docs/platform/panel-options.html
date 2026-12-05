@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform: place panel, three options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&amp;family=Noto+Sans+KR:wght@500&amp;display=swap">
+<style>
+/* Three options for the place panel, not yet chosen. Open with #a, #b or #c to see one alone, filling the window.
+   Add ?dark for the dark colours and ?show=ac to leave options out. */
+:root {
+  --wall: #ECEEF0; --board: #FFFFFF; --line: #D3D8DE; --ink: #11161D; --muted: #56606E;
+  --plate: #11161D; --quiet: #B9C0CA; --rule: #2A313B; --now: #FFFFFF;
+  --l3: #FF4D5E; --l2: #FF9438; --l1: #F0CD38; --l0: #2FD08C;
+}
+.dark { --wall: #0B0E13; --board: #12171E; --line: #2A323D; --ink: #F2F4F7; --muted: #9AA3AF; --plate: #1C232D; --rule: #36404D; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #555; font-family: Overpass, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; color: var(--ink); }
+main { display: flex; gap: 32px; justify-content: center; align-items: flex-start; padding: 24px; }
+figure { margin: 0; }
+figcaption { color: #fff; font-size: 15px; line-height: 22px; font-weight: 600; padding-bottom: 8px; }
+.only main { padding: 0; gap: 0; display: block; } .only figcaption, .only figure:not(.shown), figure.left-out { display: none; }
+.only .panel { width: 100%; min-height: 100vh; }
+.panel { width: 390px; min-height: 844px; display: flex; flex-direction: column; }
+p, h1, h2 { margin: 0; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+.ko { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; font-weight: 500; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+.icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.title { font-size: 22px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; }
+
+/* The next 12 hours: a bar an hour, a track, and a white block under the hour it is now. */
+.bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 88px; align-items: end; }
+.bars span { border-radius: 2px 2px 0 0; }
+.track { margin-top: 3px; height: 5px; background: var(--rule); display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+.track span:first-child { background: var(--now); }
+.ticks { margin-top: 6px; display: grid; grid-template-columns: repeat(4, 1fr); font-size: 12px; line-height: 15px; font-variant-numeric: tabular-nums; }
+
+/* The usual week: a readout for the hour picked, then seven rows of twenty-four. */
+.readout { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.readout b { display: block; font-size: 16px; line-height: 21px; font-weight: 600; }
+.readout small { display: block; font-size: 13px; line-height: 17px; }
+.readout .level { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 21px; font-weight: 600; white-space: nowrap; }
+.week { display: grid; grid-template-columns: 34px repeat(24, 1fr); gap: 3px 2px; align-items: center; font-size: 12px; line-height: 15px; }
+.week i { height: 20px; border-radius: 2px; }
+.week i.picked { outline: 2px solid var(--now); outline-offset: 1px; }
+.week .today { font-weight: 700; }
+.hours { display: grid; grid-template-columns: 34px repeat(4, 1fr); font-size: 12px; line-height: 15px; font-variant-numeric: tabular-nums; }
+.key { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 4px; font-size: 12px; line-height: 15px; white-space: nowrap; }
+.key span { display: flex; align-items: center; gap: 5px; }
+.key .dot { width: 8px; height: 8px; }
+.stack { display: flex; flex-direction: column; }
+
+/* A. Like a screen: a name board, a centred headline, two plates on the wall. */
+.a { background: var(--wall); padding: 14px 16px 16px; }
+.a .top { display: flex; justify-content: flex-end; gap: 6px; }
+.a .top .icon { background: var(--board); border: 1px solid var(--line); }
+.a .name { margin-top: 12px; background: var(--board); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; text-align: center; padding-bottom: 18px; }
+.a .name .band { height: 12px; background: var(--l3); }
+.a .name b { display: block; padding-top: 18px; font-size: 30px; line-height: 1; font-weight: 700; letter-spacing: -0.015em; }
+.a .name span { display: block; padding-top: 4px; font-size: 13px; line-height: 1; color: var(--muted); }
+.a .say { margin-top: 28px; text-align: center; gap: 10px; }
+.a h1 { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.022em; }
+.a .say p { font-size: 15px; line-height: 22px; color: var(--muted); }
+.a .plates { margin-top: 22px; gap: 12px; }
+.plate { background: var(--plate); color: #fff; border-radius: 6px; padding: 16px; gap: 12px; }
+.plate .ticks, .plate .hours, .plate .week, .plate .key, .plate small, .plate .note { color: var(--quiet); }
+.plate .week .today { color: #fff; }
+.note { font-size: 14px; line-height: 18px; }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+
+/* B. One sign: the whole panel is a plate. Nothing is boxed; rules part the sections. */
+.b { background: var(--plate); color: #fff; padding: 8px 16px 16px; }
+.b .ticks, .b .hours, .b .week, .b .key, .b small, .b .note, .b .other { color: var(--quiet); }
+.b .week .today { color: #fff; }
+.b .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 6px 0 14px; }
+.b .top b { display: block; padding-top: 10px; font-size: 30px; line-height: 1; font-weight: 700; letter-spacing: -0.015em; }
+.b .other { display: block; padding-top: 6px; font-size: 13px; line-height: 1; }
+.b .top div:last-child { display: flex; margin-right: -10px; }
+.b section { border-top: 1px solid var(--rule); padding: 16px 0; gap: 12px; }
+.b .verdict { display: flex; align-items: center; gap: 10px; font-size: 30px; line-height: 1; font-weight: 700; letter-spacing: -0.015em; }
+.b .verdict .dot { width: 14px; height: 14px; }
+.b .now p { font-size: 15px; line-height: 22px; }
+.b .now p + p { color: var(--quiet); }
+.b .readout { border-top: 0; padding-top: 0; }
+
+/* C. Name strip and sign: white on top says where you are and how it is, dark below gives the readings. */
+.c { background: var(--plate); }
+.c .strip { background: var(--board); padding: 8px 16px 20px; border-top: 12px solid var(--l3); }
+.c .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.c .top b { display: block; padding-top: 12px; font-size: 30px; line-height: 1; font-weight: 700; letter-spacing: -0.015em; }
+.c .other { display: block; padding-top: 6px; font-size: 13px; line-height: 1; color: var(--muted); }
+.c .top div:last-child { display: flex; margin-right: -10px; }
+.c h1 { margin-top: 22px; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.022em; }
+.c .strip p { margin-top: 10px; font-size: 15px; line-height: 22px; color: var(--muted); }
+.c .strip p + p { margin-top: 0; }
+.c .sign { color: #fff; padding: 0 16px 16px; flex: 1; }
+.c .sign .ticks, .c .sign .hours, .c .sign .week, .c .sign .key, .c .sign small, .c .sign .note { color: var(--quiet); }
+.c .sign .week .today { color: #fff; }
+.c .sign section { padding: 18px 0 16px; gap: 12px; }
+.c .sign section + section { border-top: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<main>
+
+<figure id="a">
+<figcaption>A. Like a screen</figcaption>
+<div class="panel a">
+  <div class="top">
+    <button class="icon" aria-label="Copy a link to this"><svg viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><path d="M8 12h8"/></svg></button>
+    <button class="icon" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </div>
+  <div class="name"><div class="band"></div><b>Jamsil station</b><span class="ko" lang="ko">잠실역</span></div>
+  <div class="say stack">
+    <h1>Crowded right now.</h1>
+    <div><p>About 44,000 to 46,000 people.</p><p>Quieter than usual.</p></div>
+  </div>
+  <div class="plates stack">
+    <article class="plate stack">
+      <h2 class="title">The next 12 hours</h2>
+      <div><div class="bars"></div><div class="track"></div><div class="ticks"><span>14:00</span><span>17:00</span><span>20:00</span><span>23:00</span></div></div>
+    </article>
+    <article class="plate stack">
+      <div class="head"><h2 class="title">The week here</h2><span class="note">Busiest Saturdays, 16:00</span></div>
+      <div class="readout"><div><b>Saturday 14:00</b><small>About 54,300 people</small></div><span class="level"><span class="dot" style="background:var(--l3)"></span>Usually crowded</span></div>
+      <div class="week"></div>
+      <div class="hours"><span></span><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span></div>
+      <div class="key"></div>
+    </article>
+  </div>
+</div>
+</figure>
+
+<figure id="b">
+<figcaption>B. One sign</figcaption>
+<div class="panel b">
+  <div class="top">
+    <div><b>Jamsil station</b><span class="other ko" lang="ko">잠실역</span></div>
+    <div>
+      <button class="icon" aria-label="Copy a link to this"><svg viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><path d="M8 12h8"/></svg></button>
+      <button class="icon" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+  </div>
+  <section class="now stack">
+    <span class="verdict"><span class="dot" style="background:var(--l3)"></span>Crowded</span>
+    <div><p>About 44,000 to 46,000 people.</p><p>Quieter than usual.</p></div>
+  </section>
+  <section class="stack">
+    <h2 class="title">The next 12 hours</h2>
+    <div><div class="bars"></div><div class="track"></div><div class="ticks"><span>14:00</span><span>17:00</span><span>20:00</span><span>23:00</span></div></div>
+  </section>
+  <section class="stack">
+    <div class="head"><h2 class="title">The week here</h2><span class="note">Busiest Saturdays, 16:00</span></div>
+    <div class="readout"><div><b>Saturday 14:00</b><small>About 54,300 people</small></div><span class="level"><span class="dot" style="background:var(--l3)"></span>Usually crowded</span></div>
+    <div class="week"></div>
+    <div class="hours"><span></span><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span></div>
+    <div class="key"></div>
+  </section>
+</div>
+</figure>
+
+<figure id="c">
+<figcaption>C. Name strip and sign</figcaption>
+<div class="panel c">
+  <div class="strip">
+    <div class="top">
+      <div><b>Jamsil station</b><span class="other ko" lang="ko">잠실역</span></div>
+      <div>
+        <button class="icon" aria-label="Copy a link to this"><svg viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><path d="M8 12h8"/></svg></button>
+        <button class="icon" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+    </div>
+    <h1>Crowded right now.</h1>
+    <p>About 44,000 to 46,000 people.</p><p>Quieter than usual.</p>
+  </div>
+  <div class="sign stack">
+    <section class="stack">
+      <h2 class="title">The next 12 hours</h2>
+      <div><div class="bars"></div><div class="track"></div><div class="ticks"><span>14:00</span><span>17:00</span><span>20:00</span><span>23:00</span></div></div>
+    </section>
+    <section class="stack">
+      <div class="head"><h2 class="title">The week here</h2><span class="note">Busiest Saturdays, 16:00</span></div>
+      <div class="readout"><div><b>Saturday 14:00</b><small>About 54,300 people</small></div><span class="level"><span class="dot" style="background:var(--l3)"></span>Usually crowded</span></div>
+      <div class="week"></div>
+      <div class="hours"><span></span><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span></div>
+      <div class="key"></div>
+    </section>
+  </div>
+</div>
+</figure>
+
+</main>
+<script>
+// Figures after the real panel for Jamsil station on a Saturday at 14:00. Drawn once, used by all three.
+const L = ['var(--l0)', 'var(--l1)', 'var(--l2)', 'var(--l3)']
+const next = [[3, 80], [3, 90], [3, 95], [3, 98], [3, 90], [3, 83], [3, 71], [2, 53], [0, 31], [0, 10], [0, 8], [0, 5]]
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+// A usual week: quiet until late morning, busiest on weekend afternoons.
+function usual(day, hour) {
+  if (hour < 11 || hour > 21) return [0, hour < 6 || hour > 22 ? 34 : 50]
+  if (hour < 13 || hour > 19) return [1, 70]
+  if (day === 5) return [3, hour >= 15 && hour <= 17 ? 100 : 82]
+  if (day === 6) return hour <= 18 ? [3, 72] : [2, 80]
+  if (day === 1) return [1, 80]
+  return [2, day >= 3 ? 86 : 66]
+}
+for (const bars of document.querySelectorAll('.bars')) bars.innerHTML = next.map(([level, height]) => `<span style="height:${height}%;background:${L[level]}"></span>`).join('')
+for (const track of document.querySelectorAll('.track')) track.innerHTML = next.map(() => '<span></span>').join('')
+for (const week of document.querySelectorAll('.week'))
+  week.innerHTML = days.map((name, day) => `<span class="${day === 5 ? 'today' : ''}">${name}</span>` + Array.from({ length: 24 }, (_, hour) => {
+    const [level, share] = usual(day, hour)
+    return `<i class="${day === 5 && hour === 14 ? 'picked' : ''}" style="background:color-mix(in oklab, ${L[level]} ${share}%, transparent)"></i>`
+  }).join('')).join('')
+for (const key of document.querySelectorAll('.key'))
+  key.innerHTML = ['Crowded', 'Slightly crowded', 'About normal', 'Relaxed'].map((name, index) => `<span><span class="dot" style="background:${L[3 - index]}"></span>${name}</span>`).join('')
+const asked = new URLSearchParams(location.search)
+if (asked.has('dark')) document.documentElement.classList.add('dark')
+if (asked.get('show')) for (const figure of document.querySelectorAll('figure')) figure.classList.toggle('left-out', !asked.get('show').includes(figure.id))
+const one = document.getElementById(location.hash.slice(1))
+if (one) { document.body.classList.add('only'); one.classList.add('shown') }
+</script>
+</body>
+</html>

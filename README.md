@@ -36,7 +36,7 @@ The city's own service shows only the present moment. Keeping every reading is w
 - **Words, not percentages.** "Standing, with room" is easier to act on at a platform than a number.
 - **One question per screen.** Trains answers "is it hell-train time at my station?". Places is for looking around.
 - **Two lists, not one ranking.** The city calls a place crowded by comparing it with its own usual peak, so a small park can be crowded with a few thousand people. The Places screen puts the most crowded places beside the ones holding the most people, so nobody takes one list for the other.
-- **Plain about what is live.** The place figures are live estimates. The train figures are Seoul Metro's usual levels for each half hour, and the site says so beside them.
+- **Plain about how fresh a figure is.** The place figures are the city's estimates, and they are half an hour to an hour old by the time the site shows them. The site gives the time they were taken, and does not call them live. The train figures are Seoul Metro's usual levels for each half hour, and the site says so beside them.
 
 ## Run it yourself
 
