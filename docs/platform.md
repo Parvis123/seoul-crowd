@@ -47,7 +47,6 @@ Corners are 6px. There are no shadows and no gradients. Text is left-aligned exc
 | Plate tick labels | `#9AA3AF` | `#9AA3AF` |
 | Plate rule and chart track | `#2A313B` | `#36404D` |
 | Now marker | `#FFFFFF` | `#FFFFFF` |
-| Live dot | `#0B7F4F` | `#2FD08C` |
 
 Levels, seat to hell train and relaxed to crowded: `#2FD08C`, `#F0CD38`, `#FF9438`, `#FF4D5E`. These are the app icon's colours.
 They only ever sit on a dark plate, or as a dot or band beside a word. Never set text in them on a light ground.
@@ -59,6 +58,9 @@ Every text colour above passes 4.5:1 on its ground. Keep it that way.
 ## Type
 
 - **English:** Overpass, weights 400, 600, 700, 800, 900. Headlines, verdicts and the name on a board are 700. They were 900 at first, which filled in at these sizes and looked far blacker than the Korean. The mock-ups still show 900. It replaces Barlow Condensed for headlines and Pretendard for English text. Overpass has no Korean letters.
+  Its middle dot (·) has no width, so that one character is set in Pretendard.
+  Its capitals and figures sit above the middle of their line. A dot or an arrow centred on the line looks low beside them,
+  so each is raised 1px in English and 2px in Korean, where it stands. The font's own measures are left alone.
 - **Korean text:** Pretendard, as now. The mock-ups use Noto Sans KR as a stand-in.
 - **Korean headlines and verdicts:** Do Hyeon, as now.
 - **Wordmark:** unchanged. Bungee for "SEOUL CROWD", Black Han Sans for "서울 혼잡도".
@@ -66,10 +68,10 @@ Every text colour above passes 4.5:1 on its ground. Keep it that way.
 | Role | English | Korean |
 | --- | --- | --- |
 | Trains headline | 56px, line 0.98, weight 700, tracking -0.025em | Do Hyeon 52px, line 1.08, `word-break: keep-all` |
-| Places headline | 44px, line 1, weight 700, tracking -0.022em | not drawn yet |
+| Places headline | 44px, line 1, weight 700, tracking -0.022em | Do Hyeon 40px, line 1.12. Not drawn; built to match Trains. |
 | Verdict on a plate | 30px, weight 700. The mock-ups show 36px. | Do Hyeon 34px. The mock-ups show 38px. |
 | Name on a board | 30px, weight 700 | 30px, weight 900 |
-| Plate title (Places) | 22px, weight 900 | not drawn yet |
+| Plate title (Places) | 22px, weight 700. The mock-up shows 900. | Do Hyeon 24px. Not drawn. |
 | Place name in a list | 16px, weight 600 | |
 | Notes, "eases around" lines, plate labels | 15px, labels weight 600 | same |
 | Neighbouring stops, other-language name | 13px | same |
@@ -130,19 +132,50 @@ The browser tab title keeps the station name.
 
 ## Places
 
-From top to bottom: Seoul board, headline, the "so are N others" line, the live stamp, the two list plates, the search field, footer.
+From top to bottom: Seoul board with the search at its foot, headline, the "so are N others" line, when the readings were taken, the two list plates, footer.
+
+The headline and the two lines under it are centred, as on Trains. The mock-up shows them set left.
+The band on the Seoul board does not light up when pointed at, as the old level strip did.
+The line for when the readings were taken says "13:45 in Seoul, updated 44 min ago". It had the word "Live" and a beating green dot before it.
+Both are gone: a reading is 31 to 51 minutes old when the page shows it.
 
 - **The Seoul board.** Its band is every place by crowd level, crowded first, each part as wide as its count. This is the level strip.
   Under the name are the four counts, each a level dot, a number and the level's name.
+  On a phone they sit four across. With more room they gather under the name, 48px apart, instead of spreading to the board's edges.
+- **Search.** The board's last row, under a rule, where a station's board has "Change station". The mock-up shows it as a field of its own under the plates,
+  which put the only way to the other places at the very end of the page.
+  A 54px field with "All 121 places" at its right end. With something typed, a clear button takes that spot.
+  The magnifier is the text colour, as the arrow by "Change station" is. Grey made the way in the quietest thing on the board.
+  Results and the full table open inside the board, under the field, as they did in the old search card. The table itself is not drawn yet.
 - **List plates.** Title on the left, what the list is ordered by on the right. Each row is a button at least 58px tall:
-  the place and "About N people" on the left, the level with its dot on the right. Rules between rows.
-- **Search.** A white field with "All 121 places" at its right end. The full table opens from it as it does now.
-  The table itself is not drawn yet.
+  the place and "About N people" on the left, the level with its dot on the right, then a quiet chevron to say the row opens the place.
+  The chevron turns white when pointed at. The mock-up has no chevron. Rules between rows.
+
+### The place panel
+
+Opened by a place in a list, in the results or in the table. Option C of [panel-options.html](platform/panel-options.html): a name strip, then a sign.
+A sheet from the right: the whole screen on a phone, 576px wide with room.
+
+- **The name strip** is white, as a board is, and stays put while the rest scrolls.
+  A 12px band in the place's level colour. The place's name at 30px with the other language's name small beneath it.
+  At the right, the copy-link button and the close button, each 44px.
+- **Under it, still white:** the verdict in the Places headline type ("Crowded right now."), then "About N to N people".
+  The "than usual" line follows when the place has enough earlier days to say.
+- **The sign** is the rest, in the plate colour to the foot of the sheet. Two parts with a rule between them.
+  - "The next 12 hours": bars 88px tall, coloured by level, filling the width. Four times beneath, each at the left edge of its bar.
+    No "now" mark: the first bar is the coming hour.
+  - "The week here": the busiest time on the right, or under the title where there is no room.
+    Then the reading for the hour pointed at: day and hour, "About N people", and "Usually crowded" with its dot.
+    Then the grid, seven rows of 24px, the hours beneath, and the four levels as a key across the full width.
+- On a 375 by 812 phone the whole panel fits without scrolling.
+
+Charts on the sign use the ordinary text colours. The `on-plate` class in `index.css` points those at the plate's own.
 
 ## The footer
 
 Each screen explains only its own figures: the train sentence on Trains, the place sentence on Places.
 Today both sentences show on both. This means splitting `aboutLine` in two.
+The place sentence is "Place figures are the city's estimates from mobile phone data." It does not say "live", for the same reason the line under the headline does not. The mock-up still does.
 
 ## Not drawn yet
 
@@ -150,7 +183,6 @@ Decide these with Michael, with a mock-up or a screenshot, before building them.
 
 - Desktop width. Plates probably sit two across, as the cards do now.
 - The first-visit screen that asks for a station.
-- The place panel, with its week grid and forecast.
 - The full places table.
 - Places in Korean and in dark mode.
 - Loading skeletons and the "didn't load" message.

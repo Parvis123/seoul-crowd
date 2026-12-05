@@ -28,14 +28,16 @@ const en = {
   headlineNight: ['Seoul is sleeping.', 'Seoul is asleep.'],
   headlineOthers: (count: number) => (count === 1 ? 'So is 1 other place.' : `So are ${count} other places.`),
   headlineNowhere: 'Everywhere is quiet.',
-  levelStripLabel: (parts: string[]) => `Places by crowd level: ${parts.join(', ')}`,
-  levelCount: (count: number, level: string) => `${count} ${level.toLowerCase()}`,
 
   range: (min: string, max: string) => `${min} to ${max}`,
 
   levels: { 붐빔: 'Crowded', '약간 붐빔': 'Slightly crowded', 보통: 'About normal', 여유: 'Relaxed' } as Record<string, string>,
 
   panelNow: (range: string) => `About ${range} people`,
+  // The place panel's headline, by crowd level, relaxed first.
+  panelHeadline: ['Relaxed right now.', 'About normal right now.', 'Slightly crowded right now.', 'Crowded right now.'],
+  usuallyLevel: (level: string) => `Usually ${level.toLowerCase()}`,
+  close: 'Close',
   weekTitle: 'The week here',
   weekBusiest: (day: string, time: string) => `Busiest on ${day}s around ${time}.`,
   cellEmpty: (time: string) => `${time}: no reading yet`,
@@ -60,7 +62,6 @@ const en = {
   nearFar: 'You are outside Seoul, so there is nothing nearby to show.',
 
   loading: 'Loading the latest readings',
-  live: 'Live',
   updatedAgo: (minutes: number) => (minutes < 1 ? 'updated just now' : `updated ${minutes} min ago`),
   updatedLongAgo: (hours: number) => `last reading ${hours} h ago`,
 
@@ -90,6 +91,9 @@ const en = {
     band === null ? 'No trains right now.' : ['You’ll get a seat.', 'Fine right now.', 'Crowded right now.', 'Hell train time.'][band],
   // The name board, for a screen reader: what the board is, and the ring that holds a line's stop number.
   boardLabel: 'This station',
+  // The Places board: the city's name, and its name in the other language beneath.
+  city: 'Seoul',
+  cityOther: '서울',
   stopLabel: (line: string, stop: string) => `${line}, ${stop}`,
   trainNone: 'No trains in this half hour',
   // What comes next today for the trains one way: see `Ahead` in the crowding model.
@@ -108,6 +112,7 @@ const en = {
   allPlaces: (count: number) => `All ${count} places`,
   allPlacesShort: (count: number) => `All ${count}`,
   placeSearch: 'Search for a place',
+  placeSearchClear: 'Clear the search',
   placeNone: 'No place by that name.',
   colPlace: 'Place',
   colAhead: 'Next 12 hours',
@@ -118,7 +123,7 @@ const en = {
   pageNext: 'Next',
   // Each screen's foot explains that screen's own figures.
   aboutTrains: 'Train figures are Seoul Metro’s usual levels for each half hour on Lines 1 to 8, not a live count.',
-  aboutPlaces: 'Place figures are the city’s live estimates from mobile phone data.',
+  aboutPlaces: 'Place figures are the city’s estimates from mobile phone data.',
   dayKinds: { weekday: 'weekday', saturday: 'Saturday', sunday: 'Sunday' } as Record<string, string>,
   // Two sentences, kept apart: on a phone each takes its own line.
   usualNote: (from: string, to: string, day: string) => [`Usual for ${from} to ${to} on a ${day}.`, 'Not a live reading.'],
@@ -145,8 +150,6 @@ const ko: Strings = {
   headlineNight: ['서울은 잠들었습니다.'],
   headlineOthers: (count) => `다른 ${count}곳도 혼잡합니다.`,
   headlineNowhere: '혼잡한 곳이 없습니다.',
-  levelStripLabel: (parts) => `혼잡도별 장소 수: ${parts.join(', ')}`,
-  levelCount: (count, level) => `${level} ${count}곳`,
 
   range: (min, max) => `${min}~${max}명`,
 
@@ -154,6 +157,9 @@ const ko: Strings = {
   levels: { 붐빔: '혼잡', '약간 붐빔': '약간 혼잡', 보통: '보통', 여유: '여유' },
 
   panelNow: (range) => `약 ${range}`,
+  panelHeadline: ['지금 여유롭습니다.', '지금 보통입니다.', '지금 약간 혼잡합니다.', '지금 혼잡합니다.'],
+  usuallyLevel: (level) => `평소 ${level}`,
+  close: '닫기',
   weekTitle: '요일·시간대별 인구',
   weekBusiest: (day, time) => `${day} ${time}경 가장 혼잡합니다.`,
   cellEmpty: (time) => `${time}: 아직 기록 없음`,
@@ -178,7 +184,6 @@ const ko: Strings = {
   nearFar: '서울 밖에 계셔서 주변에 표시할 곳이 없습니다.',
 
   loading: '최신 정보를 불러오는 중',
-  live: '실시간',
   updatedAgo: (minutes) => (minutes < 1 ? '방금 업데이트' : `${minutes}분 전 업데이트`),
   updatedLongAgo: (hours) => `마지막 기록 ${hours}시간 전`,
 
@@ -205,6 +210,8 @@ const ko: Strings = {
   verdictHeadline: (band) =>
     band === null ? '지금은 열차가 없습니다.' : ['지금은 앉아서 갈 수 있습니다.', '지금은 여유롭습니다.', '지금 혼잡합니다.', '지금은 지옥철 시간입니다.'][band],
   boardLabel: '이 역',
+  city: '서울',
+  cityOther: 'Seoul',
   stopLabel: (line, stop) => `${line}, ${stop}`,
   trainNone: '이 시간대에는 열차가 없습니다',
   ahead: {
@@ -221,6 +228,7 @@ const ko: Strings = {
   allPlaces: (count) => `전체 ${count}곳`,
   allPlacesShort: (count) => `전체 ${count}곳`,
   placeSearch: '장소 검색',
+  placeSearchClear: '검색어 지우기',
   placeNone: '해당 이름의 장소가 없습니다.',
   colPlace: '장소',
   colAhead: '앞으로 12시간',
@@ -230,7 +238,7 @@ const ko: Strings = {
   pagePrevious: '이전',
   pageNext: '다음',
   aboutTrains: '열차 혼잡도는 서울교통공사의 1~8호선 30분 단위 평소 수치이며 실시간이 아닙니다.',
-  aboutPlaces: '장소 혼잡도는 서울시가 통신 데이터로 추정한 실시간 값입니다.',
+  aboutPlaces: '장소 혼잡도는 서울시가 통신 데이터로 추정한 값입니다.',
   dayKinds: { weekday: '평일', saturday: '토요일', sunday: '일요일' },
   usualNote: (from, to, day) => [`평소 ${day} ${from}~${to} 수치입니다.`, '실시간 정보가 아닙니다.'],
   trainChart: (direction) => `하루 동안의 열차 혼잡도, ${direction}`,

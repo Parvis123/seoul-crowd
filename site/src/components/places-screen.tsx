@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
-import { Suspense, lazy, useState } from 'react'
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
+import { Suspense, lazy, useRef, useState } from 'react'
 
 import { usePlaces } from '@/api/queries'
 import { Headline } from '@/components/headline'
@@ -8,6 +8,7 @@ import { LEVEL_DOT } from '@/components/level-colors'
 import { LoadFailed } from '@/components/load-failed'
 import { PlacesSkeleton } from '@/components/page-skeleton'
 import { PlaceList } from '@/components/place-list'
+import { SeoulBoard } from '@/components/seoul-board'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -46,8 +47,9 @@ function ForecastBars({ place, label }: { place: Place; label: string }) {
  * place against its own usual peak, so a small park can be crowded with a few
  * thousand people while a district holding twenty times as many is not.
  *
- * Every place is one search away, and the whole table opens from the search
- * bar. The place in the address is open in a panel.
+ * Every place is one search away. The search is the foot of the Seoul board,
+ * where a station's board has "Change station", and the whole table opens
+ * from it. The place in the address is open in a panel.
  */
 export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
   const { lang, s } = useLanguage()
@@ -55,6 +57,7 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
   const [text, setText] = useState('')
   const [all, setAll] = useState(false)
   const [page, setPage] = useState(0)
+  const field = useRef<HTMLInputElement>(null)
 
   const open = places?.get(placeCode ?? '') ?? null
   useTitle(open?.name(lang))
@@ -76,21 +79,12 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
   const shown = ranked.slice(current * PER_PAGE, (current + 1) * PER_PAGE)
 
   return (
-    <div className="animate-in duration-500 fade-in">
-      <div className="mt-8 sm:mt-10">
-        <Headline places={places} />
-      </div>
-
-      <div className="mt-8 grid gap-4 lg:grid-cols-2">
-        {/* Late at night nowhere is more than relaxed, and a list of nothing is left out. */}
-        {crowded.length > 0 && <PlaceList title={s.listCrowded} note={s.listCrowdedNote} places={crowded} onOpen={openPlace} />}
-        <PlaceList title={s.listPeople} note={s.listPeopleNote} places={places.mostPeople(LIST_SIZE)} onOpen={openPlace} className="only:lg:col-span-2" />
-      </div>
-
-      <div className="mt-4 overflow-hidden rounded-xl border bg-card">
-        <div className={`relative transition-colors focus-within:bg-muted/40 ${listed ? 'border-b' : ''}`}>
-          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+    <div className="mt-[18px] animate-in duration-500 fade-in sm:mt-10">
+      <SeoulBoard places={places}>
+        <div className={`relative border-t ${listed ? 'border-b' : ''}`}>
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2" aria-hidden="true" />
           <Input
+            ref={field}
             type="search"
             value={text}
             onChange={(event) => {
@@ -103,22 +97,39 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="search"
-            className="h-12 rounded-none border-0 bg-transparent pr-24 pl-11 shadow-none focus-visible:ring-0 min-[380px]:pr-40 dark:bg-transparent [&::-webkit-search-cancel-button]:hidden"
+            className={`h-[54px] rounded-none border-0 bg-transparent pl-11 text-base shadow-none focus-visible:ring-ring focus-visible:ring-inset md:text-base ko:pt-1.5 dark:bg-transparent [&::-webkit-search-cancel-button]:hidden ${text ? 'pr-14' : 'pr-24 min-[380px]:pr-40'}`}
           />
-          <Button
-            variant="ghost"
-            aria-expanded={all}
-            onClick={() => {
-              setAll(!all)
-              setPage(0)
-            }}
-            className="absolute inset-y-0 right-1.5 my-auto h-9 gap-1 px-2.5 text-muted-foreground"
-          >
-            {/* The narrowest phones have room for the search or the full label, not both. */}
-            <span className="min-[380px]:hidden">{s.allPlacesShort(count)}</span>
-            <span className="max-[379px]:hidden">{s.allPlaces(count)}</span>
-            <ChevronRight className={`transition-transform duration-200 motion-reduce:transition-none ${all ? 'rotate-90' : ''}`} />
-          </Button>
+          {text ? (
+            // With something typed the list is the search's, so the way to every place gives its spot to the way back.
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={s.placeSearchClear}
+              onClick={() => {
+                setText('')
+                setPage(0)
+                field.current?.focus()
+              }}
+              className="absolute inset-y-0 right-[5px] my-auto size-11"
+            >
+              <X />
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              aria-expanded={all}
+              onClick={() => {
+                setAll(!all)
+                setPage(0)
+              }}
+              className="absolute inset-y-0 right-[5px] my-auto h-11 gap-0.5 pr-1.5 pl-2.5 text-sm font-semibold"
+            >
+              {/* The narrowest phones have room for the search or the full label, not both. The label sits on the search text's line. */}
+              <span className="translate-y-px min-[380px]:hidden ko:translate-y-0.5">{s.allPlacesShort(count)}</span>
+              <span className="translate-y-px max-[379px]:hidden ko:translate-y-0.5">{s.allPlaces(count)}</span>
+              <ChevronRight className={`transition-transform duration-200 motion-reduce:transition-none ${all ? 'rotate-90' : ''}`} />
+            </Button>
+          )}
         </div>
         {/* A search that finds nothing says so in a line of its own. An empty table would only show its headings. */}
         {listed && ranked.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted-foreground">{s.placeNone}</p>}
@@ -162,7 +173,7 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
             </TableBody>
           </Table>
         )}
-      </div>
+      </SeoulBoard>
 
       {ranked.length > 0 && (
         <div className="mt-4 flex min-h-8 items-center justify-between gap-3 max-sm:min-h-10">
@@ -182,6 +193,16 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
           )}
         </div>
       )}
+
+      <div className="mt-7">
+        <Headline places={places} />
+      </div>
+
+      <div className="mt-[22px] grid gap-3 lg:grid-cols-2">
+        {/* Late at night nowhere is more than relaxed, and a list of nothing is left out. */}
+        {crowded.length > 0 && <PlaceList title={s.listCrowded} note={s.listCrowdedNote} places={crowded} onOpen={openPlace} />}
+        <PlaceList title={s.listPeople} note={s.listPeopleNote} places={places.mostPeople(LIST_SIZE)} onOpen={openPlace} className="only:lg:col-span-2" />
+      </div>
 
       <Suspense fallback={null}>
         <PlaceSheet place={open} onClose={closePlace} />

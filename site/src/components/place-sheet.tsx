@@ -1,14 +1,22 @@
+import { X } from 'lucide-react'
+
 import { type Column, Columns } from '@/components/columns'
-import { LevelBadge } from '@/components/level-badge'
+import { PLACES_HEADLINE, PLATE_TITLE } from '@/components/headline-style'
 import { LEVEL_DOT } from '@/components/level-colors'
 import { PanelActions } from '@/components/panel-actions'
 import { WeekGrid } from '@/components/week-grid'
+import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { formatRange, useLanguage } from '@/lib/i18n'
 import type { Place } from '@/model/place'
 
-/** One place in a side panel: how busy it is now, what the city expects next, and its usual week. */
+/**
+ * One place in a side panel, made as a sign. A white strip under a band in
+ * the place's level colour says where this is and how it is now. The dark
+ * sign under it gives the readings: what the city expects next, and the
+ * place's usual week.
+ */
 export function PlaceSheet({ place, onClose }: { place: Place | null; onClose: () => void }) {
   const { lang, s } = useLanguage()
   const forecast: Column[] = (place?.forecast ?? []).map((hour, index) => ({
@@ -22,7 +30,9 @@ export function PlaceSheet({ place, onClose }: { place: Place | null; onClose: (
   return (
     <Sheet open={place !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
-        className="gap-0 outline-none data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
+        showCloseButton={false}
+        // The sign's dark runs to the foot of the panel, however short its readings.
+        className="gap-0 bg-plate outline-none data-[side=right]:w-full max-sm:data-[side=right]:border-l-0 data-[side=right]:sm:max-w-xl"
         // Opening the panel puts the focus on the panel, not on its first button, which would light up as if pressed.
         onOpenAutoFocus={(event) => {
           event.preventDefault()
@@ -31,28 +41,46 @@ export function PlaceSheet({ place, onClose }: { place: Place | null; onClose: (
       >
         {place && (
           <>
-            <SheetHeader className="border-b">
-              <SheetTitle className="pr-20 max-sm:pr-24 font-display text-2xl en:text-3xl">{place.fullName(lang)}</SheetTitle>
-              <SheetDescription lang={place.otherName(lang).lang}>{place.otherName(lang).text}</SheetDescription>
-              <PanelActions />
-            </SheetHeader>
-            <ScrollArea className="min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]>div]:!block">
-              <div className="space-y-8 p-4">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <LevelBadge level={place.level} />
-                  <span className="tabular-nums">{s.panelNow(formatRange(lang, place.range))}</span>
-                  {place.usualStep !== null && <span className="text-muted-foreground">{s.usualWords[place.usualStep]}</span>}
+            {/* The name and the way out stay put while the rest scrolls. */}
+            <div className="bg-card">
+              <div className={`h-3 ${LEVEL_DOT[place.level.rank]}`} aria-hidden="true" />
+              <div className="flex items-start justify-between gap-2 pt-2 pr-1.5 pl-4">
+                <div className="flex min-w-0 flex-col gap-1.5 pt-3">
+                  <SheetTitle className="text-[30px] leading-none font-black tracking-[-0.015em] text-balance break-keep en:font-bold ko:tracking-normal">
+                    {place.fullName(lang)}
+                  </SheetTitle>
+                  <SheetDescription lang={place.otherName(lang).lang} className="text-[13px] leading-none font-medium">
+                    {place.otherName(lang).text}
+                  </SheetDescription>
                 </div>
-
+                <div className="flex shrink-0">
+                  <PanelActions />
+                  <SheetClose asChild>
+                    <Button variant="ghost" size="icon" aria-label={s.close} className="size-11">
+                      <X className="size-5" />
+                    </Button>
+                  </SheetClose>
+                </div>
+              </div>
+            </div>
+            <ScrollArea className="min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]>div]:!block">
+              <div className="bg-card px-4 pt-[22px] pb-5">
+                <p className={PLACES_HEADLINE}>{s.panelHeadline[place.level.rank]}</p>
+                <div className="mt-2.5 text-[15px] leading-[22px] text-muted-foreground">
+                  <p className="tabular-nums">{s.panelNow(formatRange(lang, place.range))}</p>
+                  {/* Only once enough earlier days are on record to know what is usual. */}
+                  {place.usualStep !== null && <p>{s.usualWords[place.usualStep]}</p>}
+                </div>
+              </div>
+              {/* In the dark theme the strip is nearly the sign's own colour, so a rule parts them. */}
+              <div className="on-plate bg-plate px-4 dark:border-t">
                 {forecast.length > 0 && (
-                  <section className="space-y-3">
-                    <h3 className="font-medium">{s.forecastTitle}</h3>
+                  <section className="flex flex-col gap-3 border-b pt-[18px] pb-4">
+                    <h3 className={PLATE_TITLE}>{s.forecastTitle}</h3>
                     <Columns items={forecast} label={s.forecastTitle} />
                   </section>
                 )}
-
-                <section className="space-y-3">
-                  <h3 className="font-medium">{s.weekTitle}</h3>
+                <section className="pt-[18px] pb-4">
                   <WeekGrid place={place} />
                 </section>
               </div>
