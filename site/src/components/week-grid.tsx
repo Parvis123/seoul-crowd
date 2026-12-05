@@ -141,7 +141,7 @@ export function WeekGrid({ place }: { place: Place }) {
                   className="group h-6 p-[1.5px] outline-none"
                 >
                   <span
-                    className={`block size-full rounded-[3px] transition-transform ${people === null ? 'bg-muted' : ''} ${
+                    className={`block size-full rounded-[3px] transition-transform motion-reduce:transition-none ${people === null ? 'bg-muted' : ''} ${
                       isActive
                         ? 'scale-110 ring-2 ring-foreground'
                         : same(now, cell)

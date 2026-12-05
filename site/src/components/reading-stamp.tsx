@@ -13,7 +13,9 @@ export function ReadingStamp({ places }: { places: PlaceDirectory }) {
   const { s } = useLanguage()
   const now = useNow()
   const readAt = places.readAt
-  const minutes = readAt ? Math.max(0, Math.floor((now - readAt.getTime()) / 60_000)) : 0
+  // A file with no readings has no time to give.
+  if (!readAt) return null
+  const minutes = Math.max(0, Math.floor((now - readAt.getTime()) / 60_000))
 
   return (
     <p className="text-[15px] leading-[22px] break-keep text-muted-foreground tabular-nums">
