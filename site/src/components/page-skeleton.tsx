@@ -101,13 +101,18 @@ export function TrainSkeleton({ shape }: { shape: Shape }) {
   )
 }
 
-/** One of the two list plates on Places in outline: its title row, then five places. */
+/** One of the two list plates on Places in outline: its title, the sentence under it, then five places. */
 function ListOutline() {
   return (
     <div className="flex flex-col rounded-lg bg-plate px-4 pt-4 pb-1">
-      <div className="flex h-9 items-start justify-between ko:h-[38px]">
-        <div className={`h-5 w-32 ${PLATE_BAR}`} />
-        <div className={`mt-1 h-3.5 w-28 ${PLATE_BAR}`} />
+      {/* The title's line is 1.1 times its size: 22px in English, 24px in Korean. The sentence takes one line on all but the narrowest phones. */}
+      <div className="pb-3">
+        <div className="flex h-[24.2px] items-center ko:h-[26.4px]">
+          <div className={`h-5 w-32 ${PLATE_BAR}`} />
+        </div>
+        <div className="mt-1 flex h-[18px] items-center">
+          <div className={`h-3.5 w-56 max-w-full ${PLATE_BAR}`} />
+        </div>
       </div>
       {Array.from({ length: 5 }, (_, row) => (
         // A place's name, how many people are there, and its level, with the real row's rule and padding.

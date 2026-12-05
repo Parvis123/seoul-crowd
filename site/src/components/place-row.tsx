@@ -23,11 +23,32 @@ function ForecastBars({ place }: { place: Place }) {
  * A place as a row on a sign: its name and how many people are there, its
  * crowd level, and a chevron to say the row opens the place. With `columns`,
  * a wide screen adds the next 12 hours and gives the headcount a column.
+ * With `byPeople` the row is in a list ranked by headcount, so it ends in the
+ * number and the level sits under the name: a row ends in what its list goes by.
  * The rule above a row belongs to the list it is in.
  */
-export function PlaceRow({ place, onOpen, columns = false }: { place: Place; onOpen: (place: Place) => void; columns?: boolean }) {
+export function PlaceRow({
+  place,
+  onOpen,
+  columns = false,
+  byPeople = false,
+}: {
+  place: Place
+  onOpen: (place: Place) => void
+  columns?: boolean
+  byPeople?: boolean
+}) {
   const { lang, s } = useLanguage()
   const people = formatPeople(lang, place.people)
+  const level = s.levels[place.level.korean] ?? place.level.korean
+  // The type rides high in its line, so a mark centred on the line looks low. It goes up to meet the word.
+  const chevron = (
+    <ChevronRight
+      className="-mr-1 size-4 -translate-y-px text-plate-quiet transition-colors ko:-translate-y-0.5 group-hover:text-plate-foreground group-focus-visible:text-plate-foreground"
+      strokeWidth={2.4}
+      aria-hidden="true"
+    />
+  )
   return (
     <button
       type="button"
@@ -36,8 +57,15 @@ export function PlaceRow({ place, onOpen, columns = false }: { place: Place; onO
     >
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="line-clamp-2 text-base leading-[21px] font-semibold text-pretty break-keep">{place.name(lang)}</span>
-        {/* In columns the headcount has its own, so this line stays for screen readers only. */}
-        <span className={`text-[13px] leading-[17px] text-plate-quiet tabular-nums ${columns ? 'sm:sr-only' : ''}`}>{s.aboutPeople(people)}</span>
+        {byPeople ? (
+          <span className="flex items-center gap-1.5 text-[13px] leading-[17px] text-plate-quiet">
+            <span className={`size-2 shrink-0 -translate-y-px rounded-full ko:-translate-y-0.5 ${LEVEL_DOT[place.level.rank]}`} aria-hidden="true" />
+            {level}
+          </span>
+        ) : (
+          // In columns the headcount has its own, so this line stays for screen readers only.
+          <span className={`text-[13px] leading-[17px] text-plate-quiet tabular-nums ${columns ? 'sm:sr-only' : ''}`}>{s.aboutPeople(people)}</span>
+        )}
       </span>
       {columns && (
         <>
@@ -49,16 +77,20 @@ export function PlaceRow({ place, onOpen, columns = false }: { place: Place; onO
           </span>
         </>
       )}
-      <span className={`flex shrink-0 items-center gap-2 text-sm leading-[18px] font-semibold whitespace-nowrap ${columns ? 'sm:justify-self-end' : ''}`}>
-        {/* The type rides high in its line, so a mark centred on the line looks low. It goes up to meet the word. */}
-        <span className={`size-2.5 -translate-y-px rounded-full ko:-translate-y-0.5 ${LEVEL_DOT[place.level.rank]}`} aria-hidden="true" />
-        {s.levels[place.level.korean] ?? place.level.korean}
-        <ChevronRight
-          className="-mr-1 size-4 -translate-y-px text-plate-quiet transition-colors ko:-translate-y-0.5 group-hover:text-plate-foreground group-focus-visible:text-plate-foreground"
-          strokeWidth={2.4}
-          aria-hidden="true"
-        />
-      </span>
+      {byPeople ? (
+        <span className="flex shrink-0 items-center gap-2 text-[15px] leading-[21px] font-semibold whitespace-nowrap tabular-nums">
+          {/* A screen reader hears the figure as the other rows say it. */}
+          <span aria-hidden="true">{people}</span>
+          <span className="sr-only">{s.aboutPeople(people)}</span>
+          {chevron}
+        </span>
+      ) : (
+        <span className={`flex shrink-0 items-center gap-2 text-sm leading-[18px] font-semibold whitespace-nowrap ${columns ? 'sm:justify-self-end' : ''}`}>
+          <span className={`size-2.5 -translate-y-px rounded-full ko:-translate-y-0.5 ${LEVEL_DOT[place.level.rank]}`} aria-hidden="true" />
+          {level}
+          {chevron}
+        </span>
+      )}
     </button>
   )
 }

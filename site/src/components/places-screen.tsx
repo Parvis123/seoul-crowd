@@ -211,7 +211,7 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
       <div className="mt-[22px] grid gap-3 lg:grid-cols-2">
         {/* Late at night nowhere is more than relaxed, and a list of nothing is left out. */}
         {crowded.length > 0 && <PlaceList title={s.listCrowded} note={s.listCrowdedNote} places={crowded} onOpen={openPlace} />}
-        <PlaceList title={s.listPeople} note={s.listPeopleNote} places={places.mostPeople(LIST_SIZE)} onOpen={openPlace} className="only:lg:col-span-2" />
+        <PlaceList title={s.listPeople} note={s.listPeopleNote} places={places.mostPeople(LIST_SIZE)} onOpen={openPlace} byPeople className="only:lg:col-span-2" />
       </div>
 
       <Suspense fallback={null}>
