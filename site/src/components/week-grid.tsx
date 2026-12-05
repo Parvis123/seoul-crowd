@@ -84,7 +84,7 @@ export function WeekGrid({ place }: { place: Place }) {
       {/* The readout: the hour being read, the level it usually has, and the people under it. It keeps its height, so the grid never shifts as it changes. */}
       <div className="my-3 flex min-h-[59px] items-start justify-between gap-3 border-y py-2.5" aria-hidden="true">
         <p className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-base leading-[21px] font-semibold">{time}</span>
+          <span className="text-base leading-[21px] font-semibold">{same(active, now) ? s.weekNow(time) : time}</span>
           <span className="text-[13px] leading-[17px] text-muted-foreground tabular-nums">{value === null ? s.noReading : s.aboutPeople(formatPeople(lang, value))}</span>
         </p>
         {level && value !== null && (
@@ -141,7 +141,7 @@ export function WeekGrid({ place }: { place: Place }) {
                   className="group h-6 p-[1.5px] outline-none"
                 >
                   <span
-                    className={`block size-full rounded-[3px] transition-transform ${people === null ? 'bg-muted' : ''} ${
+                    className={`block size-full rounded-[3px] transition-transform motion-reduce:transition-none ${people === null ? 'bg-muted' : ''} ${
                       isActive
                         ? 'scale-110 ring-2 ring-foreground'
                         : same(now, cell)

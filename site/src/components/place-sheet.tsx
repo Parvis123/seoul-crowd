@@ -1,24 +1,34 @@
 import { X } from 'lucide-react'
+import type { RefObject } from 'react'
 
 import { type Column, Columns } from '@/components/columns'
 import { PLACES_HEADLINE, PLATE_TITLE } from '@/components/headline-style'
 import { LEVEL_DOT } from '@/components/level-colors'
 import { PanelActions } from '@/components/panel-actions'
+import { ReadingStamp } from '@/components/reading-stamp'
 import { WeekGrid } from '@/components/week-grid'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
+import { useNow } from '@/hooks/use-now'
 import { formatRange, useLanguage } from '@/lib/i18n'
+import { isStale } from '@/lib/reading-age'
 import type { Place } from '@/model/place'
 
 /**
  * One place in a side panel, made as a sign. A white strip under a band in
  * the place's level colour says where this is and how it is now. The dark
  * sign under it gives the readings: what the city expects next, and the
- * place's usual week.
+ * place's usual week. The strip also says when the reading was taken, since a
+ * shared link opens straight on the panel, over the page's own line for that.
+ * `returnTo` is what opened the panel; closing it puts
+ * the focus back there, so a keyboard keeps its place in a long list.
  */
-export function PlaceSheet({ place, onClose }: { place: Place | null; onClose: () => void }) {
+export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; onClose: () => void; returnTo?: RefObject<HTMLElement | null> }) {
   const { lang, s } = useLanguage()
+  const now = useNow()
+  // A reading over an hour old is spoken of in the past tense.
+  const stale = isStale(place?.readAt ?? null, now)
   const forecast: Column[] = (place?.forecast ?? []).map((hour, index) => ({
     id: hour.time,
     value: hour.people,
@@ -32,17 +42,24 @@ export function PlaceSheet({ place, onClose }: { place: Place | null; onClose: (
       <SheetContent
         showCloseButton={false}
         // The sign's dark runs to the foot of the panel, however short its readings.
-        className="gap-0 bg-plate outline-none data-[side=right]:w-full max-sm:data-[side=right]:border-l-0 data-[side=right]:sm:max-w-xl"
+        className="gap-0 bg-plate outline-none motion-reduce:animate-none motion-reduce:transition-none data-[side=right]:w-full max-sm:data-[side=right]:border-l-0 data-[side=right]:sm:max-w-xl"
         // Opening the panel puts the focus on the panel, not on its first button, which would light up as if pressed.
         onOpenAutoFocus={(event) => {
           event.preventDefault()
           ;(event.currentTarget as HTMLElement | null)?.focus()
         }}
+        // The panel has no trigger of its own, so left alone the focus would fall to the top of the page.
+        onCloseAutoFocus={(event) => {
+          const opener = returnTo?.current
+          if (!opener?.isConnected) return
+          event.preventDefault()
+          opener.focus()
+        }}
       >
         {place && (
           <>
-            {/* The name and the way out stay put while the rest scrolls. */}
-            <div className="bg-card">
+            {/* The name and the way out stay put while the rest scrolls. The space under the name is the strip's, so scrolled text stops short of it. */}
+            <div className="bg-card pb-2">
               <div className={`h-3 ${LEVEL_DOT[place.level.rank]}`} aria-hidden="true" />
               <div className="flex items-start justify-between gap-2 pt-2 pr-1.5 pl-4">
                 <div className="flex min-w-0 flex-col gap-1.5 pt-3">
@@ -64,12 +81,13 @@ export function PlaceSheet({ place, onClose }: { place: Place | null; onClose: (
               </div>
             </div>
             <ScrollArea className="min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]>div]:!block">
-              <div className="bg-card px-4 pt-[22px] pb-5">
-                <p className={PLACES_HEADLINE}>{s.panelHeadline[place.level.rank]}</p>
+              <div className="bg-card px-4 pt-3.5 pb-5">
+                <p className={PLACES_HEADLINE}>{(stale ? s.panelHeadlineStale : s.panelHeadline)[place.level.rank]}</p>
                 <div className="mt-2.5 text-[15px] leading-[22px] text-muted-foreground">
                   <p className="tabular-nums">{s.panelNow(formatRange(lang, place.range))}</p>
                   {/* Only once enough earlier days are on record to know what is usual. */}
                   {place.usualStep !== null && <p>{s.usualWords[place.usualStep]}</p>}
+                  <ReadingStamp readAt={place.readAt} clock={place.clock} />
                 </div>
               </div>
               {/* In the dark theme the strip is nearly the sign's own colour, so a rule parts them. */}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform: the two list titles on Places, three options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&amp;family=Do+Hyeon&amp;family=Noto+Sans+KR:wght@500;600&amp;display=swap">
+<style>
+/* Ways to word and set the titles of the two list plates on Places, not yet chosen. Each frame is a 375px phone, so a title wraps where it would.
+   The lists are cut to three rows. Options 1 to 3 change the words only. Add ?formats for A to C, which change where the explanation sits.
+   Add ?ko for Korean (1 to 3 only) and ?dark for the dark colours. */
+:root {
+  --wall: #ECEEF0; --plate: #11161D; --quiet: #B9C0CA; --rule: #2A313B;
+  --l3: #FF4D5E; --l2: #FF9438; --l1: #F0CD38; --l0: #2FD08C;
+}
+.dark { --wall: #0B0E13; --plate: #1C232D; --rule: #36404D; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #555; font-family: Overpass, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; }
+main { display: flex; gap: 32px; justify-content: center; align-items: flex-start; padding: 24px; }
+figure { margin: 0; }
+figcaption { color: #fff; font-size: 15px; line-height: 22px; font-weight: 600; padding-bottom: 8px; }
+.page { width: 375px; background: var(--wall); padding: 16px; display: grid; gap: 12px; }
+p, h2 { margin: 0; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.mid { font-family: Helvetica, Arial, sans-serif; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* A list plate, as built: the title and its note on one row where they fit, then the rows. */
+.plate { background: var(--plate); color: #fff; border-radius: 6px; padding: 16px 16px 4px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; padding-bottom: 12px; }
+h2 { font-size: 22px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; }
+.ko h2 { font-family: 'Do Hyeon', sans-serif; font-size: 24px; font-weight: 400; letter-spacing: 0; word-break: keep-all; }
+.head p { font-size: 14px; line-height: 18px; color: var(--quiet); }
+/* A to C: the explanation is a sentence straight under the title, not a note at the far edge. */
+.under .head { display: block; }
+.under .head p { padding-top: 4px; }
+/* C: a row of the "Most people" list ends in the number it is ranked by. The level moves under the name. */
+.row .count { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.row small.level { display: flex; align-items: center; gap: 6px; }
+.row small.level .dot { width: 8px; height: 8px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 9px 0; border-top: 1px solid var(--rule); }
+.row b { display: block; font-size: 16px; line-height: 21px; font-weight: 600; }
+.row small { display: block; font-size: 13px; line-height: 17px; color: var(--quiet); }
+.row .lvl { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.row .lvl svg { width: 16px; height: 16px; color: var(--quiet); margin-right: -4px; }
+</style>
+</head>
+<body>
+<main></main>
+<script>
+const asked = new URLSearchParams(location.search)
+const ko = asked.has('ko')
+if (asked.has('dark')) document.documentElement.classList.add('dark')
+if (ko) document.documentElement.lang = 'ko'
+
+const LEVELS = ko ? ['여유', '보통', '약간 혼잡', '혼잡'] : ['Relaxed', 'Normal', 'Slightly crowded', 'Crowded']
+// The two lists as they stood one afternoon: the place, how many people, its level.
+const CROWDED = ko
+  ? [['잠실 관광특구', '95,000', 3], ['롯데월드타워·석촌호수', '81,000', 3], ['오목교역', '77,000', 3]]
+  : [['Jamsil', '95,000', 3], ['Lotte Tower·Seokchon Lake', '81,000', 3], ['Omokgyo station', '77,000', 3]]
+const PEOPLE = ko
+  ? [['잠실 관광특구', '95,000', 3], ['홍대 관광특구', '85,000', 1], ['롯데월드타워·석촌호수', '81,000', 3]]
+  : [['Jamsil', '95,000', 3], ['Hongdae', '85,000', 1], ['Lotte Tower·Seokchon Lake', '81,000', 3]]
+
+// Each option: its caption, then the title and note of the two plates. An empty note is a plate with no note.
+const OPTIONS = ko
+  ? [
+      ['1. The title says it all, no notes', ['평소 대비 가장 혼잡한 곳', ''], ['사람이 가장 많은 곳', '']],
+      ['2. Titles kept, notes finish the sentence', ['가장 혼잡한 곳', '평소 대비'], ['사람이 가장 많은 곳', '전체 인원 기준']],
+      ['3. Shorter title, no notes', ['그 장소 기준 가장 혼잡한 곳', ''], ['사람이 가장 많은 곳', '']],
+    ]
+  : [
+      ['1. Her wording as the titles, no notes', ['Most crowded compared to usual', ''], ['Most people in total', '']],
+      ['2. Titles kept, notes finish the sentence', ['Most crowded', 'compared to usual'], ['Most people', 'in total']],
+      ['3. Shorter titles, no notes', ['Most crowded for the place', ''], ['Most people in total', '']],
+    ]
+
+// The formats: the caption, the two plates' title and sentence, and whether the second list's rows end in the number.
+const FORMATS = [
+  ['A. A sentence under each title', ['Most crowded', 'Compared with what is usual for each place.'], ['Most people', 'In total, whether crowded or not.'], false],
+  ['B. Titles that differ on their own, no sentence', ['Most crowded for the place', ''], ['Biggest crowds', ''], false],
+  ['C. A, and each list ends in what it ranks by', ['Most crowded', 'Compared with what is usual for each place.'], ['Most people', 'In total, whether crowded or not.'], true],
+]
+const formats = asked.has('formats')
+
+const chevron = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'
+// Overpass draws the middle dot with no width, so it comes from another face, as on the site.
+const dotted = (text) => text.replace(/·/g, '<span class="mid">·</span>')
+const people = (count) => (ko ? `약 ${count}명` : `About ${count} people`)
+const rows = (places) =>
+  places
+    .map(([name, count, level]) => `<div class="row"><div><b>${dotted(name)}</b><small>${people(count)}</small></div><div class="lvl"><i class="dot" style="background:var(--l${level})"></i>${LEVELS[level]}${chevron}</div></div>`)
+    .join('')
+// A row that ends in the number of people, with the level under the name.
+const counted = (places) =>
+  places
+    .map(([name, count, level]) => `<div class="row"><div><b>${dotted(name)}</b><small class="level"><i class="dot" style="background:var(--l${level})"></i>${LEVELS[level]}</small></div><div class="lvl count">${count}${chevron}</div></div>`)
+    .join('')
+const plate = ([title, note], places, list = rows) => `<div class="plate"><div class="head"><h2>${title}</h2>${note ? `<p>${note}</p>` : ''}</div>${list(places)}</div>`
+
+document.querySelector('main').innerHTML = (formats ? FORMATS : OPTIONS)
+  .map(
+    ([caption, crowded, most, byCount]) =>
+      `<figure><figcaption>${caption}</figcaption><div class="page${ko ? ' ko' : ''}${formats ? ' under' : ''}">${plate(crowded, CROWDED)}${plate(most, PEOPLE, byCount ? counted : rows)}</div></figure>`,
+  )
+  .join('')
+</script>
+</body>
+</html>

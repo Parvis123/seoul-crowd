@@ -101,13 +101,18 @@ export function TrainSkeleton({ shape }: { shape: Shape }) {
   )
 }
 
-/** One of the two list plates on Places in outline: its title row, then five places. */
+/** One of the two list plates on Places in outline: its title, the sentence under it, then five places. */
 function ListOutline() {
   return (
     <div className="flex flex-col rounded-lg bg-plate px-4 pt-4 pb-1">
-      <div className="flex h-9 items-start justify-between ko:h-[38px]">
-        <div className={`h-5 w-32 ${PLATE_BAR}`} />
-        <div className={`mt-1 h-3.5 w-28 ${PLATE_BAR}`} />
+      {/* The title's line is 1.1 times its size: 22px in English, 24px in Korean. The sentence takes one line on all but the narrowest phones. */}
+      <div className="pb-3">
+        <div className="flex h-[24.2px] items-center ko:h-[26.4px]">
+          <div className={`h-5 w-32 ${PLATE_BAR}`} />
+        </div>
+        <div className="mt-1 flex h-[18px] items-center">
+          <div className={`h-3.5 w-56 max-w-full ${PLATE_BAR}`} />
+        </div>
       </div>
       {Array.from({ length: 5 }, (_, row) => (
         // A place's name, how many people are there, and its level, with the real row's rule and padding.
@@ -139,9 +144,10 @@ function SeoulBoardOutline() {
         <Skeleton className="h-[13px] w-10" />
       </div>
       {/* Four across on a phone. With room they gather under the name, as the counts do. */}
-      <div className="grid grid-cols-4 gap-2.5 px-4 pt-[18px] pb-4 sm:flex sm:justify-center sm:gap-x-12">
+      <div className="grid grid-cols-4 px-1.5 pt-2.5 pb-2 sm:flex sm:justify-center sm:gap-x-7">
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="flex flex-col gap-1">
+          // Each count is a key, with a key's padding and room under it for the line that marks it pressed.
+          <div key={index} className="flex flex-col gap-1 px-2.5 pt-2 pb-2">
             <div className="flex h-6 items-center">
               <Skeleton className="h-5 w-10" />
             </div>

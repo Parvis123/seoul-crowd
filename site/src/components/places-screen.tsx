@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
-import { Suspense, lazy, useRef, useState } from 'react'
+import { Suspense, lazy, useId, useRef, useState } from 'react'
 
 import { usePlaces } from '@/api/queries'
 import { Headline } from '@/components/headline'
@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input'
 import { useTitle } from '@/hooks/use-title'
 import { openedPanel, setAddress } from '@/lib/address'
 import { useLanguage } from '@/lib/i18n'
-import { Place } from '@/model/place'
+import { CrowdLevel, Place } from '@/model/place'
 
 // The place panel is only needed once a place is opened, so it loads on its own.
 const PlaceSheet = lazy(() => import('@/components/place-sheet').then((module) => ({ default: module.PlaceSheet })))
@@ -23,6 +23,9 @@ const LIST_SIZE = 5
 
 /** How many rows of the full table show at a time. */
 const PER_PAGE = 10
+
+/** What the sign lists while nothing is typed: every place, the places at one crowd level, or nothing. */
+type Listing = 'all' | CrowdLevel['rank'] | null
 
 /** A key that turns the list's page, on the sign. */
 const PAGE_KEY = 'h-11 border-plate-rule px-3 max-sm:w-11 max-sm:px-0'
@@ -39,15 +42,20 @@ const PAGE_KEY = 'h-11 border-plate-rule px-3 max-sm:w-11 max-sm:px-0'
  * Every place is one search away. The search is the foot of the Seoul board,
  * where a station's board has "Change station". What it finds, or every
  * place, is listed on a dark sign joined to the board's foot: the board says
- * where, the sign gives the readings. The place in the address is open in a panel.
+ * where, the sign gives the readings. A count on the board is a key to the
+ * same sign: it lists the places at that level, most people first. The place
+ * in the address is open in a panel.
  */
 export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
   const { lang, s } = useLanguage()
   const { data: places, isError } = usePlaces()
   const [text, setText] = useState('')
-  const [all, setAll] = useState(false)
+  const [listing, setListing] = useState<Listing>(null)
   const [page, setPage] = useState(0)
   const field = useRef<HTMLInputElement>(null)
+  // What opened the place panel, so closing it can put the focus back.
+  const opener = useRef<HTMLElement | null>(null)
+  const sign = useId()
 
   const open = places?.get(placeCode ?? '') ?? null
   useTitle(open?.name(lang))
@@ -55,22 +63,43 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
   if (!places) return isError ? <LoadFailed /> : <PlacesSkeleton />
 
   // Opening a place adds a step to the browser's history, so Back closes its panel.
-  const openPlace = (next: Place) => setAddress({ place: next.code }, { push: placeCode === null, panel: true })
+  const openPlace = (next: Place) => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setAddress({ place: next.code }, { push: placeCode === null, panel: true })
+  }
   const closePlace = () => (openedPanel() ? window.history.back() : setAddress({ place: null }))
 
   const crowded = places.mostCrowded(LIST_SIZE)
   const count = places.places.length
 
-  // The sign shows once someone searches or asks for every place.
-  const listed = all || text.trim() !== ''
-  const ranked = listed ? places.search(text).sort(Place.byCrowding) : []
+  // The sign shows once someone searches, asks for every place or presses a count. A search looks through every place.
+  const typed = text.trim() !== ''
+  const all = listing === 'all'
+  const atLevel = typed || typeof listing !== 'number' ? [] : places.at(CrowdLevel.all[listing])
+  // New figures can leave a level with no place at it. Its count is then no longer pressed.
+  const picked = atLevel.length > 0 ? atLevel[0].level : null
+  const listed = typed || all || picked !== null
+  const ranked = picked ? atLevel : listed ? places.search(text).sort(Place.byCrowding) : []
   const pages = Math.max(1, Math.ceil(ranked.length / PER_PAGE))
   const current = Math.min(page, pages - 1)
   const shown = ranked.slice(current * PER_PAGE, (current + 1) * PER_PAGE)
+  // The list's foot: which page this is, or with one page only how many places it holds.
+  const holds = pages > 1 ? s.pageOf(current + 1, pages, ranked.length) : s.placeCount(ranked.length)
 
   return (
-    <div className="mt-[18px] animate-in duration-500 fade-in sm:mt-10">
-      <SeoulBoard places={places} joined={listed}>
+    <div className="mt-[18px] animate-in duration-500 fade-in motion-reduce:animate-none sm:mt-10">
+      <SeoulBoard
+        places={places}
+        picked={picked}
+        // A count pressed twice lets go. Pressing one clears the search, which would otherwise keep the sign.
+        onPick={(level) => {
+          setListing(picked === level ? null : level.rank)
+          setText('')
+          setPage(0)
+        }}
+        controls={listed ? sign : undefined}
+        joined={listed}
+      >
         <div className="relative border-t">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2" aria-hidden="true" />
           <Input
@@ -79,6 +108,8 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
             value={text}
             onChange={(event) => {
               setText(event.target.value)
+              // Typing lets go of a pressed count. The full list, if open, is still there when the search is cleared.
+              if (event.target.value.trim() !== '' && !all) setListing(null)
               setPage(0)
             }}
             placeholder={s.placeSearch}
@@ -108,8 +139,11 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
             <Button
               variant="ghost"
               aria-expanded={all}
+              aria-controls={listed ? sign : undefined}
+              // The narrowest phones show the label without its noun. A screen reader gets it whole.
+              aria-label={s.allPlaces(count)}
               onClick={() => {
-                setAll(!all)
+                setListing(all ? null : 'all')
                 setPage(0)
               }}
               className="absolute inset-y-0 right-[5px] my-auto h-11 gap-0.5 pr-1.5 pl-2.5 text-sm font-semibold"
@@ -123,8 +157,13 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
         </div>
       </SeoulBoard>
 
+      {/* What the list holds now, said to a screen reader each time a search, the full list or a page changes it. */}
+      <p role="status" className="sr-only">
+        {listed ? (ranked.length > 0 ? holds : s.placeNone) : ''}
+      </p>
+
       {listed && (
-        <div className="on-plate rounded-b-lg bg-plate px-4">
+        <div id={sign} className="on-plate rounded-b-lg bg-plate px-4">
           {ranked.length === 0 ? (
             // A search that finds nothing says so in a line of its own.
             <p className="py-8 text-center text-sm text-plate-quiet">{s.placeNone}</p>
@@ -145,7 +184,7 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
                 ))}
               </ul>
               <div className="flex min-h-12 items-center justify-between gap-3 border-t border-plate-rule py-2.5">
-                <p className="text-[13px] leading-[17px] text-plate-quiet tabular-nums">{s.pageOf(current + 1, pages, ranked.length)}</p>
+                <p className="text-[13px] leading-[17px] text-plate-quiet tabular-nums">{holds}</p>
                 {/* A list that fits on one page has nowhere to turn to. */}
                 {pages > 1 && (
                   <div className="flex gap-2">
@@ -172,11 +211,11 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
       <div className="mt-[22px] grid gap-3 lg:grid-cols-2">
         {/* Late at night nowhere is more than relaxed, and a list of nothing is left out. */}
         {crowded.length > 0 && <PlaceList title={s.listCrowded} note={s.listCrowdedNote} places={crowded} onOpen={openPlace} />}
-        <PlaceList title={s.listPeople} note={s.listPeopleNote} places={places.mostPeople(LIST_SIZE)} onOpen={openPlace} className="only:lg:col-span-2" />
+        <PlaceList title={s.listPeople} note={s.listPeopleNote} places={places.mostPeople(LIST_SIZE)} onOpen={openPlace} byPeople className="only:lg:col-span-2" />
       </div>
 
       <Suspense fallback={null}>
-        <PlaceSheet place={open} onClose={closePlace} />
+        <PlaceSheet place={open} onClose={closePlace} returnTo={opener} />
       </Suspense>
     </div>
   )
