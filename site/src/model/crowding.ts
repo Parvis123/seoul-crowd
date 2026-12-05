@@ -15,10 +15,23 @@ export type RawCrowdingFile = {
 }
 
 /**
- * Seoul Metro files one platform under a name of its own. At Seongsu the outer
- * loop is "성수E", and the row for plain 성수 that way is left as zeros.
+ * Platforms the file lists apart from a station's own rows, by line number and
+ * the stop number it gives them. `station` is the station it means, where the
+ * name differs. `toward` marks trains that are not one of the station's two
+ * main ways, by the stop they head for, and these get a card of their own.
  */
-const FILED_AS: Record<string, string> = { 성수E: '성수' }
+type Apart = { station?: string; toward?: string; loop?: true }
+const FILED_APART: Record<string, Apart> = {
+  // Seongsu's outer loop. The row for plain 성수 that way is left as zeros.
+  '2 9001': { station: '성수' },
+  // The branches that set out from Seongsu and from Sindorim.
+  '2 9002': { toward: '신설동' },
+  '2 9003': { toward: '까치산' },
+  // Line 5 forks at Gangdong. The arm to Hanam Geomdansan is filed as the station's own row, and this is the other.
+  '5 9005': { toward: '마천' },
+  // Line 6 ends in a one-way loop, which trains set out round from this platform at Eungam.
+  '6 9006': { station: '응암', toward: '역촌', loop: true },
+}
 
 /**
  * The four stops on Line 2's branch from Seongsu to Sinseol-dong. The file
@@ -60,6 +73,13 @@ export type Ahead = { kind: 'eases' | 'crowds'; at: string } | { kind: 'staysCro
 export type Outlook = {
   line: Line
   heading: Heading
+  /**
+   * Null for one of a station's two main ways. Otherwise the stop these trains
+   * head for, as the station list names it: a branch that starts here, or the
+   * other arm of a fork. `loop` is true when they go round a loop to get there.
+   */
+  toward: string | null
+  loop: boolean
   /** How full the trains are in this half hour, or null when none run. */
   now: number | null
   band: Band | null
@@ -76,7 +96,8 @@ export class TrainCrowding {
   /** Every station the figures cover, busiest gates first. */
   readonly stations: readonly Station[]
   private readonly figures = new Map<string, readonly (number | null)[]>()
-  private readonly covered = new Set<Station>()
+  /** Each station's ways out, in the order the file lists them. */
+  private readonly ways = new Map<Station, { line: Line; heading: Heading; toward: string | null; loop: boolean }[]>()
 
   /**
    * `stationAt` says which station a line's stop is, by the name in the file. Rows for stops it does not know are left out.
@@ -88,25 +109,28 @@ export class TrainCrowding {
    */
   constructor(file: RawCrowdingFile, lineOf: (n: number) => Line | null, stationAt: (line: Line, name: string) => Station | null) {
     this.slots = file.slots
-    for (const [day, lineNumber, , name, direction, values] of file.rows) {
+    for (const [day, lineNumber, code, name, direction, values] of file.rows) {
+      const apart = FILED_APART[`${lineNumber} ${code}`]
       const line = lineOf(lineNumber)
-      const station = line && stationAt(line, FILED_AS[name] ?? name)
+      const station = line && stationAt(line, apart?.station ?? name)
       const filed = HEADINGS[direction]
       if (!line || !station || !filed || !DAY_KINDS.includes(day as DayKind)) continue
       const reversed = lineNumber === 2 && SEONGSU_BRANCH.has(name)
       const heading: Heading = reversed ? (filed === 'on' ? 'back' : 'on') : filed
       if (values.every((value) => !value)) continue
-      const key = TrainCrowding.key(day as DayKind, line, station, heading)
-      // The first row for a platform is the one kept. A station where a branch leaves is filed again further down, for the branch.
+      const toward = apart?.toward ?? null
+      const key = TrainCrowding.key(day as DayKind, line, station, heading, toward)
       if (this.figures.has(key)) continue
       this.figures.set(key, values)
-      this.covered.add(station)
+      const ways = this.ways.get(station) ?? []
+      if (!ways.some((way) => way.line === line && way.heading === heading && way.toward === toward)) ways.push({ line, heading, toward, loop: apart?.loop ?? false })
+      this.ways.set(station, ways)
     }
-    this.stations = [...this.covered].sort((a, b) => b.ridership.total() - a.ridership.total())
+    this.stations = [...this.ways.keys()].sort((a, b) => b.ridership.total() - a.ridership.total())
   }
 
-  private static key(day: DayKind, line: Line, station: Station, heading: Heading) {
-    return `${day}|${line.id}|${station.key}|${heading}`
+  private static key(day: DayKind, line: Line, station: Station, heading: Heading, toward: string | null) {
+    return `${day}|${line.id}|${station.key}|${heading}|${toward ?? ''}`
   }
 
   /** The kind of day a moment falls on in Seoul. With no moment, now. */
@@ -124,19 +148,40 @@ export class TrainCrowding {
 
   /** True when the figures cover this station. They cover Lines 1 to 8 only. */
   covers(station: Station): boolean {
-    return this.covered.has(station)
+    return this.ways.has(station)
   }
 
-  /** The half-hourly figures for trains leaving a station one way on one kind of day. */
-  through(line: Line, station: Station, heading: Heading, day: DayKind): readonly (number | null)[] | null {
-    return this.figures.get(TrainCrowding.key(day, line, station, heading)) ?? null
+  /**
+   * The lines from 1 to 8 that stop at a station and have no figures there.
+   * Seoul Metro's file leaves out the stretches another operator runs, such as
+   * Line 1 south of Seoul station, so a station can have figures for one of
+   * its lines and none for another.
+   */
+  uncovered(station: Station): Line[] {
+    const ways = this.ways.get(station) ?? []
+    return station.lines.filter((line) => line.digit !== null && Number(line.digit) <= 8 && !ways.some((way) => way.line === line))
   }
 
-  /** What to expect each way on each line at a station, for one kind of day and half hour. */
+  /**
+   * The half-hourly figures for trains leaving a station one way on one kind of day.
+   * `toward` picks out a platform that is not one of the station's two main ways.
+   */
+  through(line: Line, station: Station, heading: Heading, day: DayKind, toward: string | null = null): readonly (number | null)[] | null {
+    return this.figures.get(TrainCrowding.key(day, line, station, heading, toward)) ?? null
+  }
+
+  /**
+   * What to expect each way at a station, for one kind of day and half hour:
+   * line by line in the station's own order, the two main ways first and
+   * then any branch or fork.
+   */
   outlooks(station: Station, day: DayKind, slot: number | null): Outlook[] {
-    return station.lines.flatMap((line) =>
-      (['back', 'on'] as const).flatMap((heading): Outlook[] => {
-        const values = this.through(line, station, heading, day)
+    const place = (line: Line) => (station.lines.includes(line) ? station.lines.indexOf(line) : station.lines.length)
+    const rank = (way: { line: Line; heading: Heading; toward: string | null }) => place(way.line) * 4 + (way.toward ? 2 : 0) + (way.heading === 'on' ? 1 : 0)
+    return [...(this.ways.get(station) ?? [])]
+      .sort((a, b) => rank(a) - rank(b))
+      .flatMap(({ line, heading, toward, loop }): Outlook[] => {
+        const values = this.through(line, station, heading, day, toward)
         if (!values) return []
         const now = slot === null ? null : (values[slot] ?? null)
         const band = now === null ? null : bandOf(now)
@@ -145,8 +190,7 @@ export class TrainCrowding {
         const crowdedNow = band !== null && band >= 2
         const turn = values.findIndex((value, index) => (slot === null || index > slot) && value !== null && bandOf(value) >= 2 !== crowdedNow)
         const ahead: Ahead = turn >= 0 ? { kind: crowdedNow ? 'eases' : 'crowds', at: this.slots[turn] } : { kind: crowdedNow ? 'staysCrowded' : 'staysClear' }
-        return [{ line, heading, now, band, ahead, worst, values }]
-      }),
-    )
+        return [{ line, heading, toward, loop, now, band, ahead, worst, values }]
+      })
   }
 }

@@ -361,6 +361,19 @@ describe('the order of stops along a line', () => {
     expect(line5.paths.map(order)).toEqual(['abc', 'bde'])
   })
 
+  it('names a fork station\'s ways by the main run, not by the branch that starts there', () => {
+    const forked = StationDirectory.fromFile({
+      stations: [row('5호선', '천호', 'Cheonho', 8, 100), row('5호선', '강동', 'Gangdong', 8, 100), row('5호선', '길동', 'Gil-dong', 8, 100), row('5호선', '둔촌동', 'Dunchon-dong', 8, 100), row('5호선', '마천', 'Macheon', 8, 100)],
+      coordinates: { 천호: [['5호선', 37.5386, 127.1236]], 강동: [['5호선', 37.5358, 127.1325]], 길동: [['5호선', 37.5379, 127.14]], 둔촌동: [['5호선', 37.5278, 127.1362]], 마천: [['5호선', 37.4949, 127.1527]] },
+      // The branch is listed first, as it is in the real file.
+      stops: [['05호선', 'P549', '둔촌동'], ['05호선', 'P555', '마천'], ['05호선', '547', '천호'], ['05호선', '548', '강동'], ['05호선', '549', '길동']],
+    })
+    const line5 = Line.get('5')
+    expect(forked.ends(line5, forked.get('강동')!)).toEqual({ back: '천호', on: '길동' })
+    // A stop along the branch is still named by the branch.
+    expect(forked.ends(line5, forked.get('둔촌동')!)).toEqual({ back: '강동', on: '마천' })
+  })
+
   it('passes Eungam twice on the Line 6 loop', () => {
     const [line6] = routes([['06호선', '610', 'a'], ['06호선', '611', 'b'], ['06호선', '615', 'c'], ['06호선', '616', 'd']])
     expect(line6.paths.map(order)).toEqual(['abcad'])
@@ -462,13 +475,66 @@ describe('train crowding', () => {
     const seongsu = junction.get('성수')!
     expect(filed.through(line2, seongsu, 'on', 'weekday')).toEqual([56.4, 68.6, 74.9])
     expect(filed.through(line2, seongsu, 'back', 'weekday')).toEqual([50.8, 60.6, 61.9])
-    // At 18:30 the outer loop is standing room, where zeros would have promised a seat.
-    expect(filed.outlooks(seongsu, 'weekday', 2).map((each) => [each.heading, each.band])).toEqual([
-      ['back', 1],
-      ['on', 1],
+    // At 18:30 the outer loop is standing room, where zeros would have promised a seat. The branch has a card of its own, after the two main ways.
+    expect(filed.outlooks(seongsu, 'weekday', 2).map((each) => [each.heading, each.toward, each.band])).toEqual([
+      ['back', null, 1],
+      ['on', null, 1],
+      ['back', '신설동', 1],
     ])
+    expect(filed.through(line2, seongsu, 'back', 'weekday', '신설동')).toEqual([44.3, 71.1, 53.5])
     // A last stop has one way to go, and one card.
     expect(filed.outlooks(junction.get('방화')!, 'weekday', 1).map((each) => each.heading)).toEqual(['on'])
+  })
+
+  it('gives a fork, a loop and a line the station list leaves out a card each', () => {
+    // Gangdong, where Line 5 forks; Eungam, where Line 6's loop sets out; Kkachisan, whose taps are all filed under Line 5.
+    const odd = StationDirectory.fromFile({ stations: [row('5호선', '강동', 'Gangdong', 8, 300), row('6호선', '응암', 'Eungam', 8, 200), row('5호선', '까치산', 'Kkachisan', 8, 100)] })
+    const filed = new TrainCrowding(
+      {
+        file: 'test.xlsx',
+        as_of: '2026-09-30',
+        slots,
+        rows: [
+          ['weekday', 5, '2549', '강동', '상선', [82.2, 76.2, 48.5]],
+          ['weekday', 5, '2549', '강동(하남검단산)', '하선', [60.9, 27.1, 130]],
+          ['weekday', 5, '9005', '강동(마천)', '하선', [66.7, 56.1, 46.9]],
+          ['weekday', 6, '9006', '응암S', '하선', [22.1, 16.9, 40.4]],
+          ['weekday', 6, '2611', '응암', '상선', [0, 0, 0]],
+          ['weekday', 6, '2611', '응암', '하선', [64.4, 39.6, 24.5]],
+          ['weekday', 5, '2519', '까치산', '상선', [20, 30, 25]],
+          ['weekday', 2, '260', '까치산', '외선', [56.4, 56.6, 36.2]],
+        ],
+      },
+      (n) => Line.all.find((line) => line.digit === String(n)) ?? null,
+      (line, name) => odd.stationAt(line, name),
+    )
+    const cards = (key: string) => filed.outlooks(odd.get(key)!, 'weekday', 2).map((each) => [each.line.id, each.heading, each.toward, each.loop, each.now])
+    expect(cards('강동')).toEqual([
+      ['5', 'back', null, false, 48.5],
+      ['5', 'on', null, false, 130], // the arm to Hanam Geomdansan, a hell train at this hour
+      ['5', 'on', '마천', false, 46.9], // the arm to Macheon, with room
+    ])
+    expect(cards('응암')).toEqual([
+      ['6', 'on', null, false, 24.5],
+      ['6', 'on', '역촌', true, 40.4],
+    ])
+    // A line the station is not listed under comes after the ones it is.
+    expect(cards('까치산')).toEqual([
+      ['5', 'back', null, false, 25],
+      ['2', 'back', null, false, 36.2],
+    ])
+  })
+
+  it('knows which of a station\'s lines it has no figures for', () => {
+    // Line 1 at Sindorim is another operator's stretch. The Gyeongui line was never going to be here, and is not reported.
+    const mixed = StationDirectory.fromFile({ stations: [row('2호선', '신도림', 'Sindorim', 8, 500), row('1호선', '신도림', 'Sindorim', 8, 400), row('2호선', '홍대입구', 'Hongik Univ.', 8, 300), row('경의선', '홍대입구', 'Hongik Univ.', 8, 100)] })
+    const filed = new TrainCrowding(
+      { file: 'test.xlsx', as_of: '2026-09-30', slots, rows: [['weekday', 2, '234', '신도림', '내선', [133.3, 94.6, 65.4]], ['weekday', 2, '239', '홍대입구', '내선', [50, 60, 70]]] },
+      (n) => Line.all.find((line) => line.digit === String(n)) ?? null,
+      (line, name) => mixed.stationAt(line, name),
+    )
+    expect(filed.uncovered(mixed.get('신도림')!).map((line) => line.id)).toEqual(['1'])
+    expect(filed.uncovered(mixed.get('홍대입구')!)).toEqual([])
   })
 
   it('reads the two ways along the Seongsu branch the right way round', () => {

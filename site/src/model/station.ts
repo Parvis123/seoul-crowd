@@ -155,7 +155,10 @@ export class StationDirectory {
    */
   ends(line: Line, station: Station): { back: string; on: string } | null {
     const route = this.routes.find((each) => each.line === line)
-    const path = route?.paths.find((each) => each.some((stop) => this.stationAt(line, stop.name)?.key === station.key))
+    const index = (path: { name: string }[]) => path.findIndex((stop) => this.stationAt(line, stop.name)?.key === station.key)
+    const through = route?.paths.filter((each) => index(each) >= 0) ?? []
+    // Where a branch leaves, the station is the first stop of the branch and a stop along the main run. The main run is the one to go by.
+    const path = through.find((each) => index(each) > 0 && index(each) < each.length - 1) ?? through[0]
     if (!route || !path || (route.circle && path === route.paths[0])) return null
     return { back: path[0].name, on: path[path.length - 1].name }
   }

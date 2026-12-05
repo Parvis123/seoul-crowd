@@ -21,11 +21,14 @@ export function DirectionCard({
 }) {
   const { lang, s } = useLanguage()
   const ends = stations.ends(outlook.line, station)
-  const toward = ends
-    ? s.routeToward(stations.stopName(outlook.line, outlook.heading === 'on' ? ends.on : ends.back, lang))
-    : outlook.heading === 'on'
-      ? s.routeInner
-      : s.routeOuter
+  // A branch or a fork is named by where its trains go. Otherwise the way is named by the end of the line, or on a circle by which way round.
+  const toward = outlook.toward
+    ? (outlook.loop ? s.routeLoop : s.routeToward)(stations.stopName(outlook.line, outlook.toward, lang))
+    : ends
+      ? s.routeToward(stations.stopName(outlook.line, outlook.heading === 'on' ? ends.on : ends.back, lang))
+      : outlook.heading === 'on'
+        ? s.routeInner
+        : s.routeOuter
   const top = Math.max(1, outlook.worst)
 
   return (

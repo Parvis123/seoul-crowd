@@ -82,6 +82,7 @@ export function TrainScreen({ stationKey, atStart = false }: { stationKey: strin
   const day = TrainCrowding.today(now)
   const slot = crowding.slotAt(now)
   const outlooks = crowding.outlooks(station, day, slot)
+  const missing = crowding.uncovered(station)
   // The headline goes by the worse direction: that is the one worth knowing about.
   const worstBand = outlooks.reduce<number | null>((worst, each) => (each.band !== null && (worst === null || each.band > worst) ? each.band : worst), null)
 
@@ -99,9 +100,18 @@ export function TrainScreen({ stationKey, atStart = false }: { stationKey: strin
       </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {outlooks.map((outlook) => (
-          <DirectionCard key={`${outlook.line.id}-${outlook.heading}`} outlook={outlook} station={station} stations={stations} slot={slot} slots={crowding.slots} />
+          <DirectionCard
+            key={`${outlook.line.id}-${outlook.heading}-${outlook.toward ?? ''}`}
+            outlook={outlook}
+            station={station}
+            stations={stations}
+            slot={slot}
+            slots={crowding.slots}
+          />
         ))}
       </div>
+      {/* Seoul Metro's figures stop where another operator runs a line, so a station can be missing one of its lines. Better said than left as a gap. */}
+      {missing.length > 0 && <p className="mt-4 text-center text-sm text-pretty break-keep text-muted-foreground">{s.noFigures(missing.map((line) => line.name(lang)))}</p>}
     </section>
   )
 }
