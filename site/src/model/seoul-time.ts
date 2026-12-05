@@ -24,3 +24,13 @@ export function seoulTime(moment: Date | number = Date.now()): SeoulTime {
   const minute = Number(parts.minute)
   return { day: WEEKDAYS.indexOf(parts.weekday), hour, minute, clock: `${two(hour)}:${two(minute)}` }
 }
+
+/**
+ * The half hour a moment in Seoul falls in, as the two times that bound it.
+ * The train figures are by half hour, so this is what a figure covers.
+ */
+export function halfHour(moment: Date | number = Date.now()): { from: string; to: string } {
+  const { hour, minute } = seoulTime(moment)
+  const late = minute >= 30
+  return { from: `${two(hour)}:${late ? '30' : '00'}`, to: `${two(late ? (hour + 1) % 24 : hour)}:${late ? '00' : '30'}` }
+}

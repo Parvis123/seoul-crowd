@@ -34,8 +34,8 @@ function App() {
 
   return (
     <>
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
-        <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
+      <main className="mx-auto max-w-5xl px-4 pt-3.5 pb-7 sm:px-6 sm:py-10">
+        <header className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-3">
           <a
             href={`${import.meta.env.BASE_URL}?view=home`}
             onClick={(event) => {
@@ -43,13 +43,13 @@ function App() {
               // The site's name always leads to the first screen, the question, even once a station is remembered.
               setAddress({ view: 'home', station: null, place: null }, { push: true })
             }}
-            className="font-wordmark flex shrink-0 items-center gap-1.5 text-base whitespace-nowrap transition-opacity hover:opacity-75 sm:gap-2.5 sm:text-2xl ko:text-xl sm:ko:text-3xl"
+            className="font-wordmark flex h-11 shrink-0 items-center gap-[7px] text-[15px] whitespace-nowrap transition-opacity hover:opacity-75 sm:gap-2.5 sm:text-2xl ko:text-[19px] sm:ko:text-3xl"
           >
             {/* On the narrowest phones the name and the controls fill the row, so the mark steps aside. */}
-            <CrowdMark className="h-[1.5em] w-auto max-[389px]:hidden ko:h-[1.25em]" />
+            <CrowdMark className="h-[26px] w-auto max-[389px]:hidden sm:h-[1.5em] sm:ko:h-[1.25em]" />
             {s.title}
           </a>
-          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <ScreenSwitch screen={screen} />
             {/* The menu's own button, not yet working, so the header does not shift when the menu arrives. */}
             <Suspense fallback={<LanguageButton disabled aria-hidden="true" className="disabled:opacity-100" />}>
@@ -68,7 +68,7 @@ function App() {
             </Suspense>
           )}
         </ErrorBoundary>
-        <About />
+        <About screen={screen} />
       </main>
       <Toaster />
     </>

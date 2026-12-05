@@ -2,6 +2,7 @@ import { Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useState } from 'react'
 
+import { KEY } from '@/components/language-button'
 import { Button } from '@/components/ui/button'
 import { useLanguage } from '@/lib/i18n'
 
@@ -34,10 +35,10 @@ export function ThemeSwitch() {
         setUsed(true)
         setTheme(next === systemTheme ? 'system' : next)
       }}
-      className="relative max-sm:size-10"
+      className={`relative w-11 ${KEY}`}
     >
-      <Sun className={used ? (dark ? LEAVING : ARRIVING) : 'dark:opacity-0'} />
-      <Moon className={`absolute ${used ? (dark ? ARRIVING : LEAVING) : 'opacity-0 dark:opacity-100'}`} />
+      <Sun className={`size-5 ${used ? (dark ? LEAVING : ARRIVING) : 'dark:opacity-0'}`} />
+      <Moon className={`absolute size-5 ${used ? (dark ? ARRIVING : LEAVING) : 'opacity-0 dark:opacity-100'}`} />
     </Button>
   )
 }

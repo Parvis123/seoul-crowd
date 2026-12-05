@@ -1,6 +1,5 @@
-import { HEADLINE } from '@/components/headline-style'
-import { LevelStrip } from '@/components/level-strip'
-import { LiveStamp } from '@/components/live-stamp'
+import { PLACES_HEADLINE } from '@/components/headline-style'
+import { ReadingStamp } from '@/components/reading-stamp'
 import { useNow } from '@/hooks/use-now'
 import { useLanguage } from '@/lib/i18n'
 import { pick } from '@/lib/pick'
@@ -30,13 +29,10 @@ export function Headline({ places }: { places: PlaceDirectory }) {
   const detail = crowded.length === 0 ? s.headlineNowhere : named && crowded.length > 1 ? s.headlineOthers(crowded.length - 1) : null
 
   return (
-    <section>
-      <h1 className={`mx-auto text-center ${HEADLINE}`}>{title}</h1>
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-muted-foreground">
-        {detail && <p>{detail}</p>}
-        <LiveStamp places={places} />
-      </div>
-      <LevelStrip places={places} className="mt-8" />
+    <section className="flex flex-col gap-2.5 text-center">
+      <h1 className={PLACES_HEADLINE}>{title}</h1>
+      {detail && <p className="text-[15px] leading-[22px] break-keep text-muted-foreground">{detail}</p>}
+      <ReadingStamp places={places} />
     </section>
   )
 }

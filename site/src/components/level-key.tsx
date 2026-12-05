@@ -30,7 +30,7 @@ export function LevelKey({
           onPointerEnter={onLit && ((event) => event.pointerType === 'mouse' && onLit(level.rank))}
           onPointerLeave={onLit && ((event) => event.pointerType === 'mouse' && onLit(null))}
         >
-          <span className={`size-2 rounded-full ${LEVEL_DOT[level.rank]}`} />
+          <span className={`size-2 -translate-y-px rounded-full ${LEVEL_DOT[level.rank]}`} />
           {s.levels[level.korean] ?? level.korean}
           {counts && <span className="font-medium text-foreground tabular-nums">{counts.get(level.rank) ?? 0}</span>}
         </li>

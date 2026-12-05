@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
 
+import { PLATE_TITLE } from '@/components/headline-style'
 import { LEVEL_DOT } from '@/components/level-colors'
 import { LevelKey } from '@/components/level-key'
 import { formatPeople, useLanguage } from '@/lib/i18n'
@@ -75,20 +76,23 @@ export function WeekGrid({ place }: { place: Place }) {
 
   return (
     <div>
-      {busiest && <p className="-mt-1 mb-3 text-sm text-muted-foreground">{s.weekBusiest(s.daysLong[busiest.day], s.hour(busiest.hour))}</p>}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 className={PLATE_TITLE}>{s.weekTitle}</h3>
+        {busiest && <p className="text-sm leading-[18px] text-muted-foreground">{s.weekBusiest(s.daysLong[busiest.day], s.hour(busiest.hour))}</p>}
+      </div>
 
-      {/* The readout: the hour being read, its usual level, and the people under it. It keeps its height, so the grid never shifts as it changes. */}
-      <div className="mb-3 rounded-lg bg-muted/60 px-3 py-2 text-sm" aria-hidden="true">
-        <p className="flex items-baseline justify-between gap-3">
-          <span className="font-medium">{time}</span>
-          {level && value !== null && (
-            <span className="flex items-center gap-1.5">
-              <span className={`size-2 rounded-full ${LEVEL_DOT[level.rank]}`} />
-              {s.levels[level.korean] ?? level.korean}
-            </span>
-          )}
+      {/* The readout: the hour being read, the level it usually has, and the people under it. It keeps its height, so the grid never shifts as it changes. */}
+      <div className="my-3 flex min-h-[59px] items-start justify-between gap-3 border-y py-2.5" aria-hidden="true">
+        <p className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-base leading-[21px] font-semibold">{time}</span>
+          <span className="text-[13px] leading-[17px] text-muted-foreground tabular-nums">{value === null ? s.noReading : s.aboutPeople(formatPeople(lang, value))}</span>
         </p>
-        <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">{value === null ? s.noReading : s.aboutPeople(formatPeople(lang, value))}</p>
+        {level && value !== null && (
+          <span className="flex shrink-0 items-center gap-2 text-sm leading-[21px] font-semibold whitespace-nowrap">
+            <span className={`size-2.5 -translate-y-px rounded-full ko:-translate-y-0.5 ${LEVEL_DOT[level.rank]}`} />
+            {s.usuallyLevel(s.levels[level.korean] ?? level.korean)}
+          </span>
+        )}
       </div>
 
       <div
@@ -134,7 +138,7 @@ export function WeekGrid({ place }: { place: Place }) {
                   onBlur={() => setPointed(null)}
                   onKeyDown={(event) => onKeyDown(event, cell)}
                   // The button fills its whole track, so there are no dead gaps to land in. The square is drawn inside it.
-                  className="group h-8 p-[1.5px] outline-none"
+                  className="group h-6 p-[1.5px] outline-none"
                 >
                   <span
                     className={`block size-full rounded-[3px] transition-transform ${people === null ? 'bg-muted' : ''} ${
@@ -162,7 +166,7 @@ export function WeekGrid({ place }: { place: Place }) {
           <span
             key={hour}
             aria-hidden="true"
-            className={`mt-1 text-[11px] whitespace-nowrap tabular-nums transition-colors ${
+            className={`mt-1.5 text-xs leading-[15px] whitespace-nowrap tabular-nums transition-colors ${
               hour === active.hour ? 'font-medium text-foreground' : 'text-muted-foreground'
             }`}
           >
@@ -170,7 +174,7 @@ export function WeekGrid({ place }: { place: Place }) {
           </span>
         ))}
       </div>
-      {levels && <LevelKey className="mt-3 justify-end gap-x-4 text-xs" />}
+      {levels && <LevelKey className="mt-3 justify-between gap-x-2 text-xs leading-[15px]" />}
     </div>
   )
 }

@@ -4,12 +4,14 @@ import { cn } from 'cn'
 
 import { Flag } from '@/components/flag'
 import { Button } from '@/components/ui/button'
-import { FLAGS_DRAWN } from '@/lib/flag-emoji'
 import { LANGUAGES, useLanguage } from '@/lib/i18n'
+
+/** A header key: a white board 44px tall with a hairline border, like the name board it sits above. */
+export const KEY = 'h-11 rounded-lg border-border bg-card hover:bg-muted dark:border-border dark:bg-card dark:hover:bg-muted'
 
 /**
  * The button that opens the language menu, showing the language in use: its
- * flag, and beside it, where there is room, its three letters. It is
+ * three letters, and before them, where there is room, its flag. It is
  * a part of its own so the header can draw it at once, before the menu, which
  * brings a dropdown and its positioning code, has loaded.
  */
@@ -17,10 +19,12 @@ export function LanguageButton({ className, ...props }: ComponentProps<typeof Bu
   const { lang, s } = useLanguage()
   const current = LANGUAGES.find((language) => language.code === lang) ?? LANGUAGES[0]
   return (
-    <Button variant="outline" aria-label={`${s.language}: ${current.name}`} {...props} className={cn('gap-1.5 max-sm:size-10 max-sm:px-0', className)}>
-      <Flag lang={current.code} />
-      {/* A phone has room for the flag alone. Where the device cannot draw flags, the letters take its place. */}
-      <span className={FLAGS_DRAWN ? 'max-sm:hidden' : ''}>{current.short}</span>
+    <Button variant="outline" aria-label={`${s.language}: ${current.name}`} {...props} className={cn(KEY, 'w-12 gap-1.5 px-0 text-[13px] font-extrabold sm:w-auto sm:px-3', className)}>
+      {/* A phone has room for the letters alone. The flags are in the menu. */}
+      <span className="hidden sm:contents">
+        <Flag lang={current.code} />
+      </span>
+      {current.short}
       <ChevronDown className="text-muted-foreground max-sm:hidden" />
     </Button>
   )

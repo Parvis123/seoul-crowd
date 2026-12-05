@@ -3,7 +3,41 @@ import type { Lang } from '@/lib/i18n'
 const LINE_IDS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'gj', 'sb', 'gc', 'gg', 'arex', 'ui', 'sl', 'sh', 'other'] as const
 export type LineId = (typeof LINE_IDS)[number]
 
-const DARK_INK = '#101828'
+const DARK_INK = '#11161D'
+const LIGHT_INK = '#FFFFFF'
+
+/** How bright a colour is to the eye, from 0 (black) to 1 (white), as the contrast rules measure it. */
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const part = parseInt(hex.slice(at, at + 2), 16) / 255
+    return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+const contrast = (a: string, b: string) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05)
+
+/** Dark or white, whichever reads better on a colour. White on Line 2's green or Line 6's brown is too faint. */
+const inkOn = (color: string) => (contrast(color, DARK_INK) >= contrast(color, LIGHT_INK) ? DARK_INK : LIGHT_INK)
+
+/** What the contrast rules ask of small text against its ground. */
+const READABLE = 4.5
+
+/**
+ * A line's colour as the ground for its number. A few of the operators'
+ * colours leave neither dark nor white ink quite readable, so the ground
+ * moves away from the ink a hundredth at a time, and stops as soon as the
+ * number reads. Most colours do not move at all.
+ */
+function groundFor(color: string, ink: string): string {
+  const toward = ink === DARK_INK ? 255 : 0
+  const parts = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16))
+  for (let step = 0; step <= 100; step++) {
+    const nudged = `#${parts.map((part) => Math.round(part + ((toward - part) * step) / 100).toString(16).padStart(2, '0')).join('')}`.toUpperCase()
+    if (contrast(nudged, ink) >= READABLE) return nudged
+  }
+  return color
+}
 
 // The card data and the station list file rail sections under their railway
 // names. These are the lines passengers know them by.
@@ -53,21 +87,24 @@ export class Line {
   private readonly names: Record<Lang, string>
   /** The operator's colour for the line. */
   readonly color: string
-  /** A text colour that reads on top of `color`. */
+  /** The text colour that reads best on top of `color`: dark or white. */
   readonly ink: string
+  /** The ground for the line's number in a filled dot or badge: `color`, shifted only as far as `ink` needs to read on it. */
+  readonly dot: string
   /** The number shown in the badge, for Lines 1 to 9. */
   readonly digit: string | null
 
-  private constructor(id: LineId, names: Record<Lang, string>, color: string, ink: string, digit: string | null = null) {
+  private constructor(id: LineId, names: Record<Lang, string>, color: string, digit: string | null = null) {
     this.id = id
     this.names = names
     this.color = color
-    this.ink = ink
+    this.ink = inkOn(color)
+    this.dot = groundFor(color, this.ink)
     this.digit = digit
   }
 
-  private static numbered(n: number, color: string, ink = '#fff') {
-    return new Line(String(n) as LineId, { ko: `${n}호선`, en: `Line ${n}` }, color, ink, String(n))
+  private static numbered(n: number, color: string) {
+    return new Line(String(n) as LineId, { ko: `${n}호선`, en: `Line ${n}` }, color, String(n))
   }
 
   /** Every line, in the order a subway map's legend lists them. */
@@ -80,16 +117,16 @@ export class Line {
     Line.numbered(6, '#CD7C2F'),
     Line.numbered(7, '#747F00'),
     Line.numbered(8, '#E6186C'),
-    Line.numbered(9, '#BDB092', DARK_INK),
-    new Line('gj', { ko: '경의중앙선', en: 'Gyeongui-Jungang' }, '#77C4A3', DARK_INK),
-    new Line('sb', { ko: '수인분당선', en: 'Suin-Bundang' }, '#F5A200', DARK_INK),
-    new Line('gc', { ko: '경춘선', en: 'Gyeongchun' }, '#0C8E72', '#fff'),
-    new Line('gg', { ko: '경강선', en: 'Gyeonggang' }, '#003DA5', '#fff'),
-    new Line('arex', { ko: '공항철도', en: 'AREX' }, '#0090D2', '#fff'),
-    new Line('ui', { ko: '우이신설선', en: 'Ui-Sinseol' }, '#B0CE18', DARK_INK),
-    new Line('sl', { ko: '신림선', en: 'Sillim' }, '#6789CA', '#fff'),
-    new Line('sh', { ko: '서해선', en: 'Seohae' }, '#81A914', '#fff'),
-    new Line('other', { ko: '기타', en: 'Other' }, '#8A8F98', '#fff'),
+    Line.numbered(9, '#BDB092'),
+    new Line('gj', { ko: '경의중앙선', en: 'Gyeongui-Jungang' }, '#77C4A3'),
+    new Line('sb', { ko: '수인분당선', en: 'Suin-Bundang' }, '#F5A200'),
+    new Line('gc', { ko: '경춘선', en: 'Gyeongchun' }, '#0C8E72'),
+    new Line('gg', { ko: '경강선', en: 'Gyeonggang' }, '#003DA5'),
+    new Line('arex', { ko: '공항철도', en: 'AREX' }, '#0090D2'),
+    new Line('ui', { ko: '우이신설선', en: 'Ui-Sinseol' }, '#B0CE18'),
+    new Line('sl', { ko: '신림선', en: 'Sillim' }, '#6789CA'),
+    new Line('sh', { ko: '서해선', en: 'Seohae' }, '#81A914'),
+    new Line('other', { ko: '기타', en: 'Other' }, '#8A8F98'),
   ]
 
   private static readonly byId = new Map(Line.all.map((line) => [line.id, line]))
