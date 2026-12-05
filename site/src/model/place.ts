@@ -213,6 +213,11 @@ export class Place {
     return Date.UTC(y, mo - 1, d, h, mi) / 60000
   }
 
+  /** When the latest reading was taken, as a moment in time. The file gives Seoul local time, which is nine hours ahead of UTC. */
+  get readAt(): Date {
+    return new Date((this.minutes - 9 * 60) * 60_000)
+  }
+
   /** The busiest hour of the week so far, or null with nothing recorded. */
   get busiestHour(): { day: number; hour: number } | null {
     let best: { day: number; hour: number } | null = null
@@ -309,9 +314,9 @@ export class PlaceDirectory {
     return query ? this.places.filter((place) => place.match(query) !== null) : [...this.places]
   }
 
-  /** When the newest reading was taken, as a moment in time. The file gives Seoul local time, which is nine hours ahead of UTC. */
+  /** When the newest reading was taken, as a moment in time. */
   get readAt(): Date | null {
-    return this.places.length ? new Date((Math.max(...this.places.map((place) => place.minutes)) - 9 * 60) * 60_000) : null
+    return this.places.length ? this.places.reduce((a, b) => (b.minutes > a.minutes ? b : a)).readAt : null
   }
 
   /** How many places are at each crowd level, relaxed first. */

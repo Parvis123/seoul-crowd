@@ -1,25 +1,22 @@
 import { useNow } from '@/hooks/use-now'
 import { useLanguage } from '@/lib/i18n'
-import type { PlaceDirectory } from '@/model/place'
-
-/** After this long without a new reading, the line gives the gap in hours. */
-const STALE_MINUTES = 60
+import { STALE_MINUTES, minutesSince } from '@/lib/reading-age'
 
 /**
- * When the city took the readings, and how long ago: "11:20 in Seoul, updated 46 min ago".
+ * When the city took a reading, and how long ago: "Reading from 11:20 in Seoul, 46 minutes ago".
  * It does not say "live". A reading is about half an hour old by the time it reaches the site.
+ * Past an hour it is "Last reading", with its age in hours and then days.
  */
-export function ReadingStamp({ places }: { places: PlaceDirectory }) {
+export function ReadingStamp({ readAt, clock }: { readAt: Date | null; clock: string | null }) {
   const { s } = useLanguage()
   const now = useNow()
-  const readAt = places.readAt
   // A file with no readings has no time to give.
-  if (!readAt) return null
-  const minutes = Math.max(0, Math.floor((now - readAt.getTime()) / 60_000))
+  if (!readAt || !clock) return null
+  const minutes = minutesSince(readAt, now)
 
   return (
     <p className="text-[15px] leading-[22px] break-keep text-muted-foreground tabular-nums">
-      {s.asOf(places.newestClock ?? '')}, {minutes < STALE_MINUTES ? s.updatedAgo(minutes) : s.updatedLongAgo(Math.round(minutes / 60))}
+      {minutes < STALE_MINUTES ? s.readingFresh(clock, minutes) : s.readingStale(clock, Math.round(minutes / 60))}
     </p>
   )
 }

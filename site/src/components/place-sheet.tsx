@@ -5,22 +5,30 @@ import { type Column, Columns } from '@/components/columns'
 import { PLACES_HEADLINE, PLATE_TITLE } from '@/components/headline-style'
 import { LEVEL_DOT } from '@/components/level-colors'
 import { PanelActions } from '@/components/panel-actions'
+import { ReadingStamp } from '@/components/reading-stamp'
 import { WeekGrid } from '@/components/week-grid'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
+import { useNow } from '@/hooks/use-now'
 import { formatRange, useLanguage } from '@/lib/i18n'
+import { isStale } from '@/lib/reading-age'
 import type { Place } from '@/model/place'
 
 /**
  * One place in a side panel, made as a sign. A white strip under a band in
  * the place's level colour says where this is and how it is now. The dark
  * sign under it gives the readings: what the city expects next, and the
- * place's usual week. `returnTo` is what opened the panel; closing it puts
+ * place's usual week. The strip also says when the reading was taken, since a
+ * shared link opens straight on the panel, over the page's own line for that.
+ * `returnTo` is what opened the panel; closing it puts
  * the focus back there, so a keyboard keeps its place in a long list.
  */
 export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; onClose: () => void; returnTo?: RefObject<HTMLElement | null> }) {
   const { lang, s } = useLanguage()
+  const now = useNow()
+  // A reading over an hour old is spoken of in the past tense.
+  const stale = isStale(place?.readAt ?? null, now)
   const forecast: Column[] = (place?.forecast ?? []).map((hour, index) => ({
     id: hour.time,
     value: hour.people,
@@ -74,11 +82,12 @@ export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; 
             </div>
             <ScrollArea className="min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]>div]:!block">
               <div className="bg-card px-4 pt-3.5 pb-5">
-                <p className={PLACES_HEADLINE}>{s.panelHeadline[place.level.rank]}</p>
+                <p className={PLACES_HEADLINE}>{(stale ? s.panelHeadlineStale : s.panelHeadline)[place.level.rank]}</p>
                 <div className="mt-2.5 text-[15px] leading-[22px] text-muted-foreground">
                   <p className="tabular-nums">{s.panelNow(formatRange(lang, place.range))}</p>
                   {/* Only once enough earlier days are on record to know what is usual. */}
                   {place.usualStep !== null && <p>{s.usualWords[place.usualStep]}</p>}
+                  <ReadingStamp readAt={place.readAt} clock={place.clock} />
                 </div>
               </div>
               {/* In the dark theme the strip is nearly the sign's own colour, so a rule parts them. */}

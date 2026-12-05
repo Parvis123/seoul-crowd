@@ -83,6 +83,8 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
   const pages = Math.max(1, Math.ceil(ranked.length / PER_PAGE))
   const current = Math.min(page, pages - 1)
   const shown = ranked.slice(current * PER_PAGE, (current + 1) * PER_PAGE)
+  // The list's foot: which page this is, or with one page only how many places it holds.
+  const holds = pages > 1 ? s.pageOf(current + 1, pages, ranked.length) : s.placeCount(ranked.length)
 
   return (
     <div className="mt-[18px] animate-in duration-500 fade-in motion-reduce:animate-none sm:mt-10">
@@ -157,7 +159,7 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
 
       {/* What the list holds now, said to a screen reader each time a search, the full list or a page changes it. */}
       <p role="status" className="sr-only">
-        {listed ? (ranked.length > 0 ? s.pageOf(current + 1, pages, ranked.length) : s.placeNone) : ''}
+        {listed ? (ranked.length > 0 ? holds : s.placeNone) : ''}
       </p>
 
       {listed && (
@@ -182,7 +184,7 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
                 ))}
               </ul>
               <div className="flex min-h-12 items-center justify-between gap-3 border-t border-plate-rule py-2.5">
-                <p className="text-[13px] leading-[17px] text-plate-quiet tabular-nums">{s.pageOf(current + 1, pages, ranked.length)}</p>
+                <p className="text-[13px] leading-[17px] text-plate-quiet tabular-nums">{holds}</p>
                 {/* A list that fits on one page has nowhere to turn to. */}
                 {pages > 1 && (
                   <div className="flex gap-2">
