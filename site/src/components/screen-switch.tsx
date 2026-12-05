@@ -7,7 +7,7 @@ export type Screen = 'trains' | 'places'
 
 // The switch is a dark block, and the chosen side is a white key set into it. The other side's icon is white on the block.
 const ITEM =
-  'relative z-10 inline-flex h-11 w-[46px] cursor-pointer items-center justify-center gap-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=off]:text-white data-[state=on]:text-ink sm:w-auto sm:px-4 dark:data-[state=off]:text-foreground [&_svg]:size-5 [&_svg]:shrink-0'
+  'relative z-10 inline-flex h-11 w-[46px] cursor-pointer items-center justify-center gap-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring data-[state=off]:text-white data-[state=on]:text-ink sm:w-auto sm:px-4 dark:data-[state=off]:text-foreground [&_svg]:size-5 [&_svg]:shrink-0'
 
 // The two signs, drawn as the platform's own pictograms are: a train seen head on, and a map pin.
 const SIGN = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const

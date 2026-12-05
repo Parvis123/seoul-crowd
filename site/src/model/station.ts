@@ -178,6 +178,10 @@ export class StationDirectory {
    * number, the stop before (`back`, the falling numbers) and the stop after
    * (`on`, the rising ones), as the station list names them. A side is null
    * where the line ends. Null if the station is not on the line.
+   *
+   * Line 6 passes Eungam twice, at the start of its loop and again on the way
+   * out of it. The stop after is the one after the second pass, which is
+   * where the trains for the rest of the line go.
    */
   neighbours(line: Line, station: Station): { code: string; back: string | null; on: string | null } | null {
     const run = this.runThrough(line, station)
@@ -185,7 +189,23 @@ export class StationDirectory {
     const { path, at, circle } = run
     // A circle's path ends on its first stop again, so the stop before the first is the last but one.
     const stop = (index: number) => (circle ? path[(index + path.length - 1) % (path.length - 1)] : path[index])
-    return { code: path[at].code, back: stop(at - 1)?.name ?? null, on: stop(at + 1)?.name ?? null }
+    const again = circle ? at : path.findLastIndex((each) => each.code === path[at].code)
+    return { code: path[at].code, back: stop(at - 1)?.name ?? null, on: stop(again + 1)?.name ?? null }
+  }
+
+  /**
+   * The first stop on the way from a station to another stop on its line, as
+   * the station list names it: where a branch or a fork's other arm sets out
+   * to. Null if no run of the line joins the two.
+   */
+  stopToward(line: Line, station: Station, toward: string): string | null {
+    const route = this.routes.find((each) => each.line === line)
+    for (const path of route?.paths ?? []) {
+      const from = path.findIndex((stop) => this.stationAt(line, stop.name)?.key === station.key)
+      const to = path.findIndex((stop) => stop.name === toward)
+      if (from >= 0 && to >= 0 && from !== to) return path[from + Math.sign(to - from)].name
+    }
+    return null
   }
 
   static fromFile(file: RawStationFile): StationDirectory {

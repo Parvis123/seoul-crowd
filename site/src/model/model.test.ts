@@ -8,7 +8,7 @@ import { SHORT_NAMES } from '@/model/place-names'
 import { type RawStop, buildRoutes } from '@/model/route'
 import { Ridership } from '@/model/ridership'
 import { type RawStationFile, StationDirectory } from '@/model/station'
-import { seoulTime } from '@/model/seoul-time'
+import { halfHour, seoulTime } from '@/model/seoul-time'
 import { fold, initials, isInitials, readQuery } from '@/model/text'
 
 // ---------- small made-up files in the collector's shape ----------
@@ -108,6 +108,13 @@ describe('Seoul time', () => {
 
   it('writes midnight as 00, not 24', () => {
     expect(seoulTime(new Date('2026-11-23T15:05:00Z')).clock).toBe('00:05')
+  })
+
+  it('names the half hour a moment falls in', () => {
+    expect(halfHour(new Date('2026-11-23T23:10:00Z'))).toEqual({ from: '08:00', to: '08:30' })
+    expect(halfHour(new Date('2026-11-23T23:30:00Z'))).toEqual({ from: '08:30', to: '09:00' })
+    // The last half hour of the day ends at midnight.
+    expect(halfHour(new Date('2026-11-23T14:45:00Z'))).toEqual({ from: '23:30', to: '00:00' })
   })
 })
 
@@ -372,6 +379,11 @@ describe('the order of stops along a line', () => {
     expect(forked.ends(line5, forked.get('강동')!)).toEqual({ back: '천호', on: '길동' })
     // A stop along the branch is still named by the branch.
     expect(forked.ends(line5, forked.get('둔촌동')!)).toEqual({ back: '강동', on: '마천' })
+    // The other arm sets out to its own first stop, which is not the main run's next one.
+    expect(forked.neighbours(line5, forked.get('강동')!)).toEqual({ code: '548', back: '천호', on: '길동' })
+    expect(forked.stopToward(line5, forked.get('강동')!, '마천')).toBe('둔촌동')
+    expect(forked.stopToward(line5, forked.get('마천')!, '강동')).toBe('둔촌동')
+    expect(forked.stopToward(line5, forked.get('길동')!, '마천')).toBeNull()
   })
 
   it('gives a station its stop number and the stop on either side', () => {
@@ -397,6 +409,30 @@ describe('the order of stops along a line', () => {
     expect(Line.get('1').ink).toBe('#FFFFFF')
     expect(Line.get('2').ink).toBe('#11161D')
     expect(Line.get('6').ink).toBe('#11161D')
+  })
+
+  it('moves a line\'s colour under its number only when the number would not read, and only just', () => {
+    // Most colours stay as the operator has them.
+    for (const id of ['1', '2', '3', '4', '6'] as const) expect(Line.get(id).dot).toBe(Line.get(id).color)
+    // Lines 5, 7 and 8 fall a little short with either ink.
+    expect(Line.get('5').dot).toBe('#9B6FAE')
+    expect(Line.get('7').dot).toBe('#727C00')
+    expect(Line.get('8').dot).toBe('#E4186B')
+  })
+
+  it('goes on from Eungam to the stop after the loop, not the first stop round it', () => {
+    const name = (station: string) => row('6호선', station, station, 8, 100)
+    const spot = (n: number): [string, number, number][] => [['6호선', 37.6 + n / 1000, 126.9]]
+    const directory = StationDirectory.fromFile({
+      stations: [name('응암'), name('역촌'), name('구산'), name('새절')],
+      coordinates: { 응암: spot(0), 역촌: spot(1), 구산: spot(2), 새절: spot(3) },
+      stops: [['06호선', '610', '응암'], ['06호선', '611', '역촌'], ['06호선', '615', '구산'], ['06호선', '616', '새절']],
+    })
+    const line6 = Line.get('6')
+    expect(directory.neighbours(line6, directory.get('응암')!)).toEqual({ code: '610', back: null, on: '새절' })
+    expect(directory.stopToward(line6, directory.get('응암')!, '역촌')).toBe('역촌')
+    expect(directory.neighbours(line6, directory.get('구산')!)).toEqual({ code: '615', back: '역촌', on: '응암' })
+    expect(directory.neighbours(line6, directory.get('새절')!)).toEqual({ code: '616', back: '응암', on: null })
   })
 
   it('passes Eungam twice on the Line 6 loop', () => {

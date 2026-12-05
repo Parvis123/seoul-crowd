@@ -13,7 +13,7 @@ export function LineBadge({ line, named = false }: { line: Line; named?: boolean
       // The name is either written beside the disc or given as its label.
       {...(named ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name, title: name })}
       className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] leading-none font-semibold ring-1 ring-white/20 ring-inset"
-      style={{ background: line.color, color: line.ink }}
+      style={{ background: line.dot, color: line.ink }}
     >
       {line.digit}
     </span>

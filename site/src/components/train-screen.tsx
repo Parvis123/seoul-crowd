@@ -16,7 +16,7 @@ import { setHomeStation, useHomeStation } from '@/lib/home'
 import { useLanguage } from '@/lib/i18n'
 import { pick } from '@/lib/pick'
 import { TrainCrowding } from '@/model/crowding'
-import { seoulTime } from '@/model/seoul-time'
+import { halfHour } from '@/model/seoul-time'
 import type { Station } from '@/model/station'
 
 /** How many busy stations the first visit offers as shortcuts. */
@@ -82,10 +82,18 @@ export function TrainScreen({ stationKey, atStart = false }: { stationKey: strin
 
   const day = TrainCrowding.today(now)
   const slot = crowding.slotAt(now)
+  // The figures are by half hour, so the note names the half hour, not the minute.
+  const span = halfHour(now)
+  const [fact, caveat] = s.usualNote(span.from, span.to, s.dayKinds[day])
   const outlooks = crowding.outlooks(station, day, slot)
   const missing = crowding.uncovered(station)
   // The headline goes by the worse direction: that is the one worth knowing about.
   const worstBand = outlooks.reduce<number | null>((worst, each) => (each.band !== null && (worst === null || each.band > worst) ? each.band : worst), null)
+
+  // A stop on the board, or a plate's arrow, opens the station next door if the site has figures for it.
+  // That is a look, not a change of station, so the remembered one stays.
+  const opens = (each: Station) => crowding.covers(each)
+  const open = (each: Station) => setAddress({ station: each.key, view: null }, { push: true })
 
   // The board shows the lines that have plates, in the plates' order.
   const lines = [...new Set(outlooks.map((each) => each.line))]
@@ -93,10 +101,23 @@ export function TrainScreen({ stationKey, atStart = false }: { stationKey: strin
   return (
     <section className="mt-[18px] sm:mt-10">
       {/* "Change station" leads to the first screen, the question, where the search is. */}
-      <NameBoard station={station} stations={stations} lines={lines} onChange={() => setAddress({ view: 'home', station: null }, { push: true })} />
-      <div className="mt-7 flex flex-col gap-2.5">
+      <NameBoard
+        station={station}
+        stations={stations}
+        lines={lines}
+        // Eungam's loop is its own case, so it is left as it was.
+        branches={outlooks.flatMap(({ line, heading, toward, loop }) => (toward && !loop ? [{ line, heading, toward }] : []))}
+        opens={opens}
+        onOpen={open}
+        onChange={() => setAddress({ view: 'home', station: null }, { push: true })}
+      />
+      {/* Centred, so the board, the headline and the note read as one sign. The plates below keep their left edge. */}
+      <div className="mt-7 flex flex-col gap-2.5 text-center">
         <h1 className={TRAIN_HEADLINE}>{s.verdictHeadline(worstBand)}</h1>
-        <p className="text-[15px] leading-[22px] break-keep text-muted-foreground">{s.usualNote(seoulTime(now).clock, s.dayKinds[day])}</p>
+        {/* Two sentences. A phone has no room for both on a line, so each takes its own. */}
+        <p className="text-[15px] leading-[22px] break-keep text-muted-foreground">
+          <span className="max-sm:block">{fact}</span> <span className="max-sm:block">{caveat}</span>
+        </p>
       </div>
       <div className="mt-[22px] grid gap-3 sm:grid-cols-2">
         {outlooks.map((outlook) => (
@@ -107,6 +128,8 @@ export function TrainScreen({ stationKey, atStart = false }: { stationKey: strin
             stations={stations}
             slot={slot}
             slots={crowding.slots}
+            opens={opens}
+            onOpen={open}
           />
         ))}
       </div>

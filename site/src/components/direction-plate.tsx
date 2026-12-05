@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { useId } from 'react'
 
 import { LEVEL_DOT } from '@/components/level-colors'
 import { useLanguage } from '@/lib/i18n'
@@ -9,7 +10,8 @@ import type { Station, StationDirectory } from '@/model/station'
  * The trains one way from the station, as a sign plate: how full they are now,
  * when that changes, and the whole day in small. The arrow points the way the
  * trains go, at that neighbour on the name board: left for the falling stop
- * numbers, right for the rising ones.
+ * numbers, right for the rising ones. Where the site has figures for that
+ * next stop, the arrow opens it.
  */
 export function DirectionPlate({
   outlook,
@@ -17,6 +19,8 @@ export function DirectionPlate({
   stations,
   slot,
   slots,
+  opens,
+  onOpen,
 }: {
   outlook: Outlook
   station: Station
@@ -24,8 +28,12 @@ export function DirectionPlate({
   /** The half hour it is now, as an index into `slots`, or null outside service hours. */
   slot: number | null
   slots: readonly string[]
+  /** Whether the site has train figures for a station, so that the arrow can lead there. */
+  opens: (station: Station) => boolean
+  onOpen: (station: Station) => void
 }) {
   const { lang, s } = useLanguage()
+  const way = useId()
   const ends = stations.ends(outlook.line, station)
   // A branch or a fork is named by where its trains go. Otherwise the way is named by the end of the line, or on a circle by which way round.
   const toward = outlook.toward
@@ -37,31 +45,54 @@ export function DirectionPlate({
         : s.routeOuter
   const top = Math.max(1, outlook.worst)
   const onward = outlook.heading === 'on'
+  // The next stop this way: the first of a branch or a loop, otherwise the neighbour on the main run.
+  const nextStop = outlook.toward ? stations.stopToward(outlook.line, station, outlook.toward) : (stations.neighbours(outlook.line, station)?.[outlook.heading] ?? null)
+  const there = nextStop ? stations.stationAt(outlook.line, nextStop) : null
+  const next = there && opens(there) ? there : null
+  const Arrow = onward ? ArrowRight : ArrowLeft
+  const arrow = <Arrow className="size-[22px] shrink-0" strokeWidth={2.4} aria-hidden="true" />
+  // The link is 44px across for a finger, reaching into the plate's own padding so that nothing moves.
+  const point = next ? (
+    <a
+      href={`${import.meta.env.BASE_URL}?station=${encodeURIComponent(next.key)}`}
+      onClick={(event) => {
+        event.preventDefault()
+        onOpen(next)
+      }}
+      aria-label={next.name(lang)}
+      className={`-my-[11px] cursor-pointer rounded-lg p-[11px] outline-none transition-opacity hover:opacity-75 focus-visible:ring-[3px] focus-visible:ring-plate-quiet ${onward ? '-mr-[11px] ml-auto' : '-ml-[11px] -mr-[11px]'}`}
+    >
+      {arrow}
+    </a>
+  ) : (
+    <span className={onward ? 'ml-auto' : ''}>{arrow}</span>
+  )
 
   return (
-    <article className="flex flex-col gap-2.5 rounded-lg bg-plate px-4 pt-4 pb-3 text-plate-foreground">
+    // The plate is named by its way, so that its verdict is not heard without one.
+    <article aria-labelledby={way} className="flex flex-col gap-2.5 rounded-lg bg-plate px-4 pt-4 pb-3 text-plate-foreground">
       <p className="flex items-center gap-2.5">
-        {!onward && <ArrowLeft className="size-[22px] shrink-0" strokeWidth={2.4} aria-hidden="true" />}
+        {!onward && point}
         <span
           role="img"
           aria-label={outlook.line.name(lang)}
           className="flex size-[22px] shrink-0 items-center justify-center rounded-full pt-px text-[13px] leading-none font-black"
-          style={{ background: outlook.line.color, color: outlook.line.ink }}
+          style={{ background: outlook.line.dot, color: outlook.line.ink }}
         >
           {outlook.line.digit}
         </span>
         {/* The site writes a direction in lower case, to sit inside a sentence. On a plate it stands alone. */}
-        <span className="text-[15px] leading-5 font-semibold break-keep first-letter:uppercase">{toward}</span>
-        {onward && <ArrowRight className="ml-auto size-[22px] shrink-0" strokeWidth={2.4} aria-hidden="true" />}
+        <span id={way} className="text-[15px] leading-5 font-semibold break-keep first-letter:uppercase">{toward}</span>
+        {onward && point}
       </p>
       {/* The dot stays level with the first line when the verdict wraps. */}
-      <h2 className="mt-1 flex items-start gap-3 font-display text-4xl leading-none tracking-[-0.015em] break-keep ko:text-[38px] ko:tracking-normal">
-        {outlook.band !== null && <span className={`mt-3 size-3.5 shrink-0 rounded-full ${LEVEL_DOT[outlook.band]}`} aria-hidden="true" />}
+      <h2 className="mt-1 flex items-start gap-3 font-display text-[30px] leading-none tracking-[-0.015em] break-keep ko:text-[34px] ko:tracking-normal">
+        {outlook.band !== null && <span className={`mt-2 size-3.5 shrink-0 rounded-full ko:mt-2.5 ${LEVEL_DOT[outlook.band]}`} aria-hidden="true" />}
         <span>{outlook.band === null ? s.trainNone : s.verdicts[outlook.band]}</span>
       </h2>
       <p className="text-[15px] leading-5 text-plate-quiet tabular-nums">{'at' in outlook.ahead ? s.ahead[outlook.ahead.kind](outlook.ahead.at) : s.ahead[outlook.ahead.kind]}</p>
 
-      {/* The day in half hours. Colour is how the train feels. What has passed is faded, and a yellow block on the track below marks the half hour it is now. */}
+      {/* The day in half hours. Colour is how the train feels. What has passed is faded, and a white block on the track below marks the half hour it is now. */}
       <div className="mt-1.5 flex flex-col">
         <div role="img" aria-label={s.trainChart(toward)} className="flex h-[60px] items-end gap-0.5">
           {outlook.values.map((value, index) => (

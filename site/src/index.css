@@ -4,6 +4,7 @@
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "@fontsource/overpass/400.css";
 @import "@fontsource/overpass/600.css";
+@import "@fontsource/overpass/700.css";
 @import "@fontsource/overpass/800.css";
 @import "@fontsource/overpass/900.css";
 @import "@fontsource/do-hyeon";
@@ -82,7 +83,7 @@
     --font-heading: var(--font-sans);
     /* English is set in Overpass, the face of road and station signs. It has no Korean letters, so those fall through to Pretendard. */
     --font-sans: 'Overpass', 'Pretendard Variable', sans-serif;
-    /* Headlines and verdicts: Overpass at its heaviest in English. Korean falls through to Do Hyeon, drawn from the lettering on Korean street signs. It has one weight. */
+    /* Headlines and verdicts: Overpass bold in English. Its heaviest weights filled in at these sizes and looked far blacker than the Korean. Korean falls through to Do Hyeon, drawn from the lettering on Korean street signs. It has one weight. */
     --font-display: 'Overpass', 'Do Hyeon', 'Pretendard Variable', sans-serif;
     --color-ring: var(--ring);
     --color-input: var(--input);
@@ -139,8 +140,8 @@
     --plate-quiet: #B9C0CA;
     --plate-tick: #9AA3AF;
     --plate-rule: #2A313B;
-    /* Yellow marks one thing only: the half hour it is now, on a chart. */
-    --now: #FFCC00;
+    /* The half hour it is now, on a chart. White, the plate's own text colour, so it is not lost among the level colours. */
+    --now: #FFFFFF;
     /* The dark of the page's text, in either theme: for what sits on white or on a line's colour. */
     --ink: #11161D;
 
@@ -197,7 +198,7 @@
     touch-action: manipulation;
     }
   .font-display {
-    font-weight: 900;
+    font-weight: 700;
     font-synthesis: none;
     letter-spacing: -0.02em;
     }

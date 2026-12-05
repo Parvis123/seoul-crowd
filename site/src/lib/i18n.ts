@@ -120,7 +120,8 @@ const en = {
   aboutTrains: 'Train figures are Seoul Metro’s usual levels for each half hour on Lines 1 to 8, not a live count.',
   aboutPlaces: 'Place figures are the city’s live estimates from mobile phone data.',
   dayKinds: { weekday: 'weekday', saturday: 'Saturday', sunday: 'Sunday' } as Record<string, string>,
-  usualNote: (time: string, day: string) => `${time} on a usual ${day}. Not a live reading.`,
+  // Two sentences, kept apart: on a phone each takes its own line.
+  usualNote: (from: string, to: string, day: string) => [`Usual for ${from} to ${to} on a ${day}.`, 'Not a live reading.'],
   trainChart: (direction: string) => `How full the trains are through the day, ${direction}`,
 
   howCode: 'See the code on GitHub',
@@ -231,7 +232,7 @@ const ko: Strings = {
   aboutTrains: '열차 혼잡도는 서울교통공사의 1~8호선 30분 단위 평소 수치이며 실시간이 아닙니다.',
   aboutPlaces: '장소 혼잡도는 서울시가 통신 데이터로 추정한 실시간 값입니다.',
   dayKinds: { weekday: '평일', saturday: '토요일', sunday: '일요일' },
-  usualNote: (time, day) => `평소 ${day} ${time} 기준입니다. 실시간 정보가 아닙니다.`,
+  usualNote: (from, to, day) => [`평소 ${day} ${from}~${to} 수치입니다.`, '실시간 정보가 아닙니다.'],
   trainChart: (direction) => `하루 동안의 열차 혼잡도, ${direction}`,
 
   howCode: 'GitHub에서 코드 보기',

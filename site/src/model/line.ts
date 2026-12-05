@@ -20,6 +20,25 @@ const contrast = (a: string, b: string) => (Math.max(luminance(a), luminance(b))
 /** Dark or white, whichever reads better on a colour. White on Line 2's green or Line 6's brown is too faint. */
 const inkOn = (color: string) => (contrast(color, DARK_INK) >= contrast(color, LIGHT_INK) ? DARK_INK : LIGHT_INK)
 
+/** What the contrast rules ask of small text against its ground. */
+const READABLE = 4.5
+
+/**
+ * A line's colour as the ground for its number. A few of the operators'
+ * colours leave neither dark nor white ink quite readable, so the ground
+ * moves away from the ink a hundredth at a time, and stops as soon as the
+ * number reads. Most colours do not move at all.
+ */
+function groundFor(color: string, ink: string): string {
+  const toward = ink === DARK_INK ? 255 : 0
+  const parts = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16))
+  for (let step = 0; step <= 100; step++) {
+    const nudged = `#${parts.map((part) => Math.round(part + ((toward - part) * step) / 100).toString(16).padStart(2, '0')).join('')}`.toUpperCase()
+    if (contrast(nudged, ink) >= READABLE) return nudged
+  }
+  return color
+}
+
 // The card data and the station list file rail sections under their railway
 // names. These are the lines passengers know them by.
 const RAILWAY: Record<string, LineId> = {
@@ -70,6 +89,8 @@ export class Line {
   readonly color: string
   /** The text colour that reads best on top of `color`: dark or white. */
   readonly ink: string
+  /** The ground for the line's number in a filled dot or badge: `color`, shifted only as far as `ink` needs to read on it. */
+  readonly dot: string
   /** The number shown in the badge, for Lines 1 to 9. */
   readonly digit: string | null
 
@@ -78,6 +99,7 @@ export class Line {
     this.names = names
     this.color = color
     this.ink = inkOn(color)
+    this.dot = groundFor(color, this.ink)
     this.digit = digit
   }
 

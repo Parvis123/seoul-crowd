@@ -36,7 +36,7 @@ const TextOutline = ({ className }: { className: string }) => (
 )
 
 /** A bar on a sign plate, where the page's own grey would not show. */
-const PLATE_BAR = 'animate-pulse rounded-md bg-plate-rule'
+const PLATE_BAR = 'animate-pulse rounded-md bg-plate-rule motion-reduce:animate-none'
 
 /** A direction plate in outline, with the real plate's padding, gaps and line heights. */
 function PlateOutline() {
@@ -45,8 +45,8 @@ function PlateOutline() {
       <div className="flex h-[22px] items-center">
         <div className={`h-4 w-44 ${PLATE_BAR}`} />
       </div>
-      <div className="mt-1 flex h-9 items-center ko:h-[38px]">
-        <div className={`h-7 w-48 ${PLATE_BAR}`} />
+      <div className="mt-1 flex h-[30px] items-center ko:h-[34px]">
+        <div className={`h-6 w-48 ko:h-7 ${PLATE_BAR}`} />
       </div>
       <div className="flex h-5 items-center">
         <div className={`h-3.5 w-40 ${PLATE_BAR}`} />
@@ -84,7 +84,7 @@ function BoardOutline() {
 /** The Trains screen in outline: the name board, the headline, the line under it and two plates. */
 export function TrainSkeleton() {
   const { s } = useLanguage()
-  const line = 'flex h-[1lh] items-center'
+  const line = 'flex h-[1lh] items-center justify-center'
   return (
     <div role="status" aria-label={s.loading} className="mt-[18px] sm:mt-10">
       <BoardOutline />
@@ -98,8 +98,14 @@ export function TrainSkeleton() {
             <Skeleton className="h-[0.72lh] w-[3em]" />
           </div>
         </div>
-        <div className="flex h-[22px] items-center">
-          <Skeleton className="h-4 w-72 max-w-full" />
+        {/* The note: two lines on a phone, one sentence each, and one line with room. */}
+        <div>
+          <div className="flex h-[22px] items-center justify-center">
+            <Skeleton className="h-4 w-64 max-w-full sm:w-96" />
+          </div>
+          <div className="flex h-[22px] items-center justify-center sm:hidden">
+            <Skeleton className="h-4 w-32" />
+          </div>
         </div>
       </div>
       <div className="mt-[22px] grid gap-3 sm:grid-cols-2">
