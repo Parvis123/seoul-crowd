@@ -142,13 +142,19 @@ Both are gone: a reading is 31 to 51 minutes old when the page shows it.
 - **The Seoul board.** Its band is every place by crowd level, crowded first, each part as wide as its count. This is the level strip.
   Under the name are the four counts, each a level dot, a number and the level's name.
   On a phone they sit four across. With more room they gather under the name, 48px apart, instead of spreading to the board's edges.
+  Each count is a key. Option A of [count-keys.html](platform/count-keys.html), "Quiet keys": at rest the counts look as they did before they were keys.
+  The one pressed has a 3px line under it in the text colour, and the other levels' parts of the band fade to 28%.
+  With a mouse over it, a count shows the same line in the board's edge colour. A level that no place is at is not a key.
+  Pressing a count lists the places at that level on the sign under the board. Pressing it again closes the sign. "All 121 places" lets go of it and lists everything.
+  Typing in the search lets go of it too, since a search looks through every place. Pressing a count clears what was typed.
 - **Search.** The board's last row, under a rule, where a station's board has "Change station". The mock-up shows it as a field of its own under the plates,
   which put the only way to the other places at the very end of the page.
   A 54px field with "All 121 places" at its right end. With something typed, a clear button takes that spot.
   The magnifier is the text colour, as the arrow by "Change station" is. Grey made the way in the quietest thing on the board.
-- **The list under the search.** What a search finds, or all 121 places. Option C of [table-options.html](platform/table-options.html): a sign under the board.
+- **The list under the search.** What a search finds, all 121 places, or the places at the level whose count is pressed. Option C of [table-options.html](platform/table-options.html): a sign under the board.
   The board's foot goes square and loses its edge, and a dark sign joins it, rounded at the bottom. The board says where, the sign gives the readings, as in the place panel.
   Rows are the list plates' rows, ten to a page, most crowded first. No rule above the first one on a phone.
+  The places at one level are all as crowded as each other, so they go by how many people are there, most first.
   From 640px a row is four columns under small headings: the place, the next 12 hours as 12 small bars, the people, the level.
   The foot has the page line on the left and two 44px keys on the right, with their words from 640px. A list of one page has no keys.
   A search that finds nothing says so on the sign, in one centred line.

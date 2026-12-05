@@ -139,9 +139,10 @@ function SeoulBoardOutline() {
         <Skeleton className="h-[13px] w-10" />
       </div>
       {/* Four across on a phone. With room they gather under the name, as the counts do. */}
-      <div className="grid grid-cols-4 gap-2.5 px-4 pt-[18px] pb-4 sm:flex sm:justify-center sm:gap-x-12">
+      <div className="grid grid-cols-4 px-1.5 pt-2.5 pb-2 sm:flex sm:justify-center sm:gap-x-7">
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="flex flex-col gap-1">
+          // Each count is a key, with a key's padding and room under it for the line that marks it pressed.
+          <div key={index} className="flex flex-col gap-1 px-2.5 pt-2 pb-2">
             <div className="flex h-6 items-center">
               <Skeleton className="h-5 w-10" />
             </div>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform: the counts as keys, two options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&amp;family=Noto+Sans+KR:wght@500&amp;display=swap">
+<style>
+/* Two ways to make the four counts on the Seoul board into keys, not yet chosen. Pressing a count opens the list with only that level.
+   The first frame is A with "Relaxed" pressed; at rest A looks as the board does today. Add ?dark for the dark colours. */
+:root {
+  --wall: #ECEEF0; --board: #FFFFFF; --line: #D3D8DE; --ink: #11161D; --muted: #56606E;
+  --plate: #11161D; --quiet: #B9C0CA; --rule: #2A313B;
+  --l3: #FF4D5E; --l2: #FF9438; --l1: #F0CD38; --l0: #2FD08C;
+}
+.dark { --wall: #0B0E13; --board: #12171E; --line: #2A323D; --ink: #F2F4F7; --muted: #9AA3AF; --plate: #1C232D; --rule: #36404D; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #555; font-family: Overpass, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; color: var(--ink); }
+main { display: flex; gap: 32px; justify-content: center; align-items: flex-start; padding: 24px; }
+figure { margin: 0; }
+figcaption { color: #fff; font-size: 15px; line-height: 22px; font-weight: 600; padding-bottom: 8px; }
+.only main { padding: 0; gap: 0; display: block; } .only figcaption, .only figure:not(.shown) { display: none; }
+.page { width: 390px; background: var(--wall); padding: 18px 16px 28px; }
+.only .page { width: 100%; min-height: 100vh; }
+.col { max-width: 986px; margin: 0 auto; }
+p, h2 { margin: 0; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.ko { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; font-weight: 500; }
+.mid { font-family: Helvetica, Arial, sans-serif; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* The Seoul board, as built: the band, the name, the four counts and the search at its foot. */
+.board { background: var(--board); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.band { display: flex; gap: 2px; height: 12px; }
+.name { text-align: center; padding-top: 18px; }
+.name b { display: block; font-size: 30px; line-height: 1; font-weight: 700; letter-spacing: -0.015em; }
+.name span { display: block; padding-top: 4px; font-size: 13px; line-height: 1; color: var(--muted); }
+.counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 18px 16px 16px; }
+.counts b { display: flex; align-items: center; gap: 6px; font-size: 24px; line-height: 1; font-weight: 700; }
+.counts span { display: block; padding-top: 4px; font-size: 12px; line-height: 15px; color: var(--muted); }
+.search { display: flex; align-items: center; gap: 10px; height: 55px; padding: 0 12px 0 14px; border-top: 1px solid var(--line); font-size: 16px; color: var(--muted); }
+.search svg { width: 20px; height: 20px; color: var(--ink); }
+.search button { margin-left: auto; display: flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.search button svg { width: 16px; height: 16px; }
+
+/* A row: the place and how many people, its level, and a chevron. The same row as on the two list plates. */
+.list { --r: var(--rule); --q: var(--quiet); color: #fff; }
+.row, .cols { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row { min-height: 58px; padding: 9px 0; border-top: 1px solid var(--r); }
+.row b { display: block; font-size: 16px; line-height: 21px; font-weight: 600; }
+.row small { display: block; font-size: 13px; line-height: 17px; color: var(--q); }
+.row .lvl { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.row .lvl svg { width: 16px; height: 16px; color: var(--q); margin-right: -4px; }
+.row .bars, .row .people, .cols { display: none; }
+.bars { align-items: flex-end; gap: 2px; height: 32px; }
+.bars i { flex: 1; border-radius: 2px 2px 0 0; }
+.people { font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }
+.cols { padding: 10px 0 8px; font-size: 12px; line-height: 15px; color: var(--q); }
+
+/* The foot: which page this is, and the two keys that turn it. */
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; border-top: 1px solid var(--r); font-size: 13px; line-height: 17px; color: var(--q); font-variant-numeric: tabular-nums; }
+.foot div { display: flex; gap: 8px; }
+.foot button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--r); border-radius: 6px; color: inherit; }
+.foot button:last-child { color: #fff; }
+.foot button:first-child { opacity: 0.45; }
+.foot svg { width: 18px; height: 18px; }
+
+
+/* The sign under the board, as built. */
+.board { border-radius: 6px 6px 0 0; border-bottom: 0; }
+.list { background: var(--plate); border-radius: 0 0 6px 6px; padding: 0 16px; }
+.cols + .row { border-top: 0; }
+.rest .board { border-radius: 6px; border-bottom: 1px solid var(--line); }
+.band span { transition: none; }
+.band .off { opacity: 0.28; }
+
+/* A. Quiet keys: the counts look as they do now. The pressed one is underlined in ink, and the band keeps only its level. */
+.a .counts { gap: 0; padding: 10px 6px 8px; }
+.a .counts button { text-align: left; padding: 8px 10px 8px; border-bottom: 3px solid transparent; }
+.a .counts button.on { border-bottom-color: var(--ink); }
+
+/* B. Boxed keys: each count is a key with an edge, like the keys in the header. The pressed one is filled. */
+.b .counts { gap: 6px; padding: 16px 12px 12px; }
+.b .counts button { text-align: left; padding: 8px 8px 7px; border: 1px solid var(--line); border-radius: 6px; }
+.b .counts button.on { background: var(--plate); border-color: var(--plate); color: #fff; }
+.b .counts button.on span { color: var(--quiet); }
+.counts button b, .counts button span { pointer-events: none; }
+</style>
+</head>
+<body>
+<main>
+  <figure><figcaption>A. Quiet keys, "Relaxed" pressed</figcaption><div class="page a" data-on="0"></div></figure>
+  <figure><figcaption>B. Boxed keys, at rest</figcaption><div class="page b rest"></div></figure>
+  <figure><figcaption>B. Boxed keys, "Relaxed" pressed</figcaption><div class="page b" data-on="0"></div></figure>
+</main>
+<script>
+const LEVELS = ['Relaxed', 'About normal', 'Slightly crowded', 'Crowded']
+const COUNTS = [76, 26, 12, 7]
+// The relaxed places, the ones holding the most people first.
+const PLACES = [['Yeouido Hangang Park', '12,000'], ['Seoul Grand Park', '9,400'], ['Bukchon Hanok Village', '8,100'], ['Namsan Park', '6,300'], ['Ttukseom Hangang Park', '4,800'], ['Seoul Forest', '3,900']]
+const icon = (path, more = '') => `<svg viewBox="0 0 24 24" aria-hidden="true">${more}<path d="${path}"/></svg>`
+const dotted = (text) => text.replace(/·/g, '<span class="mid">·</span>')
+
+for (const page of document.querySelectorAll('.page')) {
+  const on = page.dataset.on === undefined ? null : Number(page.dataset.on)
+  const band = [3, 2, 1, 0].map((level) => `<span class="${on !== null && on !== level ? 'off' : ''}" style="flex:${COUNTS[level]};background:var(--l${level})"></span>`).join('')
+  const counts = [3, 2, 1, 0].map((level) => `<button class="${on === level ? 'on' : ''}"><b><i class="dot" style="background:var(--l${level})"></i>${COUNTS[level]}</b><span>${LEVELS[level]}</span></button>`).join('')
+  const rows = PLACES.map(([name, people]) => `<div class="row"><div><b>${name}</b><small>About ${people} people</small></div><div class="lvl"><i class="dot" style="background:var(--l0)"></i>Relaxed${icon('m9 18 6-6-6-6')}</div></div>`).join('')
+  const foot = `<div class="foot"><span>${dotted('Page 1 of 8 · 76 places')}</span><div><button aria-label="Previous">${icon('m15 18-6-6 6-6')}</button><button aria-label="Next">${icon('m9 18 6-6-6-6')}</button></div></div>`
+  page.innerHTML = `<div class="col"><div class="board">
+    <div class="band">${band}</div>
+    <div class="name"><b>Seoul</b><span class="ko">서울</span></div>
+    <div class="counts">${counts}</div>
+    <div class="search">${icon('m21 21-4.3-4.3', '<circle cx="11" cy="11" r="8"/>')}Search for a place<button>All 121 places${icon(on === null ? 'm9 18 6-6-6-6' : 'm9 18 6-6-6-6')}</button></div>
+  </div>${on === null ? '' : `<div class="list"><div class="cols"></div>${rows}${foot}</div>`}</div>`
+}
+if (new URLSearchParams(location.search).has('dark')) document.documentElement.classList.add('dark')
+</script>
+</body>
+</html>
