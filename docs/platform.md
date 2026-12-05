@@ -145,7 +145,7 @@ From then the headline is in the past tense and does not say "right now": "Jamsi
 The place panel does the same: "Crowded at the last reading."
 With nothing crowded the headline is "Seoul is quiet right now." over "Nowhere is crowded." "Business as usual in Seoul." is gone: the readings do not say what is usual for the city.
 The level 보통 is "Normal" in English. It was "About normal".
-The note beside "Most crowded" is "against its own usual", and the footer says a crowd level compares a place with its own last four weeks.
+The footer says a crowd level compares a place with its own last four weeks.
 
 - **The Seoul board.** Its band is every place by crowd level, crowded first, each part as wide as its count. This is the level strip.
   Under the name are the four counts, each a level dot, a number and the level's name.
@@ -167,8 +167,12 @@ The note beside "Most crowded" is "against its own usual", and the footer says a
   The foot has the page line on the left and two 44px keys on the right, with their words from 640px. A list of one page has no keys, and says only "7 places".
   A search that finds nothing says so on the sign, in one centred line, and says to try part of the name.
   It is a list of buttons now, not a table. The white table, its pill badges and the pager under the board are gone.
-- **List plates.** Title on the left, what the list is ordered by on the right. Each row is a button at least 58px tall:
-  the place and "About N people" on the left, the level with its dot on the right, then a quiet chevron to say the row opens the place.
+- **List plates.** The title, then a sentence straight under it saying what the list is ranked by. Format C of [list-titles.html](platform/list-titles.html).
+  "Most crowded": "Compared with what is usual for each place." "Most people": "In total, whether crowded or not."
+  The sentence was a few words at the plate's far edge ("against its own usual", "by headcount"), which read as a footnote and were not plain English.
+  Each row is a button at least 58px tall, ending in what its list is ranked by, then a quiet chevron to say the row opens the place.
+  In "Most crowded" that is the level with its dot, with "About N people" under the name.
+  In "Most people" it is the number, with the level and a small dot under the name. It shows why a place that is only "Normal" is in that list.
   The chevron turns white when pointed at. The mock-up has no chevron. Rules between rows.
 
 ### The place panel
