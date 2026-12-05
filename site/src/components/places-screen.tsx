@@ -3,18 +3,16 @@ import { Suspense, lazy, useRef, useState } from 'react'
 
 import { usePlaces } from '@/api/queries'
 import { Headline } from '@/components/headline'
-import { LevelBadge } from '@/components/level-badge'
-import { LEVEL_DOT } from '@/components/level-colors'
 import { LoadFailed } from '@/components/load-failed'
 import { PlacesSkeleton } from '@/components/page-skeleton'
 import { PlaceList } from '@/components/place-list'
+import { PLACE_COLUMNS, PlaceRow } from '@/components/place-row'
 import { SeoulBoard } from '@/components/seoul-board'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useTitle } from '@/hooks/use-title'
 import { openedPanel, setAddress } from '@/lib/address'
-import { formatPeople, useLanguage } from '@/lib/i18n'
+import { useLanguage } from '@/lib/i18n'
 import { Place } from '@/model/place'
 
 // The place panel is only needed once a place is opened, so it loads on its own.
@@ -26,17 +24,8 @@ const LIST_SIZE = 5
 /** How many rows of the full table show at a time. */
 const PER_PAGE = 10
 
-/** The next 12 hours in small: one bar an hour, as tall as the people expected and coloured by crowd level. */
-function ForecastBars({ place, label }: { place: Place; label: string }) {
-  const top = Math.max(1, ...place.forecast.map((hour) => hour.people))
-  return (
-    <div role="img" aria-label={label} className="flex h-8 w-36 items-end gap-0.5">
-      {place.forecast.map((hour) => (
-        <span key={hour.time} className={`flex-1 rounded-t-[2px] ${LEVEL_DOT[hour.level.rank]}`} style={{ height: `${Math.max(8, (hour.people / top) * 100)}%` }} />
-      ))}
-    </div>
-  )
-}
+/** A key that turns the list's page, on the sign. */
+const PAGE_KEY = 'h-11 border-plate-rule px-3 max-sm:w-11 max-sm:px-0'
 
 /**
  * The second screen: how crowded the city's busy places are right now.
@@ -48,8 +37,9 @@ function ForecastBars({ place, label }: { place: Place; label: string }) {
  * thousand people while a district holding twenty times as many is not.
  *
  * Every place is one search away. The search is the foot of the Seoul board,
- * where a station's board has "Change station", and the whole table opens
- * from it. The place in the address is open in a panel.
+ * where a station's board has "Change station". What it finds, or every
+ * place, is listed on a dark sign joined to the board's foot: the board says
+ * where, the sign gives the readings. The place in the address is open in a panel.
  */
 export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
   const { lang, s } = useLanguage()
@@ -71,7 +61,7 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
   const crowded = places.mostCrowded(LIST_SIZE)
   const count = places.places.length
 
-  // The table shows once someone searches or asks for every place.
+  // The sign shows once someone searches or asks for every place.
   const listed = all || text.trim() !== ''
   const ranked = listed ? places.search(text).sort(Place.byCrowding) : []
   const pages = Math.max(1, Math.ceil(ranked.length / PER_PAGE))
@@ -80,8 +70,8 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
 
   return (
     <div className="mt-[18px] animate-in duration-500 fade-in sm:mt-10">
-      <SeoulBoard places={places}>
-        <div className={`relative border-t ${listed ? 'border-b' : ''}`}>
+      <SeoulBoard places={places} joined={listed}>
+        <div className="relative border-t">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2" aria-hidden="true" />
           <Input
             ref={field}
@@ -131,65 +121,46 @@ export function PlacesScreen({ placeCode }: { placeCode: string | null }) {
             </Button>
           )}
         </div>
-        {/* A search that finds nothing says so in a line of its own. An empty table would only show its headings. */}
-        {listed && ranked.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted-foreground">{s.placeNone}</p>}
-        {ranked.length > 0 && (
-          <Table className="table-fixed">
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="px-4">{s.colPlace}</TableHead>
-                <TableHead className="w-48 max-sm:hidden">{s.colAhead}</TableHead>
-                <TableHead className="w-24 text-right max-sm:hidden">{s.colPeople}</TableHead>
-                <TableHead className="w-36 pr-4 pl-0 text-right sm:w-40">{s.colNow}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shown.map((place) => {
-                const people = formatPeople(lang, place.people)
-                return (
-                  <TableRow
-                    key={place.code}
-                    tabIndex={0}
-                    onClick={() => openPlace(place)}
-                    onKeyDown={(event) => {
-                      if (event.key !== 'Enter' && event.key !== ' ') return
-                      event.preventDefault()
-                      openPlace(place)
-                    }}
-                    className="cursor-pointer focus-visible:bg-muted/50 focus-visible:outline-none active:bg-muted/50"
-                  >
-                    <TableCell className="px-4 py-3.5 whitespace-normal">
-                      <span className="line-clamp-2 font-medium text-pretty break-keep">{place.name(lang)}</span>
-                      <span className="block text-muted-foreground tabular-nums sm:hidden">{s.aboutPeople(people)}</span>
-                    </TableCell>
-                    <TableCell className="max-sm:hidden">{place.forecast.length > 0 && <ForecastBars place={place} label={s.colAhead} />}</TableCell>
-                    <TableCell className="text-right tabular-nums max-sm:hidden">{people}</TableCell>
-                    <TableCell className="pr-4 pl-0 text-right">
-                      <LevelBadge level={place.level} />
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        )}
       </SeoulBoard>
 
-      {ranked.length > 0 && (
-        <div className="mt-4 flex min-h-8 items-center justify-between gap-3 max-sm:min-h-10">
-          <p className="text-sm text-muted-foreground tabular-nums">{s.pageOf(current + 1, pages, ranked.length)}</p>
-          {/* A list that fits on one page has nowhere to turn to. */}
-          {pages > 1 && (
-            <div className="flex gap-2">
-              <Button variant="outline" disabled={current === 0} onClick={() => setPage(current - 1)} className="max-sm:size-10">
-                <ChevronLeft />
-                <span className="max-sm:sr-only">{s.pagePrevious}</span>
-              </Button>
-              <Button variant="outline" disabled={current >= pages - 1} onClick={() => setPage(current + 1)} className="max-sm:size-10">
-                <span className="max-sm:sr-only">{s.pageNext}</span>
-                <ChevronRight />
-              </Button>
-            </div>
+      {listed && (
+        <div className="on-plate rounded-b-lg bg-plate px-4">
+          {ranked.length === 0 ? (
+            // A search that finds nothing says so in a line of its own.
+            <p className="py-8 text-center text-sm text-plate-quiet">{s.placeNone}</p>
+          ) : (
+            <>
+              {/* The columns' names, where there is room for columns. A row says the same to a screen reader by itself. */}
+              <div className={`pt-3 pb-2 text-xs leading-[15px] text-plate-quiet max-sm:hidden ${PLACE_COLUMNS}`} aria-hidden="true">
+                <span>{s.colPlace}</span>
+                <span>{s.colAhead}</span>
+                <span className="text-right">{s.colPeople}</span>
+                <span className="text-right">{s.colNow}</span>
+              </div>
+              <ul className="flex flex-col">
+                {shown.map((place) => (
+                  <li key={place.code} className="border-t border-plate-rule max-sm:first:border-t-0">
+                    <PlaceRow place={place} onOpen={openPlace} columns />
+                  </li>
+                ))}
+              </ul>
+              <div className="flex min-h-12 items-center justify-between gap-3 border-t border-plate-rule py-2.5">
+                <p className="text-[13px] leading-[17px] text-plate-quiet tabular-nums">{s.pageOf(current + 1, pages, ranked.length)}</p>
+                {/* A list that fits on one page has nowhere to turn to. */}
+                {pages > 1 && (
+                  <div className="flex gap-2">
+                    <Button variant="ghost" disabled={current === 0} onClick={() => setPage(current - 1)} className={PAGE_KEY}>
+                      <ChevronLeft />
+                      <span className="max-sm:sr-only">{s.pagePrevious}</span>
+                    </Button>
+                    <Button variant="ghost" disabled={current >= pages - 1} onClick={() => setPage(current + 1)} className={PAGE_KEY}>
+                      <span className="max-sm:sr-only">{s.pageNext}</span>
+                      <ChevronRight />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </div>
       )}

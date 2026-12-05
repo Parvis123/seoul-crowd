@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform: search results and the full table, three options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&amp;family=Noto+Sans+KR:wght@500&amp;display=swap">
+<style>
+/* Three options for the list that opens under the search on Places, not yet chosen. It is the same list for a search and for "All 121 places".
+   Open with #a, #b or #c to see one alone, filling the window. Add ?dark for the dark colours. Wider than 700px, a row gains its two extra columns. */
+:root {
+  --wall: #ECEEF0; --board: #FFFFFF; --line: #D3D8DE; --ink: #11161D; --muted: #56606E;
+  --plate: #11161D; --quiet: #B9C0CA; --rule: #2A313B;
+  --l3: #FF4D5E; --l2: #FF9438; --l1: #F0CD38; --l0: #2FD08C;
+}
+.dark { --wall: #0B0E13; --board: #12171E; --line: #2A323D; --ink: #F2F4F7; --muted: #9AA3AF; --plate: #1C232D; --rule: #36404D; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #555; font-family: Overpass, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; color: var(--ink); }
+main { display: flex; gap: 32px; justify-content: center; align-items: flex-start; padding: 24px; }
+figure { margin: 0; }
+figcaption { color: #fff; font-size: 15px; line-height: 22px; font-weight: 600; padding-bottom: 8px; }
+.only main { padding: 0; gap: 0; display: block; } .only figcaption, .only figure:not(.shown) { display: none; }
+.page { width: 390px; background: var(--wall); padding: 18px 16px 28px; }
+.only .page { width: 100%; min-height: 100vh; }
+.col { max-width: 986px; margin: 0 auto; }
+p, h2 { margin: 0; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.ko { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; font-weight: 500; }
+.mid { font-family: Helvetica, Arial, sans-serif; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* The Seoul board, as built: the band, the name, the four counts and the search at its foot. */
+.board { background: var(--board); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.band { display: flex; gap: 2px; height: 12px; }
+.name { text-align: center; padding-top: 18px; }
+.name b { display: block; font-size: 30px; line-height: 1; font-weight: 700; letter-spacing: -0.015em; }
+.name span { display: block; padding-top: 4px; font-size: 13px; line-height: 1; color: var(--muted); }
+.counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 18px 16px 16px; }
+.counts b { display: flex; align-items: center; gap: 6px; font-size: 24px; line-height: 1; font-weight: 700; }
+.counts span { display: block; padding-top: 4px; font-size: 12px; line-height: 15px; color: var(--muted); }
+.search { display: flex; align-items: center; gap: 10px; height: 55px; padding: 0 12px 0 14px; border-top: 1px solid var(--line); font-size: 16px; color: var(--muted); }
+.search svg { width: 20px; height: 20px; color: var(--ink); }
+.search button { margin-left: auto; display: flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.search button svg { width: 16px; height: 16px; }
+
+/* A row: the place and how many people, its level, and a chevron. The same row as on the two list plates. */
+.list { --r: var(--rule); --q: var(--quiet); color: #fff; }
+.row, .cols { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row { min-height: 58px; padding: 9px 0; border-top: 1px solid var(--r); }
+.row b { display: block; font-size: 16px; line-height: 21px; font-weight: 600; }
+.row small { display: block; font-size: 13px; line-height: 17px; color: var(--q); }
+.row .lvl { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.row .lvl svg { width: 16px; height: 16px; color: var(--q); margin-right: -4px; }
+.row .bars, .row .people, .cols { display: none; }
+.bars { align-items: flex-end; gap: 2px; height: 32px; }
+.bars i { flex: 1; border-radius: 2px 2px 0 0; }
+.people { font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }
+.cols { padding: 10px 0 8px; font-size: 12px; line-height: 15px; color: var(--q); }
+
+/* The foot: which page this is, and the two keys that turn it. */
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; border-top: 1px solid var(--r); font-size: 13px; line-height: 17px; color: var(--q); font-variant-numeric: tabular-nums; }
+.foot div { display: flex; gap: 8px; }
+.foot button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--r); border-radius: 6px; color: inherit; }
+.foot button:last-child { color: #fff; }
+.foot button:first-child { opacity: 0.45; }
+.foot svg { width: 18px; height: 18px; }
+
+/* A. Rows on the board: the list stays white, inside the board, as it is now. */
+.a .list { --r: var(--line); --q: var(--muted); color: var(--ink); padding: 0 16px; border-top: 1px solid var(--line); }
+.a .foot button:last-child { color: var(--ink); }
+.a .cols + .row, .c .cols + .row { border-top: 0; }
+
+/* B. A plate of its own: the board ends at the search, and the list is a third dark plate with a title. */
+.b .list { margin-top: 12px; background: var(--plate); border-radius: 6px; padding: 16px 16px 0; }
+.b .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; }
+.b h2 { font-size: 22px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; }
+.b .head span { font-size: 14px; line-height: 18px; color: var(--quiet); }
+
+/* C. A sign under the board: white says where you are, dark gives the readings, joined as in the place panel. */
+.c .board { border-radius: 6px 6px 0 0; border-bottom: 0; }
+.c .list { background: var(--plate); border-radius: 0 0 6px 6px; padding: 0 16px; }
+
+@media (min-width: 700px) {
+  .only .page { padding: 40px 24px; }
+  .only .counts { display: flex; justify-content: center; gap: 48px; }
+  .only .row, .only .cols { display: grid; grid-template-columns: minmax(0, 1fr) 144px 96px 170px; gap: 24px; }
+  .only .row small { display: none; }
+  .only .row .bars { display: flex; }
+  .only .row .people { display: block; }
+  .only .row .lvl, .only .cols span:last-child { justify-self: end; }
+  .only .cols span:nth-child(3) { text-align: right; }
+  .only .a .cols, .only .c .cols { border-bottom: 1px solid var(--r); }
+  .only .b .cols { border-top: 1px solid var(--r); }
+}
+</style>
+</head>
+<body>
+<main>
+  <figure id="a"><figcaption>A. Rows on the board</figcaption><div class="page a"><div class="col"><div class="board"></div></div></div></figure>
+  <figure id="b"><figcaption>B. A plate of its own</figcaption><div class="page b"><div class="col"><div class="board"></div></div></div></figure>
+  <figure id="c"><figcaption>C. A sign under the board</figcaption><div class="page c"><div class="col"><div class="board"></div></div></div></figure>
+</main>
+<script>
+const LEVELS = ['Relaxed', 'About normal', 'Slightly crowded', 'Crowded']
+// A page of the table, most crowded first: the place, how many people, its level, and the next 12 hours as shares of its busiest hour.
+const PLACES = [
+  ['Omokgyo station', '75,000', 3, [90, 100, 96, 88, 80, 66, 50, 38, 22, 14, 10, 8]],
+  ['Jamsil station', '41,000', 3, [92, 100, 98, 90, 84, 70, 52, 34, 16, 10, 8, 8]],
+  ['Express Bus Terminal', '35,000', 3, [100, 96, 90, 86, 74, 60, 48, 30, 20, 12, 8, 8]],
+  ['Yeongdeungpo Times Square', '31,000', 3, [88, 96, 100, 94, 82, 64, 44, 28, 16, 10, 8, 8]],
+  ['Yongsan station', '28,000', 3, [94, 100, 92, 84, 70, 58, 40, 26, 18, 12, 10, 8]],
+  ['Lotte Tower·Seokchon Lake', '73,000', 2, [80, 92, 100, 96, 88, 72, 54, 36, 20, 12, 8, 8]],
+  ['Gangnam station', '62,000', 2, [70, 82, 94, 100, 96, 88, 76, 60, 40, 24, 14, 10]],
+  ['Hongdae', '58,000', 2, [60, 72, 84, 94, 100, 98, 92, 80, 62, 40, 24, 14]],
+  ['Seoul Forest', '9,000', 2, [100, 94, 80, 62, 44, 28, 16, 10, 8, 8, 8, 8]],
+  ['Yeouido', '81,000', 1, [96, 100, 94, 84, 66, 48, 34, 22, 14, 10, 8, 8]],
+]
+const icon = (path, more = '') => `<svg viewBox="0 0 24 24" aria-hidden="true">${more}<path d="${path}"/></svg>`
+// Overpass draws the middle dot with no width, so it comes from another face, as on the site.
+const dotted = (text) => text.replace(/·/g, '<span class="mid">·</span>')
+const levelOf = (share, now) => (share > 78 ? now : share > 52 ? Math.max(now - 1, 1) : share > 24 ? 1 : 0)
+
+const board = `
+  <div class="band"><span style="flex:5;background:var(--l3)"></span><span style="flex:12;background:var(--l2)"></span><span style="flex:23;background:var(--l1)"></span><span style="flex:81;background:var(--l0)"></span></div>
+  <div class="name"><b>Seoul</b><span class="ko">서울</span></div>
+  <div class="counts">${[5, 12, 23, 81].map((count, index) => `<div><b><i class="dot" style="background:var(--l${3 - index})"></i>${count}</b><span>${LEVELS[3 - index]}</span></div>`).join('')}</div>
+  <div class="search">${icon('m21 21-4.3-4.3', '<circle cx="11" cy="11" r="8"/>')}Search for a place<button>All 121 places${icon('m6 9 6 6 6-6')}</button></div>`
+
+const rows = PLACES.map(([name, people, level, ahead]) => `
+  <div class="row">
+    <div><b>${dotted(name)}</b><small>About ${people} people</small></div>
+    <div class="bars">${ahead.map((share) => `<i style="height:${share}%;background:var(--l${levelOf(share, level)})"></i>`).join('')}</div>
+    <div class="people">${people}</div>
+    <div class="lvl"><i class="dot" style="background:var(--l${level})"></i>${LEVELS[level]}${icon('m9 18 6-6-6-6')}</div>
+  </div>`).join('')
+const cols = '<div class="cols"><span>Place</span><span>Next 12 hours</span><span>People</span><span>Now</span></div>'
+const foot = `<div class="foot"><span>${dotted('Page 1 of 13 · 121 places')}</span><div><button aria-label="Previous">${icon('m15 18-6-6 6-6')}</button><button aria-label="Next">${icon('m9 18 6-6-6-6')}</button></div></div>`
+const list = (head = '') => `<div class="list">${head}${cols}${rows}${foot}</div>`
+
+for (const figure of document.querySelectorAll('figure')) {
+  const slot = figure.querySelector('.board')
+  slot.innerHTML = board
+  if (figure.id === 'a') slot.insertAdjacentHTML('beforeend', list())
+  else slot.insertAdjacentHTML('afterend', list(figure.id === 'b' ? '<div class="head"><h2>All 121 places</h2><span>most crowded first</span></div>' : ''))
+}
+
+const asked = new URLSearchParams(location.search)
+if (asked.has('dark')) document.documentElement.classList.add('dark')
+const one = document.getElementById(location.hash.slice(1))
+if (one) { document.body.classList.add('only'); one.classList.add('shown') }
+</script>
+</body>
+</html>

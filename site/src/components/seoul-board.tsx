@@ -9,9 +9,10 @@ import type { PlaceDirectory } from '@/model/place'
  * lines' colours, this one has every place by crowd level, crowded first, each
  * part as wide as its count. Under the name are the four counts, which are the
  * key to the band's colours. At its foot is the way to any other place, where
- * a station's board has "Change station".
+ * a station's board has "Change station". With `joined`, a sign hangs straight
+ * under the board, so its foot is square and has no edge of its own.
  */
-export function SeoulBoard({ places, children }: { places: PlaceDirectory; children?: ReactNode }) {
+export function SeoulBoard({ places, joined = false, children }: { places: PlaceDirectory; joined?: boolean; children?: ReactNode }) {
   const { lang, s } = useLanguage()
   const name = useId()
   const other = lang === 'en' ? 'ko' : 'en'
@@ -19,7 +20,7 @@ export function SeoulBoard({ places, children }: { places: PlaceDirectory; child
   const counts = places.levelCounts().reverse()
 
   return (
-    <section aria-labelledby={name} className="flex flex-col overflow-hidden rounded-lg border bg-card">
+    <section aria-labelledby={name} className={`flex flex-col overflow-hidden rounded-lg border bg-card ${joined ? 'rounded-b-none border-b-0' : ''}`}>
       <div className="flex h-3 gap-0.5" aria-hidden="true">
         {counts.map(
           ({ level, count }) =>

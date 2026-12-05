@@ -146,7 +146,13 @@ Both are gone: a reading is 31 to 51 minutes old when the page shows it.
   which put the only way to the other places at the very end of the page.
   A 54px field with "All 121 places" at its right end. With something typed, a clear button takes that spot.
   The magnifier is the text colour, as the arrow by "Change station" is. Grey made the way in the quietest thing on the board.
-  Results and the full table open inside the board, under the field, as they did in the old search card. The table itself is not drawn yet.
+- **The list under the search.** What a search finds, or all 121 places. Option C of [table-options.html](platform/table-options.html): a sign under the board.
+  The board's foot goes square and loses its edge, and a dark sign joins it, rounded at the bottom. The board says where, the sign gives the readings, as in the place panel.
+  Rows are the list plates' rows, ten to a page, most crowded first. No rule above the first one on a phone.
+  From 640px a row is four columns under small headings: the place, the next 12 hours as 12 small bars, the people, the level.
+  The foot has the page line on the left and two 44px keys on the right, with their words from 640px. A list of one page has no keys.
+  A search that finds nothing says so on the sign, in one centred line.
+  It is a list of buttons now, not a table. The white table, its pill badges and the pager under the board are gone.
 - **List plates.** Title on the left, what the list is ordered by on the right. Each row is a button at least 58px tall:
   the place and "About N people" on the left, the level with its dot on the right, then a quiet chevron to say the row opens the place.
   The chevron turns white when pointed at. The mock-up has no chevron. Rules between rows.
@@ -183,7 +189,6 @@ Decide these with Michael, with a mock-up or a screenshot, before building them.
 
 - Desktop width. Plates probably sit two across, as the cards do now.
 - The first-visit screen that asks for a station.
-- The full places table.
 - Places in Korean and in dark mode.
 - Loading skeletons and the "didn't load" message.
 - Stations where a line has no figures, branch stations, and line ends on the name board.
