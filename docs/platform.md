@@ -112,12 +112,14 @@ The mock-ups show the minute ("18:10 on a usual weekday"), which looked like a r
 | Band | English | Korean |
 | --- | --- | --- |
 | Seat | You'll get a seat. | 지금은 앉아서 갈 수 있습니다. |
-| Standing | Fine right now. | 지금은 여유롭습니다. |
+| Standing | You'll stand, with room. | 서서 가지만 여유롭습니다. |
 | Crowded | Crowded right now. | 지금 혼잡합니다. |
 | Hell train | Hell train time. | 지금은 지옥철 시간입니다. |
 | No trains | No trains right now. | 지금은 열차가 없습니다. |
 
 The Korean lines are today's lines without the station name. They still need the native-speaker check.
+The standing line said "Fine right now." It was the one headline that did not match its plate, which says "Standing, with room".
+The first screen's second question is "How full is your train?". It asked "How busy is your destination?", but the figures are for the station you board at.
 The browser tab title keeps the station name.
 
 ### A direction plate
@@ -136,8 +138,14 @@ From top to bottom: Seoul board with the search at its foot, headline, the "so a
 
 The headline and the two lines under it are centred, as on Trains. The mock-up shows them set left.
 The band on the Seoul board does not light up when pointed at, as the old level strip did.
-The line for when the readings were taken says "13:45 in Seoul, updated 44 min ago". It had the word "Live" and a beating green dot before it.
-Both are gone: a reading is 31 to 51 minutes old when the page shows it.
+The line for when the readings were taken says "Reading from 13:45 in Seoul, 44 minutes ago". It had the word "Live" and a beating green dot before it.
+Both are gone: a reading is 31 to 51 minutes old when the page shows it. "Updated" went too: it read as if the site had updated.
+Past an hour old it says "Last reading 13:45 in Seoul, 3 hours ago", and past two days it counts in days.
+From then the headline is in the past tense and does not say "right now": "Jamsil was crowded.", "3 places were crowded.", "Nowhere was crowded."
+The place panel does the same: "Crowded at the last reading."
+With nothing crowded the headline is "Seoul is quiet right now." over "Nowhere is crowded." "Business as usual in Seoul." is gone: the readings do not say what is usual for the city.
+The level 보통 is "Normal" in English. It was "About normal".
+The note beside "Most crowded" is "against its own usual", and the footer says a crowd level compares a place with its own last four weeks.
 
 - **The Seoul board.** Its band is every place by crowd level, crowded first, each part as wide as its count. This is the level strip.
   Under the name are the four counts, each a level dot, a number and the level's name.
@@ -156,8 +164,8 @@ Both are gone: a reading is 31 to 51 minutes old when the page shows it.
   Rows are the list plates' rows, ten to a page, most crowded first. No rule above the first one on a phone.
   The places at one level are all as crowded as each other, so they go by how many people are there, most first.
   From 640px a row is four columns under small headings: the place, the next 12 hours as 12 small bars, the people, the level.
-  The foot has the page line on the left and two 44px keys on the right, with their words from 640px. A list of one page has no keys.
-  A search that finds nothing says so on the sign, in one centred line.
+  The foot has the page line on the left and two 44px keys on the right, with their words from 640px. A list of one page has no keys, and says only "7 places".
+  A search that finds nothing says so on the sign, in one centred line, and says to try part of the name.
   It is a list of buttons now, not a table. The white table, its pill badges and the pager under the board are gone.
 - **List plates.** Title on the left, what the list is ordered by on the right. Each row is a button at least 58px tall:
   the place and "About N people" on the left, the level with its dot on the right, then a quiet chevron to say the row opens the place.
@@ -171,13 +179,14 @@ A sheet from the right: the whole screen on a phone, 576px wide with room.
 - **The name strip** is white, as a board is, and stays put while the rest scrolls.
   A 12px band in the place's level colour. The place's name at 30px with the other language's name small beneath it.
   At the right, the copy-link button and the close button, each 44px.
-- **Under it, still white:** the verdict in the Places headline type ("Crowded right now."), then "About N to N people".
-  The "than usual" line follows when the place has enough earlier days to say.
+- **Under it, still white:** the verdict in the Places headline type ("Crowded right now."), then "N to N people".
+  The "than usual for this hour" line follows when the place has enough earlier days to say.
+  Last is the reading-time line, as under the Places headline. A shared link opens straight on the panel, so the panel has to date itself.
 - **The sign** is the rest, in the plate colour to the foot of the sheet. Two parts with a rule between them.
   - "The next 12 hours": bars 88px tall, coloured by level, filling the width. Four times beneath, each at the left edge of its bar.
     No "now" mark: the first bar is the coming hour.
-  - "The week here": the busiest time on the right, or under the title where there is no room.
-    Then the reading for the hour pointed at: day and hour, "About N people", and "Usually crowded" with its dot.
+  - "A usual week here": the busiest time on the right, or under the title where there is no room.
+    Then the reading for the hour pointed at: day and hour, "About N people", and "Usually crowded" with its dot. The hour it is now is marked "Now · Sunday 00:00".
     Then the grid, seven rows of 24px, the hours beneath, and the four levels as a key across the full width.
 - On a 375 by 812 phone the whole panel fits without scrolling.
 
