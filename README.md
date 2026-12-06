@@ -8,7 +8,7 @@
 
 ## What it does
 
-- **Trains.** Search for a station on Seoul Metro's Lines 1 to 8. The site says how full the trains usually are at this time of day, each way, and when it eases.
+- **Trains.** The site opens on your station, or on the busiest one on a first visit. It says how full the trains usually are at this time of day, each way, and when it eases. Any station on Seoul Metro's Lines 1 to 8 is one search away.
 - **Places.** The city estimates how many people are in 121 busy places. The site shows which are most crowded and which hold the most people, with the forecast for the next 12 hours and the usual week for each one.
 - **On any device.** It comes in English and Korean, in light and dark, and installs on a phone as an app that still opens with no connection.
 
