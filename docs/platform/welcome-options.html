@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform: the welcome screen, three options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&amp;family=Do+Hyeon&amp;family=Noto+Sans+KR:wght@500;600&amp;display=swap">
+<style>
+/* Ways to draw the screen Trains shows before a station is chosen, not yet chosen. Each frame is a 375px phone, without the site's header and footer.
+   Every word is one the site already has. Add ?states for option 1 while typing, with nothing found, and for a rider coming back.
+   Add ?ko for Korean and ?dark for the dark colours. */
+:root {
+  --wall: #ECEEF0; --card: #FFFFFF; --edge: #D3D8DE; --ink: #11161D; --muted: #56606E;
+  --plate: #11161D; --quiet: #B9C0CA; --rule: #2A313B;
+}
+.dark { --wall: #0B0E13; --card: #12171E; --edge: #2A323D; --ink: #F2F4F7; --muted: #9AA3AF; --plate: #1C232D; --rule: #36404D; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #555; font-family: Overpass, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; }
+main { display: flex; gap: 32px; justify-content: center; align-items: flex-start; padding: 24px; }
+figure { margin: 0; width: 375px; }
+figcaption { color: #fff; font-size: 15px; line-height: 22px; font-weight: 600; padding-bottom: 8px; min-height: 52px; }
+.page { width: 375px; min-height: 620px; background: var(--wall); color: var(--ink); padding: 18px 16px 32px; }
+p, h1 { margin: 0; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+/* The board: a station's name board with no station on it yet. Its band is the eight lines the figures cover. */
+.board { background: var(--card); border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
+.board.joined { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.band { display: flex; height: 12px; }
+.band i { flex: 1; }
+.search { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 6px 0 14px; font-size: 18px; }
+.search svg { width: 20px; height: 20px; }
+.search .ph { color: var(--muted); flex: 1; }
+.search .typed { flex: 1; }
+.search .clear { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; }
+/* The board's other ways in, as rows under the search. The wording and the underline are "Change station"'s. */
+.way { display: flex; align-items: center; gap: 11px; height: 48px; padding: 0 15px; border-top: 1px solid var(--edge); font-size: 14px; font-weight: 600; }
+.way svg { width: 18px; height: 18px; }
+.way u { text-decoration-color: var(--edge); text-underline-offset: 4px; }
+/* Option 2: the question stands where the station's name will. */
+.asks { padding: 20px 12px 16px; text-align: center; font-size: 30px; line-height: 1.05; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; border-bottom: 1px solid var(--edge); }
+.ko .asks { font-family: 'Do Hyeon', sans-serif; font-size: 32px; font-weight: 400; letter-spacing: 0; line-height: 1.15; word-break: keep-all; }
+
+/* The question on the wall, at the size of the Places headline: under the 56px of a train's verdict, which is the answer. */
+h1 { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.022em; text-align: center; text-wrap: balance; }
+.ko h1 { font-family: 'Do Hyeon', sans-serif; font-size: 40px; line-height: 1.12; font-weight: 400; letter-spacing: 0; word-break: keep-all; }
+.hint { padding-top: 12px; text-align: center; font-size: 16px; line-height: 22px; color: var(--muted); word-break: keep-all; }
+.label { text-align: center; font-size: 14px; line-height: 18px; color: var(--muted); }
+
+/* The busy stations, each a small name board with its lines' band. */
+.minis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 10px; }
+.mini { background: var(--card); border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
+.mini .band { height: 5px; }
+.mini b { display: flex; min-height: 44px; align-items: center; justify-content: center; padding: 4px 8px; text-align: center; font-size: 15px; line-height: 18px; font-weight: 600; text-wrap: balance; word-break: keep-all; }
+
+/* What the search finds, on a sign joined to the board's foot, as on Places. */
+.sign { background: var(--plate); color: #fff; border-radius: 0 0 6px 6px; padding: 0 16px; }
+.sign .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-top: 1px solid var(--rule); font-size: 16px; font-weight: 600; }
+.sign .row:first-child { border-top: 0; }
+.sign .none { padding: 32px 0; text-align: center; font-size: 14px; line-height: 18px; color: var(--quiet); word-break: keep-all; }
+.badges { display: flex; gap: 6px; }
+.badge { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 50%; font-size: 11px; line-height: 1; font-weight: 600; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2); }
+.gap-l { margin-top: 28px; }
+.gap-m { margin-top: 24px; }
+</style>
+</head>
+<body>
+<main></main>
+<script>
+const asked = new URLSearchParams(location.search)
+const ko = asked.has('ko')
+if (asked.has('dark')) document.documentElement.classList.add('dark')
+if (ko) document.documentElement.lang = 'ko'
+
+// The eight lines with figures: each one's colour, and whether its digit is white.
+const LINES = { 1: ['#0052A4', 1], 2: ['#00A84D', 0], 3: ['#EF7C1C', 0], 4: ['#00A4E3', 0], 5: ['#996CAC', 0], 6: ['#CD7C2F', 0], 7: ['#747F00', 1], 8: ['#E6186C', 1] }
+
+// The site's own words, unchanged.
+const S = ko
+  ? { title: '내 열차는 얼마나 혼잡할까요?', hint: '역을 검색해서 확인해 보세요.', search: '역 이름 검색', nearest: '가장 가까운 역 찾기', busy: '혼잡한 역부터 보기', back: '서울역 다시 보기', none: '1~8호선 중에 해당 이름의 역이 없습니다.' }
+  : { title: 'How full is your train?', hint: 'Search for your station to find out.', search: 'Search for a station', nearest: 'Find my nearest station', busy: 'Or try a busy one', back: 'Back to Seoul Station', none: 'No station by that name on Lines 1 to 8.' }
+
+// The eight busiest stations, as the screen lists them now, each with its lines.
+const BUSY = (ko
+  ? ['서울역', '잠실', '홍대입구', '고속터미널', '강남', '사당', '선릉', '성수']
+  : ['Seoul Station', 'Jamsil', 'Hongik Univ.', 'Express Bus Terminal', 'Gangnam', 'Sadang', 'Seolleung', 'Seongsu']
+).map((name, at) => [name, [[1, 4], [2, 8], [2], [3, 7], [2], [2, 4], [2], [2]][at]])
+const FOUND = (ko ? ['강남', '강변', '강동', '강동구청', '강남구청', '강일'] : ['Gangnam', 'Gangbyeon', 'Gangdong', 'Gangdong-gu Office', 'Gangnam-gu Office', 'Gangil']).map((name, at) => [name, [[2], [2], [5], [8], [7], [5]][at]])
+
+const icon = {
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+  clear: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  locate: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3"/><path d="M19 12h3"/><path d="M12 2v3"/><path d="M12 19v3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>',
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
+}
+
+const band = (lines) => `<div class="band">${lines.map((line) => `<i style="background:${LINES[line][0]}"></i>`).join('')}</div>`
+const way = (drawn, text) => `<div class="way">${drawn}<u>${text}</u></div>`
+// The board. `typed` is what is in the search; `ways` are the rows under it; `asks` puts the question on the board.
+const board = ({ typed = '', ways = [way(icon.locate, S.nearest)], asks = false, joined = false } = {}) =>
+  `<div class="board${joined ? ' joined' : ''}">${band([1, 2, 3, 4, 5, 6, 7, 8])}${asks ? `<p class="asks">${S.title}</p>` : ''}` +
+  `<div class="search">${icon.search}${typed ? `<span class="typed">${typed}</span><span class="clear">${icon.clear}</span>` : `<span class="ph">${S.search}</span>`}</div>${typed ? '' : ways.join('')}</div>`
+const question = (hint = false) => `<h1>${S.title}</h1>${hint ? `<p class="hint">${S.hint}</p>` : ''}`
+const busy = () => `<p class="label">${S.busy}</p><div class="minis">${BUSY.map(([name, lines]) => `<div class="mini">${band(lines)}<b>${name}</b></div>`).join('')}</div>`
+const badge = (line) => `<span class="badge" style="background:${LINES[line][0]};color:${LINES[line][1] ? '#fff' : '#11161D'}">${line}</span>`
+const sign = (found) =>
+  `<div class="sign">${found.length ? found.map(([name, lines]) => `<div class="row">${name}<span class="badges">${lines.map(badge).join('')}</span></div>`).join('') : `<p class="none">${S.none}</p>`}</div>`
+const under = (top, html) => `<div class="${top}">${html}</div>`
+
+const OPTIONS = [
+  ['1. The board waits. The board, then the question, then the busy stations: the order Trains has.', board() + under('gap-l', question()) + under('gap-l', busy())],
+  ['2. Just the board. The board asks the question. Nothing else.', board({ asks: true })],
+  ['3. Question first. Today\'s order and words, in the Platform materials.', under('', question(true)) + under('gap-m', board()) + under('gap-l', busy())],
+]
+const STATES = [
+  ['1, typing. What it finds hangs under the board as a sign, and covers nothing. The field has a clear button.', board({ typed: ko ? '강' : 'gang', joined: true }) + sign(FOUND) + under('gap-l', question()) + under('gap-l', busy())],
+  ['1, nothing found.', board({ typed: ko ? '강낭' : 'gangm', joined: true }) + sign([]) + under('gap-l', question()) + under('gap-l', busy())],
+  ['1, for a rider coming back. "Back to" is a row on the board.', board({ ways: [way(icon.back, S.back), way(icon.locate, S.nearest)] }) + under('gap-l', question()) + under('gap-l', busy())],
+]
+
+document.querySelector('main').innerHTML = (asked.has('states') ? STATES : OPTIONS)
+  .map(([caption, html]) => `<figure><figcaption>${caption}</figcaption><div class="page${ko ? ' ko' : ''}">${html}</div></figure>`)
+  .join('')
+</script>
+</body>
+</html>

@@ -49,6 +49,13 @@ const DAY_KINDS = ['weekday', 'saturday', 'sunday'] as const
 export type DayKind = (typeof DAY_KINDS)[number]
 
 /**
+ * The hour a day's trains have stopped by. The figures run from 05:30 to the
+ * half hour that starts at 00:30, so the trains before one in the morning
+ * belong to the day before.
+ */
+const SERVICE_ENDS = 1
+
+/**
  * Which way a train is going. `on` is the direction of rising stop numbers:
  * "down" on most lines, the inner loop on Line 2. `back` is the other way.
  */
@@ -83,8 +90,11 @@ export type Outlook = {
   /** How full the trains are in this half hour, or null when none run. */
   now: number | null
   band: Band | null
-  /** What comes next today, which is what someone deciding whether to wait wants to know. */
-  ahead: Ahead
+  /**
+   * What comes next today, which is what someone deciding whether to wait wants to know.
+   * Null once the last train has gone: there is nothing ahead to say.
+   */
+  ahead: Ahead | null
   /** How full the fullest half hour of the day gets, which sets the height of the day's chart. */
   worst: number
   values: readonly (number | null)[]
@@ -106,6 +116,10 @@ export class TrainCrowding {
    * figures: for the way out of a line's last stop, where no train goes, and
    * for a platform it has filed under another row. Read as figures they would
    * say every train that way is empty all day.
+   *
+   * A zero inside a row is a half hour with no train: before the first one,
+   * after the last, which on a Saturday or Sunday is before the table ends.
+   * It is kept as null, so that it is never read as a train with every seat free.
    */
   constructor(file: RawCrowdingFile, lineOf: (n: number) => Line | null, stationAt: (line: Line, name: string) => Station | null) {
     this.slots = file.slots
@@ -121,7 +135,7 @@ export class TrainCrowding {
       const toward = apart?.toward ?? null
       const key = TrainCrowding.key(day as DayKind, line, station, heading, toward)
       if (this.figures.has(key)) continue
-      this.figures.set(key, values)
+      this.figures.set(key, values.map((value) => value || null))
       const ways = this.ways.get(station) ?? []
       if (!ways.some((way) => way.line === line && way.heading === heading && way.toward === toward)) ways.push({ line, heading, toward, loop: apart?.loop ?? false })
       this.ways.set(station, ways)
@@ -133,10 +147,15 @@ export class TrainCrowding {
     return `${day}|${line.id}|${station.key}|${heading}|${toward ?? ''}`
   }
 
-  /** The kind of day a moment falls on in Seoul. With no moment, now. */
+  /**
+   * The kind of day a moment falls on in Seoul, as the trains count days: the
+   * last trains run past midnight, so ten past twelve on a Saturday morning is
+   * still Friday's service. With no moment, now.
+   */
   static today(moment?: Date | number): DayKind {
-    const { day } = seoulTime(moment)
-    return day === 5 ? 'saturday' : day === 6 ? 'sunday' : 'weekday'
+    const { day, hour } = seoulTime(moment)
+    const service = hour < SERVICE_ENDS ? (day + 6) % 7 : day
+    return service === 5 ? 'saturday' : service === 6 ? 'sunday' : 'weekday'
   }
 
   /** The half hour a moment in Seoul falls in, as an index into `slots`, or null outside service hours. */
@@ -188,8 +207,11 @@ export class TrainCrowding {
         const worst = Math.max(0, ...values.map((value) => value ?? 0))
         // The first later half hour on the other side of "crowded". With no trains running yet, the whole day is still to come.
         const crowdedNow = band !== null && band >= 2
-        const turn = values.findIndex((value, index) => (slot === null || index > slot) && value !== null && bandOf(value) >= 2 !== crowdedNow)
-        const ahead: Ahead = turn >= 0 ? { kind: crowdedNow ? 'eases' : 'crowds', at: this.slots[turn] } : { kind: crowdedNow ? 'staysCrowded' : 'staysClear' }
+        const later = (index: number) => slot === null || index > slot
+        const turn = values.findIndex((value, index) => later(index) && value !== null && bandOf(value) >= 2 !== crowdedNow)
+        // With no train now and none later, the day's last train has gone.
+        const over = now === null && !values.some((value, index) => later(index) && value !== null)
+        const ahead: Ahead | null = over ? null : turn >= 0 ? { kind: crowdedNow ? 'eases' : 'crowds', at: this.slots[turn] } : { kind: crowdedNow ? 'staysCrowded' : 'staysClear' }
         return [{ line, heading, toward, loop, now, band, ahead, worst, values }]
       })
   }

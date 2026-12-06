@@ -1,4 +1,4 @@
-import { LocateFixed, Search } from 'lucide-react'
+import { LocateFixed, Search, X } from 'lucide-react'
 import { type KeyboardEvent, useId, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -10,18 +10,21 @@ import type { TrainCrowding } from '@/model/crowding'
 import { kilometresBetween } from '@/model/geo'
 import type { Station, StationDirectory } from '@/model/station'
 
-/** Further than this from every station, the reader is not in Seoul. */
+/** Further than this from every station with figures, there is no station to offer. */
 const NEARBY_KM = 15
 
-/** A keyboard on screen covers half a phone, so the search only takes the focus by itself where there is a real one. */
-const HAS_KEYBOARD = typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches
+/** The key at the end of the search's row: the nearest station, or with something typed the way back. */
+const END_KEY = 'absolute inset-y-0 right-[5px] my-auto size-11'
 
 /**
- * The station search, and under it the button that finds the nearest station
- * instead. It is the first thing on the first screen, the question.
- * It can be typed into before the figures arrive, and answers once they have.
+ * The way to any other station, in two parts that belong to a station's name
+ * board. `foot` is the board's last row: the search, with the key that finds
+ * the nearest station beside it, where the Seoul board on Places has its own
+ * search. `sign` is what the search finds, on a dark sign that hangs under the
+ * board, so it covers nothing. While it shows, `joined` is true and the board's
+ * foot is square.
  */
-export function StationSearch({
+export function useStationSearch({
   stations,
   crowding,
   onChoose,
@@ -33,6 +36,7 @@ export function StationSearch({
   const { lang, s } = useLanguage()
   const [text, setText] = useState('')
   const [active, setActive] = useState(0)
+  const [locating, setLocating] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const listId = useId()
 
@@ -41,25 +45,32 @@ export function StationSearch({
   const matches = searched ? stations.search(text, { among: (station) => crowding.covers(station) }) : []
   const picked = Math.min(active, matches.length - 1)
 
-  const choose = (next: Station) => {
+  const clear = () => {
     setText('')
     setActive(0)
+  }
+
+  const choose = (next: Station) => {
+    clear()
     input.current?.blur() // puts a phone's keyboard away, so the answer is not hidden behind it
     onChoose(next)
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') return setText('')
+    if (event.key === 'Escape') return clear()
     if (!matches.length || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return
     event.preventDefault()
     setActive((picked + (event.key === 'ArrowDown' ? 1 : matches.length - 1)) % matches.length)
   }
 
   const nearest = () => {
-    if (!crowding) return
+    // A second press while the first is still looking would only ask twice.
+    if (!crowding || locating) return
     if (!('geolocation' in navigator)) return void toast.error(s.nearFailed)
+    setLocating(true)
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        setLocating(false)
         const here = { lat: coords.latitude, lng: coords.longitude }
         const [closest] = crowding.stations
           .flatMap((each) => (each.location ? [{ each, km: kilometresBetween(here, each.location) }] : []))
@@ -67,46 +78,91 @@ export function StationSearch({
         if (closest && closest.km < NEARBY_KM) choose(closest.each)
         else toast.info(s.nearFar)
       },
-      (error) => toast.error(error.code === error.PERMISSION_DENIED ? s.nearDenied : s.nearFailed),
+      (error) => {
+        setLocating(false)
+        toast.error(error.code === error.PERMISSION_DENIED ? s.nearDenied : s.nearFailed)
+      },
       { timeout: 10_000, maximumAge: 60_000 },
     )
   }
 
-  return (
-    <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-3">
-      <form
-        className="relative w-full"
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (matches[picked]) choose(matches[picked])
+  const foot = (
+    <form
+      className="relative mt-2.5 border-t"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (matches[picked]) choose(matches[picked])
+      }}
+    >
+      <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2" aria-hidden="true" />
+      <Input
+        ref={input}
+        value={text}
+        onChange={(event) => {
+          setText(event.target.value)
+          setActive(0)
         }}
-      >
-        <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <Input
-          ref={input}
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value)
-            setActive(0)
+        onKeyDown={onKeyDown}
+        placeholder={s.pickSearch}
+        aria-label={s.pickSearch}
+        role="combobox"
+        aria-expanded={matches.length > 0}
+        // The list is only there while something is found, so only then is there anything to point at.
+        aria-controls={matches.length ? listId : undefined}
+        aria-autocomplete="list"
+        aria-activedescendant={matches.length ? `${listId}-${picked}` : undefined}
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        enterKeyHint="search"
+        className="h-[54px] rounded-none border-0 bg-transparent pr-14 pl-11 text-base shadow-none focus-visible:ring-ring focus-visible:ring-inset md:text-base ko:pt-1.5 dark:bg-transparent"
+      />
+      {text ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={s.placeSearchClear}
+          onClick={() => {
+            clear()
+            input.current?.focus()
           }}
-          onKeyDown={onKeyDown}
-          placeholder={s.pickSearch}
-          aria-label={s.pickSearch}
-          role="combobox"
-          aria-expanded={matches.length > 0}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={matches.length ? `${listId}-${picked}` : undefined}
-          autoFocus={HAS_KEYBOARD}
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="search"
-          className="h-14 rounded-xl pl-12 text-lg md:text-lg"
-        />
-        {searched && (
-          <div className="absolute inset-x-0 top-full z-10 mt-1 rounded-lg border bg-popover p-1 text-left shadow-md">
-            <ul id={listId} role="listbox" aria-label={s.pickSearch}>
+          className={END_KEY}
+        >
+          <X />
+        </Button>
+      ) : (
+        // Still in reach of the keyboard while it looks, so the focus is not lost. It says it is busy instead.
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={s.pickNearest}
+          title={s.pickNearest}
+          aria-busy={locating}
+          aria-disabled={locating}
+          disabled={!crowding}
+          onClick={nearest}
+          className={`${END_KEY} aria-busy:opacity-50`}
+        >
+          <LocateFixed className="size-5" />
+        </Button>
+      )}
+    </form>
+  )
+
+  const sign = (
+    <>
+      {/* What the search found, said to a screen reader each time it changes. */}
+      <p role="status" className="sr-only">
+        {searched ? (matches.length ? s.pickFound(matches.length) : s.pickNone) : ''}
+      </p>
+      {searched && (
+        <div className="on-plate rounded-b-lg bg-plate px-4">
+          {matches.length === 0 ? (
+            <p className="py-8 text-center text-sm break-keep text-plate-quiet">{s.pickNone}</p>
+          ) : (
+            <ul id={listId} role="listbox" aria-label={s.pickSearch} className="flex flex-col">
               {matches.map((each, index) => (
                 <li
                   key={each.key}
@@ -115,29 +171,25 @@ export function StationSearch({
                   aria-selected={index === picked}
                   onClick={() => choose(each)}
                   onPointerMove={() => setActive(index)}
-                  className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-3 active:bg-accent aria-selected:bg-accent sm:py-2"
+                  className="-mx-4 cursor-pointer px-4 active:bg-white/10 aria-selected:bg-white/[0.07]"
                 >
-                  <span className="truncate">{each.name(lang)}</span>
-                  <span className="flex shrink-0 gap-1">
-                    {each.lines.map((line) => (
-                      <LineBadge key={line.id} line={line} />
-                    ))}
+                  {/* The rule between rows stops short of the sign's edges. The row's own ground runs to them. */}
+                  <span className="flex min-h-12 items-center justify-between gap-3 border-t border-plate-rule font-semibold [li:first-child>&]:border-t-transparent">
+                    <span className="truncate">{each.name(lang)}</span>
+                    <span className="flex shrink-0 gap-1.5">
+                      {each.lines.map((line) => (
+                        <LineBadge key={line.id} line={line} />
+                      ))}
+                    </span>
                   </span>
                 </li>
               ))}
             </ul>
-            {matches.length === 0 && (
-              <p role="status" className="px-3 py-3 text-muted-foreground sm:py-2">
-                {s.pickNone}
-              </p>
-            )}
-          </div>
-        )}
-      </form>
-      <Button variant="ghost" onClick={nearest} disabled={!crowding} className="h-10 px-3">
-        <LocateFixed />
-        {s.pickNearest}
-      </Button>
-    </div>
+          )}
+        </div>
+      )}
+    </>
   )
+
+  return { foot, sign, joined: searched }
 }

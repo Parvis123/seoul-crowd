@@ -50,7 +50,7 @@ export function ScreenSwitch({ screen }: { screen: Screen }) {
       <ToggleGroup.Item
         value="trains"
         aria-label={s.navTrains}
-        // Tapping Trains while already on it goes to the first screen, the way a tab bar in an app does.
+        // Tapping Trains while already on it goes back to the reader's own station, the way a tab bar in an app does.
         onClick={() => screen === 'trains' && setAddress({ view: 'home', station: null }, { push: true })}
         className={ITEM}
       >

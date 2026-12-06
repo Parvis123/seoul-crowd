@@ -90,7 +90,8 @@ export function DirectionPlate({
         {outlook.band !== null && <span className={`mt-2 size-3.5 shrink-0 rounded-full ko:mt-2.5 ${LEVEL_DOT[outlook.band]}`} aria-hidden="true" />}
         <span>{outlook.band === null ? s.trainNone : s.verdicts[outlook.band]}</span>
       </h2>
-      <p className="text-[15px] leading-5 text-plate-quiet tabular-nums">{'at' in outlook.ahead ? s.ahead[outlook.ahead.kind](outlook.ahead.at) : s.ahead[outlook.ahead.kind]}</p>
+      {/* After the last train there is nothing ahead to say. The line keeps its height, so the plate does not change size. */}
+      <p className="min-h-5 text-[15px] leading-5 text-plate-quiet tabular-nums">{outlook.ahead && ('at' in outlook.ahead ? s.ahead[outlook.ahead.kind](outlook.ahead.at) : s.ahead[outlook.ahead.kind])}</p>
 
       {/* The day in half hours. Colour is how the train feels. What has passed is faded, and a white block on the track below marks the half hour it is now. */}
       <div className="mt-1.5 flex flex-col">

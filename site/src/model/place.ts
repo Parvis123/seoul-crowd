@@ -162,6 +162,23 @@ export class Place {
     this.koreanInitials = initials(raw.name)
   }
 
+  /**
+   * The forecast in one fact: the highest level the city expects in the coming
+   * hours, and the first stretch of hours that holds it. `from` is the hour of
+   * the day the stretch starts and `to` the hour it ends, so two hours from
+   * noon is 12 to 14. `throughout` when every hour ahead is at that level.
+   * Null when the city gave no forecast.
+   */
+  get forecastPeak(): { level: CrowdLevel; from: number; to: number; throughout: boolean } | null {
+    const hours = this.forecast
+    if (!hours.length) return null
+    const top = Math.max(...hours.map((hour) => hour.level.rank))
+    const first = hours.findIndex((hour) => hour.level.rank === top)
+    let last = first
+    while (hours[last + 1]?.level.rank === top) last += 1
+    return { level: hours[first].level, from: hours[first].hour, to: (hours[last].hour + 1) % 24, throughout: first === 0 && last === hours.length - 1 }
+  }
+
   /** The name for a list or a headline: a short one where the city's own runs long. */
   name(lang: Lang): string {
     return this.names[lang]
