@@ -17,6 +17,9 @@ The `.html` files are the exact markup, with every size and colour inline. Open 
 | Trains in Korean | [korean.png](platform/korean.png) | [korean.html](platform/korean.html) |
 | Trains in dark mode | [dark.png](platform/dark.png) | [dark.html](platform/dark.html) |
 | Places | [places.png](platform/places.png) | [places.html](platform/places.html) |
+| The first screen, three options | | [welcome-options.html](platform/welcome-options.html) |
+| No first screen, beside the first screen as built | | [no-welcome.html](platform/no-welcome.html) |
+| The forecast in words, two options. A was chosen on 2026-12-06 and is built | | [forecast-sentence.html](platform/forecast-sentence.html) |
 
 The same boards are on a canvas in Michael's Claude account: https://claude.ai/artifact/32fGi49pDaBoQJR6gnZ54r
 
@@ -93,7 +96,8 @@ From top to bottom: name board, headline, note, one plate per direction, the "no
 - The station's name, centred, with the name in the other language small beneath it.
 - One row per line: the stop before on the left, the stop number in a ring of the line's colour, the stop after on the right.
   Left is the falling stop number (`back`), right is the rising one (`on`). Names wrap; some English ones are long ("Seoul Nat'l Univ. of Education").
-- "Change station" at the bottom. It replaces the search box and the separate change button on this screen.
+  A stop the site has figures for is a link, with a chevron on its outer side. A stop without figures is only its name, with the chevron's space left empty.
+- The search for another station at the bottom. See "No first screen" below.
 
 The stops before and after are not in the model yet. `stations.json` has every stop as `[line, stop number, name]`, which is enough.
 Branch ends, forks and the Seongsu and Sindorim branches need a decision when you get there. Ask Michael.
@@ -111,16 +115,20 @@ The mock-ups show the minute ("18:10 on a usual weekday"), which looked like a r
 
 | Band | English | Korean |
 | --- | --- | --- |
-| Seat | You'll get a seat. | 지금은 앉아서 갈 수 있습니다. |
+| Seat | You'll get a seat. | 앉아서 갈 수 있습니다. |
 | Standing | You'll stand, with room. | 서서 가지만 여유롭습니다. |
-| Crowded | Crowded right now. | 지금 혼잡합니다. |
-| Hell train | Hell train time. | 지금은 지옥철 시간입니다. |
+| Crowded | Crowded at this hour. | 이 시간대는 혼잡합니다. |
+| Hell train | Hell train time. | 지옥철 시간입니다. |
 | No trains | No trains right now. | 지금은 열차가 없습니다. |
 
-The Korean lines are today's lines without the station name. They still need the native-speaker check.
+No band says "right now" or 지금: the figures are what is usual for the half hour, and the note under the headline says so. "Crowded right now." became "Crowded at this hour." on 2026-12-06.
+The Korean lines still need the native-speaker check.
 The standing line said "Fine right now." It was the one headline that did not match its plate, which says "Standing, with room".
-The first screen's second question is "How full is your train?". It asked "How busy is your destination?", but the figures are for the station you board at.
 The browser tab title keeps the station name.
+
+A half hour with no train says "No trains" on its plate, with no bar in the chart and no line about what comes next once the last train has gone.
+In the figures that is a zero. On a Saturday or Sunday the last trains go before the table's last half hour.
+Until one in the morning the day is still the day before, since those are its last trains: at ten past twelve on a Saturday morning the note says "on a weekday".
 
 ### A direction plate
 
@@ -131,6 +139,18 @@ The browser tab title keeps the station name.
 - The day chart: 60px tall, bars 2px apart, coloured by band, the past at about a third strength.
   Under it a 5px track with a 12px white block under the current half hour. Then the four tick labels.
   The white block replaces today's ring around the current bar.
+### No first screen
+
+There is no screen that asks for a station. Michael chose this on 6 December 2026: option A of [no-welcome.html](platform/no-welcome.html), over the welcome screen drawn in [welcome-options.html](platform/welcome-options.html) and built the same day.
+
+- **There is always a station.** The one in the address, else the one chosen here before, else the busiest (Seoul Station as the figures stand). A first visit's station is not kept as the reader's own until they choose one.
+- **The search is the name board's foot**, 54px tall under a rule, where the Seoul board has its search. It replaces "Change station".
+- **"Find my nearest station" is a key at the end of that row.** It is an icon. Its words are its label and its tooltip.
+- **With something typed** the key gives its place to a clear button, and what the search finds hangs under the board on a dark sign, as on Places. It is part of the page, so it covers nothing.
+- **Choosing a station** changes the board in place and makes that station the reader's own. The headline takes the focus, so a keyboard or a screen reader carries on from the answer.
+- **The site's name, and Trains pressed twice,** lead back to the reader's own station.
+
+Gone with the screen: the two questions ("Is it hell train time?", "How full is your train?"), the hint under them, the busy-station shortcuts and "Back to".
 
 ## Places
 
@@ -138,11 +158,11 @@ From top to bottom: Seoul board with the search at its foot, headline, the "so a
 
 The headline and the two lines under it are centred, as on Trains. The mock-up shows them set left.
 The band on the Seoul board does not light up when pointed at, as the old level strip did.
-The line for when the readings were taken says "Reading from 13:45 in Seoul, 44 minutes ago". It had the word "Live" and a beating green dot before it.
+The line for when the readings were taken says "Reading from 13:45 Seoul time, 44 minutes ago". It had the word "Live" and a beating green dot before it.
 Both are gone: a reading is 31 to 51 minutes old when the page shows it. "Updated" went too: it read as if the site had updated.
-Past an hour old it says "Last reading 13:45 in Seoul, 3 hours ago", and past two days it counts in days.
+Past an hour old it says "Last reading 13:45 Seoul time, 3 hours ago", and past two days it counts in days.
 From then the headline is in the past tense and does not say "right now": "Jamsil was crowded.", "3 places were crowded.", "Nowhere was crowded."
-The place panel does the same: "Crowded at the last reading."
+The place panel does the same: "Was crowded."
 With nothing crowded the headline is "Seoul is quiet right now." over "Nowhere is crowded." "Business as usual in Seoul." is gone: the readings do not say what is usual for the city.
 The level 보통 is "Normal" in English. It was "About normal".
 The footer says a crowd level compares a place with its own last four weeks.
@@ -168,7 +188,7 @@ The footer says a crowd level compares a place with its own last four weeks.
   A search that finds nothing says so on the sign, in one centred line, and says to try part of the name.
   It is a list of buttons now, not a table. The white table, its pill badges and the pager under the board are gone.
 - **List plates.** The title, then a sentence straight under it saying what the list is ranked by. Format C of [list-titles.html](platform/list-titles.html).
-  "Most crowded": "Compared with what is usual for each place." "Most people": "In total, whether crowded or not."
+  "Most crowded": "Each place against its own last four weeks." "Most people": "By number of people, crowded or not."
   The sentence was a few words at the plate's far edge ("against its own usual", "by headcount"), which read as a footnote and were not plain English.
   Each row is a button at least 58px tall, ending in what its list is ranked by, then a quiet chevron to say the row opens the place.
   In "Most crowded" that is the level with its dot, with "About N people" under the name.
@@ -184,13 +204,17 @@ A sheet from the right: the whole screen on a phone, 576px wide with room.
   A 12px band in the place's level colour. The place's name at 30px with the other language's name small beneath it.
   At the right, the copy-link button and the close button, each 44px.
 - **Under it, still white:** the verdict in the Places headline type ("Crowded right now."), then "N to N people".
-  The "than usual for this hour" line follows when the place has enough earlier days to say.
+  The "than usual for this hour" line follows when the place has enough earlier days to say. It counts people and says so ("Fewer people than usual for this hour"), to keep it apart from the level.
   Last is the reading-time line, as under the Places headline. A shared link opens straight on the panel, so the panel has to date itself.
 - **The sign** is the rest, in the plate colour to the foot of the sheet. Two parts with a rule between them.
-  - "The next 12 hours": bars 88px tall, coloured by level, filling the width. Four times beneath, each at the left edge of its bar.
+  - "The next 12 hours": one sentence 6px under the title, in the type and colour of a train plate's "Eases around 19:00."
+    It names the highest level the forecast reaches and the hours that hold it: "Crowded from 12:00 to 14:00." (12:00부터 14:00까지 혼잡합니다.)
+    Two hours from 12:00 end at 14:00. Where that level comes twice, the sentence names the first time. One level all the way says "Relaxed for the next 12 hours." (앞으로 12시간 동안 여유롭습니다.)
+    The bars' colours are then not the only thing saying the level: on a phone the bars' own words need a pointer.
+    Then the bars, 12px under the sentence, 88px tall, coloured by level, filling the width. Four times beneath, each at the left edge of its bar.
     No "now" mark: the first bar is the coming hour.
   - "A usual week here": the busiest time on the right, or under the title where there is no room.
-    Then the reading for the hour pointed at: day and hour, "About N people", and "Usually crowded" with its dot. The hour it is now is marked "Now · Sunday 00:00".
+    Then the reading for the hour pointed at: day and hour, "Usually about N people", and "Usually crowded" with its dot. Both say "usually": the grid is an average, not the latest reading. The hour it is now is marked "Now · Sunday 00:00".
     Then the grid, seven rows of 24px, the hours beneath, and the four levels as a key across the full width.
 - On a 375 by 812 phone the whole panel fits without scrolling.
 
@@ -207,7 +231,6 @@ The place sentence is "Place figures are the city's estimates from mobile phone 
 Decide these with Michael, with a mock-up or a screenshot, before building them.
 
 - Desktop width. Plates probably sit two across, as the cards do now.
-- The first-visit screen that asks for a station.
 - Places in Korean and in dark mode.
 - Loading skeletons and the "didn't load" message.
 - Stations where a line has no figures, branch stations, and line ends on the name board.

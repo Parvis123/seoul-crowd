@@ -42,7 +42,8 @@ const en = {
   panelNow: (range: string) => `${range} people`,
   // The place panel's headline, by crowd level, relaxed first.
   panelHeadline: ['Relaxed right now.', 'Normal right now.', 'Slightly crowded right now.', 'Crowded right now.'],
-  panelHeadlineStale: ['Relaxed at the last reading.', 'Normal at the last reading.', 'Slightly crowded at the last reading.', 'Crowded at the last reading.'],
+  // Past tense, as the Places headline is. The reading-time line under it says which reading.
+  panelHeadlineStale: ['Was relaxed.', 'Was normal.', 'Was slightly crowded.', 'Was crowded.'],
   usuallyLevel: (level: string) => `Usually ${level.toLowerCase()}`,
   close: 'Close',
   // The grid is each hour's average over the weeks on record, not this week.
@@ -53,7 +54,9 @@ const en = {
   cellEmpty: (time: string) => `${time}: no reading yet`,
   noReading: 'No reading yet',
   aboutPeople: (people: string) => `About ${people} people`,
-  cellPeople: (time: string, people: string) => `${time}: about ${people} people`,
+  // The week grid's figures are averages over the weeks on record, so they say "usually". A list row's figure is the latest reading, so it does not.
+  usuallyPeople: (people: string) => `Usually about ${people} people`,
+  cellPeople: (time: string, people: string) => `${time}: usually about ${people} people`,
   cellLevel: (time: string, level: string, people: string) => `${time}: usually ${level.toLowerCase()}, about ${people} people`,
   days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   daysLong: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
@@ -61,6 +64,10 @@ const en = {
   hour: (h: number) => `${String(h).padStart(2, '0')}:00`,
 
   forecastTitle: 'The next 12 hours',
+  // The forecast in a sentence, so that its colours are not the only thing saying it: the highest level the city expects ahead and the hours it holds.
+  // By crowd level, relaxed first.
+  forecastSpan: (rank: number, from: string, to: string) => `${['Relaxed', 'Normal', 'Slightly crowded', 'Crowded'][rank]} from ${from} to ${to}.`,
+  forecastThroughout: (rank: number) => `${['Relaxed', 'Normal', 'Slightly crowded', 'Crowded'][rank]} for the next 12 hours.`,
   forecastColumn: (hour: string, level: string, range: string) => `${hour}: ${level}, ${range} people`,
 
   copyLink: 'Copy a link to this place',
@@ -69,14 +76,14 @@ const en = {
 
   nearDenied: 'Location is blocked for this site. Allow it in the browser, then try again.',
   nearFailed: 'Could not find where you are. Search for your station instead.',
-  nearFar: 'You are outside Seoul. Search for a station instead.',
+  nearFar: 'No station on Lines 1 to 8 is near you. Search for one instead.',
 
-  loading: 'Loading the latest figures',
+  loading: 'Loading the figures',
   // When the city took the readings, and how long ago. Past an hour it is the last reading, and past two days its age is in days.
   readingFresh: (time: string, minutes: number) =>
-    `Reading from ${time} in Seoul, ${minutes < 1 ? 'just now' : minutes === 1 ? '1 minute ago' : `${minutes} minutes ago`}`,
+    `Reading from ${time} Seoul time, ${minutes < 1 ? 'just now' : minutes === 1 ? '1 minute ago' : `${minutes} minutes ago`}`,
   readingStale: (time: string, hours: number) =>
-    `Last reading ${time} in Seoul, ${hours < 48 ? (hours === 1 ? '1 hour ago' : `${hours} hours ago`) : `${Math.round(hours / 24)} days ago`}`,
+    `Last reading ${time} Seoul time, ${hours < 48 ? (hours === 1 ? '1 hour ago' : `${hours} hours ago`) : `${Math.round(hours / 24)} days ago`}`,
 
   routeToward: (station: string) => `toward ${station}`,
   // Line 6 ends in a one-way loop, and at Eungam one platform's trains set out round it.
@@ -90,25 +97,22 @@ const en = {
   navTrains: 'Trains',
   navPlaces: 'Places',
   navLabel: 'Screen',
-  pickTitle: ['Is it hell train time?', 'How full is your train?'],
-  pickHint: 'Search for your station to find out.',
   pickSearch: 'Search for a station',
   pickNearest: 'Find my nearest station',
   pickNone: 'No station by that name on Lines 1 to 8.',
-  pickBusy: 'Or try a busy one',
-  pickBack: (station: string) => `Back to ${station}`,
-  changeStation: 'Change station',
+  pickFound: (count: number) => (count === 1 ? '1 station' : `${count} stations`),
   verdicts: ['You’ll get a seat', 'Standing, with room', 'Crowded', 'Hell train'],
   // The name board above the headline says which station, so the headline does not.
+  // The figures are what is usual for the half hour, so no band says "right now". Only the timetable's "no trains" does.
   verdictHeadline: (band: number | null) =>
-    band === null ? 'No trains right now.' : ['You’ll get a seat.', 'You’ll stand, with room.', 'Crowded right now.', 'Hell train time.'][band],
+    band === null ? 'No trains right now.' : ['You’ll get a seat.', 'You’ll stand, with room.', 'Crowded at this hour.', 'Hell train time.'][band],
   // The name board, for a screen reader: what the board is, and the ring that holds a line's stop number.
   boardLabel: 'This station',
   // The Places board: the city's name, and its name in the other language beneath.
   city: 'Seoul',
   cityOther: '서울',
-  stopLabel: (line: string, stop: string) => `${line}, ${stop}`,
-  trainNone: 'No trains in this half hour',
+  stopLabel: (line: string, stop: string) => `${line}, stop ${stop}`,
+  trainNone: 'No trains',
   // What comes next today for the trains one way: see `Ahead` in the crowding model.
   ahead: {
     eases: (time: string) => `Eases around ${time}.`,
@@ -117,19 +121,20 @@ const en = {
     staysClear: 'Not crowded for the rest of the day.',
   },
   // Against the place's usual for this hour. The crowd level beside it is against its last four weeks, so the two can differ.
+  // These count people, and say so, to keep them apart from the level.
   usualWords: [
-    'Much quieter than usual for this hour',
-    'Quieter than usual for this hour',
-    'About as busy as usual for this hour',
-    'A little busier than usual for this hour',
-    'Busier than usual for this hour',
-    'Much busier than usual for this hour',
+    'Far fewer people than usual for this hour',
+    'Fewer people than usual for this hour',
+    'About as many people as usual for this hour',
+    'A few more people than usual for this hour',
+    'More people than usual for this hour',
+    'Far more people than usual for this hour',
   ],
   // The two short lists on Places. The sentence under each title says what its list is ranked by, since the two titles sound alike.
   listCrowded: 'Most crowded',
-  listCrowdedNote: 'Compared with what is usual for each place.',
+  listCrowdedNote: 'Each place against its own last four weeks.',
   listPeople: 'Most people',
-  listPeopleNote: 'In total, whether crowded or not.',
+  listPeopleNote: 'By number of people, crowded or not.',
   allPlaces: (count: number) => `All ${count} places`,
   allPlacesShort: (count: number) => `All ${count}`,
   placeSearch: 'Search for a place',
@@ -138,14 +143,14 @@ const en = {
   colPlace: 'Place',
   colAhead: 'Next 12 hours',
   colPeople: 'People',
-  colNow: 'Now',
+  colNow: 'Level',
   pageOf: (page: number, pages: number, count: number) => `Page ${page} of ${pages} · ${count} places`,
   // A list that fits on one page says only how many it holds.
   placeCount: (count: number) => (count === 1 ? '1 place' : `${count} places`),
   pagePrevious: 'Previous',
   pageNext: 'Next',
   // Each screen's foot explains that screen's own figures.
-  aboutTrains: 'Train figures are Seoul Metro’s usual levels for each half hour on Lines 1 to 8, not a live count.',
+  aboutTrains: 'Train figures are Seoul Metro’s usual levels for each half hour, on Lines 1 to 8. They are not live.',
   // Two sentences: where the figures come from, and what a crowd level is measured against.
   aboutPlaces: 'Place figures are the city’s estimates from mobile phone data. A crowd level compares a place with its own last four weeks.',
   dayKinds: { weekday: 'weekday', saturday: 'Saturday', sunday: 'Sunday' } as Record<string, string>,
@@ -185,16 +190,17 @@ const ko: Strings = {
 
   panelNow: (range) => range,
   panelHeadline: ['지금 여유롭습니다.', '지금 보통입니다.', '지금 약간 혼잡합니다.', '지금 혼잡합니다.'],
-  panelHeadlineStale: ['마지막 기록에서는 여유로웠습니다.', '마지막 기록에서는 보통이었습니다.', '마지막 기록에서는 약간 혼잡했습니다.', '마지막 기록에서는 혼잡했습니다.'],
+  panelHeadlineStale: ['여유로웠습니다.', '보통이었습니다.', '약간 혼잡했습니다.', '혼잡했습니다.'],
   usuallyLevel: (level) => `평소 ${level}`,
   close: '닫기',
-  weekTitle: '요일·시간대별 인구',
+  weekTitle: '이곳의 평소 일주일',
   weekNow: (time) => `지금 · ${time}`,
-  weekBusiest: (day, time) => `${day} ${time}경 가장 혼잡합니다.`,
+  weekBusiest: (day, time) => `${day} ${time}경 사람이 가장 많습니다.`,
   cellEmpty: (time) => `${time}: 아직 기록 없음`,
   noReading: '아직 기록 없음',
   aboutPeople: (people) => `약 ${people}명`,
-  cellPeople: (time, people) => `${time}: 약 ${people}명`,
+  usuallyPeople: (people) => `평소 약 ${people}명`,
+  cellPeople: (time, people) => `${time}: 평소 약 ${people}명`,
   cellLevel: (time, level, people) => `${time}: 평소 ${level}, 약 ${people}명`,
   days: ['월', '화', '수', '목', '금', '토', '일'],
   daysLong: ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'],
@@ -202,6 +208,8 @@ const ko: Strings = {
   hour: (h) => `${String(h).padStart(2, '0')}:00`,
 
   forecastTitle: '앞으로 12시간',
+  forecastSpan: (rank, from, to) => `${from}부터 ${to}까지 ${['여유롭습니다', '보통입니다', '약간 혼잡합니다', '혼잡합니다'][rank]}.`,
+  forecastThroughout: (rank) => `앞으로 12시간 동안 ${['여유롭습니다', '보통입니다', '약간 혼잡합니다', '혼잡합니다'][rank]}.`,
   forecastColumn: (hour, level, range) => `${hour}: ${level}, ${range}`,
 
   copyLink: '이 장소의 링크 복사',
@@ -210,11 +218,11 @@ const ko: Strings = {
 
   nearDenied: '이 사이트의 위치 접근이 차단되어 있습니다. 브라우저에서 허용한 뒤 다시 시도해 주세요.',
   nearFailed: '현재 위치를 찾지 못했습니다. 역 이름으로 검색해 주세요.',
-  nearFar: '서울 밖에 계십니다. 역 이름으로 검색해 주세요.',
+  nearFar: '가까운 1~8호선 역이 없습니다. 역 이름으로 검색해 주세요.',
 
-  loading: '최신 정보를 불러오는 중',
-  readingFresh: (time, minutes) => `서울 ${time} 기록, ${minutes < 1 ? '방금' : `${minutes}분 전`}`,
-  readingStale: (time, hours) => `마지막 기록 서울 ${time}, ${hours < 48 ? `${hours}시간 전` : `${Math.round(hours / 24)}일 전`}`,
+  loading: '정보를 불러오는 중',
+  readingFresh: (time, minutes) => `서울 시간 ${time} 기록, ${minutes < 1 ? '방금' : `${minutes}분 전`}`,
+  readingStale: (time, hours) => `마지막 기록 서울 시간 ${time}, ${hours < 48 ? `${hours}시간 전` : `${Math.round(hours / 24)}일 전`}`,
 
   routeToward: (station) => `${station} 방면`,
   routeLoop: (station) => `응암순환, ${station} 방면`,
@@ -227,38 +235,34 @@ const ko: Strings = {
   navTrains: '열차',
   navPlaces: '장소',
   navLabel: '화면',
-  pickTitle: ['지금 지옥철 시간일까요?', '내 열차는 얼마나 혼잡할까요?'],
-  pickHint: '역을 검색해서 확인해 보세요.',
   pickSearch: '역 이름 검색',
   pickNearest: '가장 가까운 역 찾기',
   pickNone: '1~8호선 중에 해당 이름의 역이 없습니다.',
-  pickBusy: '혼잡한 역부터 보기',
-  pickBack: (station) => `${station} 다시 보기`,
-  changeStation: '역 바꾸기',
-  verdicts: ['앉아서 갈 수 있음', '좌석은 없지만 여유', '혼잡', '지옥철'],
+  pickFound: (count) => `${count}개 역`,
+  verdicts: ['앉아서 갈 수 있음', '서서 가지만 여유', '혼잡', '지옥철'],
   verdictHeadline: (band) =>
-    band === null ? '지금은 열차가 없습니다.' : ['지금은 앉아서 갈 수 있습니다.', '서서 가지만 여유롭습니다.', '지금 혼잡합니다.', '지금은 지옥철 시간입니다.'][band],
+    band === null ? '지금은 열차가 없습니다.' : ['앉아서 갈 수 있습니다.', '서서 가지만 여유롭습니다.', '이 시간대는 혼잡합니다.', '지옥철 시간입니다.'][band],
   boardLabel: '이 역',
   city: '서울',
   cityOther: 'Seoul',
-  stopLabel: (line, stop) => `${line}, ${stop}`,
-  trainNone: '이 시간대에는 열차가 없습니다',
+  stopLabel: (line, stop) => `${line} ${stop}번`,
+  trainNone: '열차 없음',
   ahead: {
     eases: (time) => `${time}경부터 여유로워집니다.`,
     crowds: (time) => `${time}경부터 혼잡해집니다.`,
     staysCrowded: '막차 시간대까지 혼잡합니다.',
-    staysClear: '오늘은 더 혼잡하지 않습니다.',
+    staysClear: '오늘은 막차까지 혼잡하지 않습니다.',
   },
   usualWords: [
-    '이 시간대 평소보다 훨씬 한산함',
-    '이 시간대 평소보다 한산함',
-    '이 시간대 평소와 비슷함',
-    '이 시간대 평소보다 조금 혼잡함',
-    '이 시간대 평소보다 혼잡함',
-    '이 시간대 평소보다 훨씬 혼잡함',
+    '이 시간대 평소보다 사람이 훨씬 적습니다.',
+    '이 시간대 평소보다 사람이 적습니다.',
+    '이 시간대 평소와 비슷합니다.',
+    '이 시간대 평소보다 사람이 조금 많습니다.',
+    '이 시간대 평소보다 사람이 많습니다.',
+    '이 시간대 평소보다 사람이 훨씬 많습니다.',
   ],
   listCrowded: '가장 혼잡한 곳',
-  listCrowdedNote: '각 장소의 평소와 비교한 것입니다.',
+  listCrowdedNote: '각 장소의 최근 4주와 비교한 것입니다.',
   listPeople: '사람이 가장 많은 곳',
   listPeopleNote: '혼잡 여부와 관계없이 전체 인원 기준입니다.',
   allPlaces: (count) => `전체 ${count}곳`,
@@ -269,12 +273,12 @@ const ko: Strings = {
   colPlace: '장소',
   colAhead: '앞으로 12시간',
   colPeople: '인구',
-  colNow: '현재',
+  colNow: '단계',
   pageOf: (page, pages, count) => `${pages}페이지 중 ${page}페이지 · ${count}곳`,
   placeCount: (count) => `${count}곳`,
   pagePrevious: '이전',
   pageNext: '다음',
-  aboutTrains: '열차 혼잡도는 서울교통공사의 1~8호선 30분 단위 평소 수치이며 실시간이 아닙니다.',
+  aboutTrains: '열차 혼잡도는 서울교통공사의 1~8호선 30분 단위 평소 수치입니다. 실시간 정보가 아닙니다.',
   aboutPlaces: '장소 혼잡도는 서울시가 통신 데이터로 추정한 값입니다. 혼잡도 단계는 그 장소의 최근 4주와 비교한 것입니다.',
   dayKinds: { weekday: '평일', saturday: '토요일', sunday: '일요일' },
   usualNote: (from, to, day) => [`평소 ${day} ${from}~${to} 수치입니다.`, '실시간 정보가 아닙니다.'],

@@ -30,7 +30,7 @@ function PlateOutline() {
   )
 }
 
-/** The name board in outline: the band, the name in both languages, a row of neighbours for each line and the way to another station. */
+/** The name board in outline: the band, the name in both languages, a row of neighbours for each line and the search at its foot. */
 function BoardOutline({ rows, spurs }: Pick<Shape, 'rows' | 'spurs'>) {
   return (
     <div className="flex flex-col overflow-hidden rounded-lg border bg-card">
@@ -58,8 +58,9 @@ function BoardOutline({ rows, spurs }: Pick<Shape, 'rows' | 'spurs'>) {
           </div>
         ))}
       </div>
-      <div className="flex h-14 items-center justify-center pt-1 pb-2">
-        <Skeleton className="h-4 w-32" />
+      <div className="mt-2.5 flex h-[55px] items-center gap-2.5 border-t px-3.5">
+        <Skeleton className="size-5" />
+        <Skeleton className="h-4 w-36" />
       </div>
     </div>
   )

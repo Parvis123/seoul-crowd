@@ -3,7 +3,7 @@ import { useLanguage } from '@/lib/i18n'
 import { STALE_MINUTES, minutesSince } from '@/lib/reading-age'
 
 /**
- * When the city took a reading, and how long ago: "Reading from 11:20 in Seoul, 46 minutes ago".
+ * When the city took a reading, and how long ago: "Reading from 11:20 Seoul time, 46 minutes ago".
  * It does not say "live". A reading is about half an hour old by the time it reaches the site.
  * Past an hour it is "Last reading", with its age in hours and then days.
  */
