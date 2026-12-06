@@ -36,6 +36,7 @@ export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; 
     text: s.forecastColumn(s.hour(hour.hour), s.levels[hour.level.korean], formatRange(lang, hour.range)),
     tone: LEVEL_DOT[hour.level.rank],
   }))
+  const peak = place?.forecastPeak ?? null
 
   return (
     <Sheet open={place !== null} onOpenChange={(open) => !open && onClose()}>
@@ -94,7 +95,15 @@ export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; 
               <div className="on-plate bg-plate px-4 dark:border-t">
                 {forecast.length > 0 && (
                   <section className="flex flex-col gap-3 border-b pt-[18px] pb-4">
-                    <h3 className={PLATE_TITLE}>{s.forecastTitle}</h3>
+                    <div className="flex flex-col gap-1.5">
+                      <h3 className={PLATE_TITLE}>{s.forecastTitle}</h3>
+                      {/* The forecast in words, as a train plate says what comes next. On a phone the bars' own words need a pointer. */}
+                      {peak && (
+                        <p className="text-[15px] leading-5 break-keep text-muted-foreground tabular-nums">
+                          {peak.throughout ? s.forecastThroughout(peak.level.rank) : s.forecastSpan(peak.level.rank, s.hour(peak.from), s.hour(peak.to))}
+                        </p>
+                      )}
+                    </div>
                     <Columns items={forecast} label={s.forecastTitle} />
                   </section>
                 )}

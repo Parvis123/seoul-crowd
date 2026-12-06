@@ -1,28 +1,24 @@
-import { Undo2 } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { useCrowding } from '@/api/queries'
 import { DirectionPlate } from '@/components/direction-plate'
-import { HEADLINE, TRAIN_HEADLINE } from '@/components/headline-style'
+import { TRAIN_HEADLINE } from '@/components/headline-style'
 import { LoadFailed } from '@/components/load-failed'
 import { NameBoard } from '@/components/name-board'
 import { TrainSkeleton } from '@/components/page-skeleton'
-import { StationSearch } from '@/components/station-search'
-import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+import { useStationSearch } from '@/components/station-search'
 import { useNow } from '@/hooks/use-now'
 import { useTitle } from '@/hooks/use-title'
 import { setAddress } from '@/lib/address'
 import { setHomeStation, useHomeStation } from '@/lib/home'
 import { useLanguage } from '@/lib/i18n'
-import { pick } from '@/lib/pick'
 import { type Shape, rememberShape, shapeOf } from '@/lib/shape'
 import { TrainCrowding } from '@/model/crowding'
 import { halfHour } from '@/model/seoul-time'
 import type { Station } from '@/model/station'
 
-/** How many busy stations the first visit offers as shortcuts. */
-const SHORTCUTS = 8
+/** A first visit opens on the busiest station. As the figures stand that is Seoul Station: two lines, four ways. */
+const FIRST_SHAPE: Shape = { rows: 2, spurs: 0, plates: 4 }
 
 /** Keeps what a station's screen is made of, so its outline is the right size on the next visit. Draws nothing. */
 function KeepShape({ station, rows, spurs, plates }: Shape & { station: string }) {
@@ -31,62 +27,49 @@ function KeepShape({ station, rows, spurs, plates }: Shape & { station: string }
 }
 
 /**
- * The first screen: is it hell-train time at your station? Pick a station once
- * and the site opens on it from then on. The station in the address wins, so a
- * link someone sends opens on theirs. `atStart` shows the question again, with
- * a way back to the remembered station; the site's name leads there.
+ * The first screen: is it hell-train time at your station? There is always a
+ * station on it. The one in the address wins, so a link someone sends opens on
+ * theirs. Without one it is the station chosen here before, and on a first
+ * visit the busiest, so the site answers before it asks. The search for another
+ * is the foot of the name board, and choosing one there makes it the reader's
+ * own. `atStart` is the way back to that one; the site's name leads there.
  */
 export function TrainScreen({ stationKey, atStart = false }: { stationKey: string | null; atStart?: boolean }) {
   const { lang, s } = useLanguage()
   const { stations, crowding, isError } = useCrowding()
   const home = useHomeStation()
   const now = useNow()
+  const heading = useRef<HTMLHeadingElement>(null)
+  // Set when a station is chosen here, so the screen that follows can take the focus.
+  const arrived = useRef(false)
 
-  const wanted = atStart ? null : (stationKey ?? home)
-  const asked = stations?.get(wanted ?? '')
-  // Only Lines 1 to 8 have train figures. A station without them falls back to the search.
-  const station = asked && crowding?.covers(asked) ? asked : null
+  const wanted = atStart ? home : (stationKey ?? home)
+  // Only Lines 1 to 8 have train figures. A station without them gives way to the reader's own, and failing that to the busiest.
+  const withFigures = (key: string | null) => {
+    const found = stations?.get(key ?? '')
+    return found && crowding?.covers(found) ? found : null
+  }
+  const station = withFigures(wanted) ?? withFigures(home) ?? crowding?.stations[0] ?? null
   useTitle(station?.name(lang))
 
+  // Choosing a station swaps the whole screen, and the search that had the focus is gone.
+  // The answer takes it, so a keyboard or a screen reader carries on from there.
+  const shown = station?.key
+  useEffect(() => {
+    if (!arrived.current || !shown) return
+    arrived.current = false
+    heading.current?.focus()
+  }, [shown])
+
   const choose = (next: Station) => {
+    arrived.current = true
     setHomeStation(next.key)
     setAddress({ station: next.key, view: null })
   }
+  const search = useStationSearch({ stations, crowding, onChoose: choose })
 
-  if (!stations || !crowding) {
-    if (isError) return <LoadFailed />
-    // Someone with a station to open waits for it in outline. A first visit gets the question straight away.
-    if (wanted) return <TrainSkeleton shape={shapeOf(wanted)} />
-  }
-
-  if (!stations || !crowding || !station) {
-    // Back at the question with a station remembered: one tap returns to it.
-    const last = stations?.get(home ?? '')
-    const remembered = last && crowding?.covers(last) ? last : null
-    return (
-      <section className="mx-auto flex min-h-[62svh] max-w-xl flex-col items-center justify-center py-10 text-center">
-        <h1 className={HEADLINE}>{pick(s.pickTitle)}</h1>
-        <p className="mt-4 mb-8 text-muted-foreground">{s.pickHint}</p>
-        <StationSearch stations={stations} crowding={crowding} onChoose={choose} />
-        {remembered && (
-          <Button variant="outline" onClick={() => choose(remembered)} className="mt-6 h-10 px-4">
-            <Undo2 />
-            {s.pickBack(remembered.name(lang))}
-          </Button>
-        )}
-        <p className="mt-10 text-sm text-muted-foreground">{s.pickBusy}</p>
-        <div className="mt-3 flex flex-wrap justify-center gap-2">
-          {crowding
-            ? crowding.stations.slice(0, SHORTCUTS).map((each) => (
-                <Button key={each.key} variant="secondary" onClick={() => choose(each)} className="h-9 px-3">
-                  {each.name(lang)}
-                </Button>
-              ))
-            : Array.from({ length: SHORTCUTS }, (_, index) => <Skeleton key={index} className="h-9 w-24" />)}
-        </div>
-      </section>
-    )
-  }
+  if (!stations || !crowding) return isError ? <LoadFailed /> : <TrainSkeleton shape={wanted ? shapeOf(wanted) : FIRST_SHAPE} />
+  if (!station) return <LoadFailed />
 
   const day = TrainCrowding.today(now)
   const slot = crowding.slotAt(now)
@@ -101,7 +84,7 @@ export function TrainScreen({ stationKey, atStart = false }: { stationKey: strin
   // A stop on the board, or a plate's arrow, opens the station next door if the site has figures for it.
   // That is a look, not a change of station, so the remembered one stays.
   const opens = (each: Station) => crowding.covers(each)
-  const open = (each: Station) => setAddress({ station: each.key, view: null }, { push: true })
+  const visit = (each: Station) => setAddress({ station: each.key, view: null }, { push: true })
 
   // The board shows the lines that have plates, in the plates' order.
   const lines = [...new Set(outlooks.map((each) => each.line))]
@@ -112,19 +95,22 @@ export function TrainScreen({ stationKey, atStart = false }: { stationKey: strin
   return (
     <section className="mt-[18px] sm:mt-10">
       <KeepShape station={station.key} rows={lines.length} spurs={spurs} plates={outlooks.length} />
-      {/* "Change station" leads to the first screen, the question, where the search is. */}
       <NameBoard
         station={station}
         stations={stations}
         lines={lines}
         branches={branches}
         opens={opens}
-        onOpen={open}
-        onChange={() => setAddress({ view: 'home', station: null }, { push: true })}
+        onOpen={visit}
+        joined={search.joined}
+        foot={search.foot}
       />
+      {search.sign}
       {/* Centred, so the board, the headline and the note read as one sign. The plates below keep their left edge. */}
       <div className="mt-7 flex flex-col gap-2.5 text-center">
-        <h1 className={TRAIN_HEADLINE}>{s.verdictHeadline(worstBand)}</h1>
+        <h1 ref={heading} tabIndex={-1} className={`outline-none ${TRAIN_HEADLINE}`}>
+          {s.verdictHeadline(worstBand)}
+        </h1>
         {/* Two sentences. A phone has no room for both on a line, so each takes its own. */}
         <p className="text-[15px] leading-[22px] break-keep text-muted-foreground">
           <span className="max-sm:block">{fact}</span> <span className="max-sm:block">{caveat}</span>
@@ -140,7 +126,7 @@ export function TrainScreen({ stationKey, atStart = false }: { stationKey: strin
             slot={slot}
             slots={crowding.slots}
             opens={opens}
-            onOpen={open}
+            onOpen={visit}
           />
         ))}
       </div>

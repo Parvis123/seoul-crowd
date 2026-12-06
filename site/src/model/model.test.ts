@@ -303,6 +303,27 @@ describe('a place against its forecast and its usual', () => {
     expect(directory.get('HOME')!.forecast).toEqual([])
   })
 
+  it('says the forecast in one fact: the highest level ahead and the hours it holds', () => {
+    // Slightly crowded at 19:00, then crowded for the two hours from 20:00.
+    const peak = directory.get('NIGHT')!.forecastPeak!
+    expect([peak.level.rank, peak.from, peak.to, peak.throughout]).toEqual([3, 20, 22, false])
+    expect(directory.get('HOME')!.forecastPeak).toBeNull()
+
+    const hours = (levels: string[], start = 22) => levels.map((level, index) => ({ time: `2026-11-23 ${String((start + index) % 24).padStart(2, '0')}:00`, level, min: 900, max: 1100 }))
+    const more = PlaceDirectory.fromFile({
+      generated_at: '',
+      places: [
+        place('FLAT', reading('여유', 1000, { forecast: hours(['여유', '여유', '여유']) })),
+        // The top level comes twice. The first stretch is the one named, and it ends at midnight.
+        place('TWICE', reading('여유', 1000, { forecast: hours(['보통', '약간 붐빔', '보통', '약간 붐빔']) })),
+      ],
+    })
+    const flat = more.get('FLAT')!.forecastPeak!
+    expect([flat.level.rank, flat.from, flat.to, flat.throughout]).toEqual([0, 22, 1, true])
+    const twice = more.get('TWICE')!.forecastPeak!
+    expect([twice.level.rank, twice.from, twice.to, twice.throughout]).toEqual([2, 23, 0, false])
+  })
+
   it('knows the moment of the newest reading', () => {
     expect(directory.readAt!.toISOString()).toBe('2026-11-23T09:00:00.000Z') // 18:00 in Seoul
   })
@@ -495,7 +516,7 @@ describe('train crowding', () => {
     expect([outer.heading, outer.band, outer.ahead]).toEqual(['back', 2, { kind: 'staysCrowded' }])
     expect([inner.heading, inner.band, inner.ahead]).toEqual(['on', 1, { kind: 'staysClear' }])
     // On a Sunday you get a seat all day.
-    expect(crowding.outlooks(sadang, 'sunday', 1).map((each) => [each.band, each.ahead.kind])).toEqual([[0, 'staysClear']])
+    expect(crowding.outlooks(sadang, 'sunday', 1).map((each) => [each.band, each.ahead?.kind])).toEqual([[0, 'staysClear']])
   })
 
   it('names the time a train gets crowded, or eases', () => {
@@ -637,5 +658,36 @@ describe('train crowding', () => {
     expect(crowding.slotAt(new Date('2026-11-23T23:10:00Z'))).toBe(1) // 08:10 in Seoul
     expect(crowding.slotAt(new Date('2026-11-23T03:00:00Z'))).toBeNull() // noon is outside this short table
     expect(TrainCrowding.today(new Date('2026-11-21T03:00:00Z'))).toBe('saturday')
+  })
+
+  it('counts the trains after midnight as the day before', () => {
+    // Ten past midnight on Saturday morning in Seoul: Friday's last trains are still running.
+    expect(TrainCrowding.today(new Date('2026-11-20T15:10:00Z'))).toBe('weekday')
+    // The same on Sunday and on Monday morning.
+    expect(TrainCrowding.today(new Date('2026-11-21T15:10:00Z'))).toBe('saturday')
+    expect(TrainCrowding.today(new Date('2026-11-22T15:10:00Z'))).toBe('sunday')
+    // By one in the morning the trains have stopped, and the day is the one whose trains come next.
+    expect(TrainCrowding.today(new Date('2026-11-20T16:00:00Z'))).toBe('saturday')
+  })
+
+  it('takes a zero inside a row to mean no train, not an empty one', () => {
+    const late = new TrainCrowding(
+      {
+        file: 'test.xlsx',
+        as_of: '2026-09-30',
+        slots: ['23:30', '00:00', '00:30'],
+        rows: [
+          ['saturday', 2, '226', '사당', '내선', [41.6, 0, 0]], // the last train has gone by midnight
+          ['weekday', 2, '226', '사당', '내선', [0, 20.8, 12]], // none in the first half hour
+        ],
+      },
+      (n) => Line.all.find((line) => line.digit === String(n)) ?? null,
+      (line, name) => directory.stationAt(line, name),
+    )
+    expect(late.through(line2, sadang, 'on', 'saturday')).toEqual([41.6, null, null])
+    // After the last train: no band, and nothing ahead to say.
+    expect(late.outlooks(sadang, 'saturday', 1).map((each) => [each.now, each.band, each.ahead])).toEqual([[null, null, null]])
+    // Before the first: no band yet, and the rest of the day still to come.
+    expect(late.outlooks(sadang, 'weekday', 0).map((each) => [each.band, each.ahead])).toEqual([[null, { kind: 'staysClear' }]])
   })
 })

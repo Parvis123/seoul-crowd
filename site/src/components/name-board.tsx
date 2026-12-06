@@ -1,4 +1,5 @@
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 import { useLanguage } from '@/lib/i18n'
 import type { Heading } from '@/model/crowding'
@@ -6,11 +7,14 @@ import type { Line } from '@/model/line'
 import type { Station, StationDirectory } from '@/model/station'
 
 const NEIGHBOUR = 'flex flex-col justify-center text-[13px] leading-[17px] font-semibold break-keep text-muted-foreground'
+const CHEVRON = 'size-4 shrink-0'
 const LINK = 'cursor-pointer rounded-sm outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring'
 
 /**
- * A neighbouring stop, with a chevron on the side it lies: left for `back`,
- * right for `on`. With a station to open it is a link to that station.
+ * A neighbouring stop, on the side it lies: left for `back`, right for `on`.
+ * With a station to open it is a link to that station, and a chevron says so.
+ * Without one it is only a name, set in from the edge by the chevron's width,
+ * so that it lines up with the rows that have one.
  */
 function Stop({
   name,
@@ -32,9 +36,9 @@ function Stop({
   const body = (
     <>
       <span className={`flex items-center gap-0.5 ${side === 'on' ? 'justify-end' : ''}`}>
-        {side === 'back' && <ChevronLeft className="size-4 shrink-0" strokeWidth={2.4} aria-hidden="true" />}
+        {side === 'back' && (to ? <ChevronLeft className={CHEVRON} strokeWidth={2.4} aria-hidden="true" /> : <span className={CHEVRON} />)}
         <span>{name}</span>
-        {side === 'on' && <ChevronRight className="size-4 shrink-0" strokeWidth={2.4} aria-hidden="true" />}
+        {side === 'on' && (to ? <ChevronRight className={CHEVRON} strokeWidth={2.4} aria-hidden="true" /> : <span className={CHEVRON} />)}
       </span>
       {note && <span className={`text-xs leading-4 font-normal ${side === 'back' ? 'pl-[18px]' : 'pr-[18px]'}`}>{note}</span>}
     </>
@@ -61,7 +65,9 @@ function Stop({
  * the falling stop numbers and right of the rising ones, which is where each
  * direction plate's arrow points. Where a branch sets out, or a fork's other
  * arm, its first stop is listed too. A stop the site has figures for opens
- * that station. The way to any other station is at the foot.
+ * that station. The way to any other station is the board's foot, the search,
+ * as on the Seoul board. With `joined`, a sign hangs straight under the board,
+ * so its foot is square and has no edge of its own.
  */
 export function NameBoard({
   station,
@@ -70,7 +76,8 @@ export function NameBoard({
   branches,
   opens,
   onOpen,
-  onChange,
+  foot,
+  joined = false,
 }: {
   station: Station
   stations: StationDirectory
@@ -81,7 +88,9 @@ export function NameBoard({
   /** Whether the site has train figures for a station, so that its stop can lead there. */
   opens: (station: Station) => boolean
   onOpen: (station: Station) => void
-  onChange: () => void
+  /** The board's last row: the search for another station. */
+  foot?: ReactNode
+  joined?: boolean
 }) {
   const { lang, s } = useLanguage()
   const other = lang === 'en' ? 'ko' : 'en'
@@ -101,7 +110,7 @@ export function NameBoard({
   }
 
   return (
-    <section aria-label={s.boardLabel} className="flex flex-col overflow-hidden rounded-lg border bg-card">
+    <section aria-label={s.boardLabel} className={`flex flex-col overflow-hidden rounded-lg border bg-card ${joined ? 'rounded-b-none border-b-0' : ''}`}>
       <div className="flex h-3" aria-hidden="true">
         {lines.map((line) => (
           <span key={line.id} className="flex-1" style={{ background: line.color }} />
@@ -146,16 +155,7 @@ export function NameBoard({
           })}
         </div>
       )}
-      <div className="flex justify-center px-2.5 pt-1 pb-2">
-        <button
-          type="button"
-          onClick={onChange}
-          className="flex h-11 cursor-pointer items-center gap-2 rounded-lg px-3.5 text-sm font-semibold underline decoration-border underline-offset-4 outline-none hover:decoration-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
-        >
-          <Search className="size-[18px] shrink-0" aria-hidden="true" />
-          {s.changeStation}
-        </button>
-      </div>
+      {foot}
     </section>
   )
 }
