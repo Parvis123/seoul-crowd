@@ -50,6 +50,7 @@ const en = {
   weekTitle: 'A usual week here',
   // The readout, while it shows the hour it is now.
   weekNow: (time: string) => `Now · ${time}`,
+  weekHint: 'Tap or slide along the week to read an hour.',
   weekBusiest: (day: string, time: string) => `Busiest on ${day}s around ${time}.`,
   cellEmpty: (time: string) => `${time}: no reading yet`,
   noReading: 'No reading yet',
@@ -202,6 +203,7 @@ const ko: Strings = {
   close: '닫기',
   weekTitle: '이곳의 평소 일주일',
   weekNow: (time) => `지금 · ${time}`,
+  weekHint: '한 주를 누르거나 밀면 그 시간을 볼 수 있습니다.',
   weekBusiest: (day, time) => `${day} ${time}경 사람이 가장 많습니다.`,
   cellEmpty: (time) => `${time}: 아직 기록 없음`,
   noReading: '아직 기록 없음',

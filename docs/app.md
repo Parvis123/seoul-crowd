@@ -134,6 +134,7 @@ He chose this on 11 December 2026, from "Places in the app" in the mock-ups.
 - **No headline.** The first list gives the same answer, with four more, and all five fit on the first screen. The line under the headline goes with it.
 - **The time of the reading stays**, centred under the board.
 - **The foot is the about sentence alone**, as on Trains.
+- **The week grid's rows are 34 points tall, and a line under it says it can be tapped or slid.** He chose the taller rows on 11 December 2026 and asked for the line.
 - **While the search has results, or a list is open, they have the screen to themselves.** The time of the reading, the two lists and the foot step aside, so nothing under the results moves as they change. Pressing the search does not move the page: the board stays in sight. On Trains, pressing the search takes the page to its very top, for the same reason. The X only clears and leaves the keyboard as it was. He asked for this on 11 December 2026, after trying search on his phone.
 - **A row does not spell out its level.** A dot in the level's colour sits beside the people count: "Crowded" five times down "Most crowded" said nothing. "Most people" keeps the word, under the name. VoiceOver reads the level on every row.
 

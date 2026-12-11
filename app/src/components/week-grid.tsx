@@ -19,7 +19,7 @@ import { Words } from './words'
 
 /** The width kept on the left for the days' names, and the height of a row of squares. */
 const GUTTER = 36
-const ROW = 24
+const ROW = 34
 
 const same = (a: Cell | null, b: Cell) => a?.day === b.day && a.hour === b.hour
 
@@ -30,7 +30,7 @@ const same = (a: Cell | null, b: Cell) => a?.day === b.day && a.hour === b.hour
  *
  * The squares are small, so nothing depends on hitting one exactly. The whole grid is one surface: slide a
  * finger along it to read the squares, each with a tick, or tap one. The square last read stays held, and
- * a tap on it lets go. The value shows on a steady line above. Moving up or down still scrolls the sheet.
+ * a tap on it lets go. The value shows on a steady line above, and a line under the grid says it can be read. Moving up or down still scrolls the sheet.
  * VoiceOver reads the grid as one control and steps through the hours.
  */
 export function WeekGrid({ place }: { place: Place }) {
@@ -167,6 +167,7 @@ export function WeekGrid({ place }: { place: Place }) {
           </View>
         ))}
       </View>
+      <Words style={[TYPE.small(lang), { marginTop: 10, color: colors.plateQuiet }]}>{s.weekHint}</Words>
       {levels && (
         <View style={{ marginTop: 12 }}>
           <LevelKey />
