@@ -142,6 +142,7 @@ He chose this on 11 December 2026, from "Places in the app" in the mock-ups.
 - Anything else where the native version cannot match `docs/platform/` exactly.
 
 ## Checklist
+- A place's sheet says the level alone: "Crowded.", not "Crowded right now." The reading can be most of an hour old, and the line under it gives its time. The website keeps "right now".
 
 ### 1. Accounts and tools (Michael)
 - [ ] Join the Apple Developer Program. It costs $99 a year.

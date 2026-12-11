@@ -72,7 +72,7 @@ export function PlaceSheet({ place }: { place: Place }) {
       </View>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}>
         <View style={{ backgroundColor: colors.card, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 20 }}>
-          <Words style={[TYPE.placeHeadline(lang), { color: colors.cardForeground }]}>{(stale ? s.panelHeadlineStale : s.panelHeadline)[place.level.rank]}</Words>
+          <Words style={[TYPE.placeHeadline(lang), { color: colors.cardForeground }]}>{(stale ? s.panelHeadlineStale : s.appPanelHeadline)[place.level.rank]}</Words>
           <View style={{ marginTop: 10 }}>
             <Words style={[quiet, { fontVariant: ['tabular-nums'] }]}>{s.panelNow(formatRange(lang, place.range))}</Words>
             {/* Only once enough earlier days are on record to know what is usual. */}

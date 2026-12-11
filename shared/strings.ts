@@ -42,6 +42,8 @@ const en = {
   panelNow: (range: string) => `${range} people`,
   // The place panel's headline, by crowd level, relaxed first.
   panelHeadline: ['Relaxed right now.', 'Normal right now.', 'Slightly crowded right now.', 'Crowded right now.'],
+  // The app's own: the level alone. The reading can be most of an hour old, and the line under it gives its time.
+  appPanelHeadline: ['Relaxed.', 'Normal.', 'Slightly crowded.', 'Crowded.'],
   // Past tense, as the Places headline is. The reading-time line under it says which reading.
   panelHeadlineStale: ['Was relaxed.', 'Was normal.', 'Was slightly crowded.', 'Was crowded.'],
   usuallyLevel: (level: string) => `Usually ${level.toLowerCase()}`,
@@ -198,6 +200,7 @@ const ko: Strings = {
 
   panelNow: (range) => range,
   panelHeadline: ['지금 여유롭습니다.', '지금 보통입니다.', '지금 약간 혼잡합니다.', '지금 혼잡합니다.'],
+  appPanelHeadline: ['여유롭습니다.', '보통입니다.', '약간 혼잡합니다.', '혼잡합니다.'],
   panelHeadlineStale: ['여유로웠습니다.', '보통이었습니다.', '약간 혼잡했습니다.', '혼잡했습니다.'],
   usuallyLevel: (level) => `평소 ${level}`,
   close: '닫기',
