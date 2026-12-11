@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { Place } from '@shared/model/place'
 import { isStale } from '@shared/reading-age'
-import { formatRange } from '@shared/strings'
+import { formatPeople } from '@shared/strings'
 
 import { tick } from '@/lib/haptics'
 import { placeLink } from '@/lib/place-link'
@@ -84,7 +84,7 @@ export function PlaceSheet({ place, onClose }: { place: Place; onClose: () => vo
         <View style={{ backgroundColor: colors.card, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 20 }}>
           <Words style={[TYPE.placeHeadline(lang), { color: colors.cardForeground }]}>{(stale ? s.panelHeadlineStale : s.appPanelHeadline)[place.level.rank]}</Words>
           <View style={{ marginTop: 10 }}>
-            <Words style={[quiet, { fontVariant: ['tabular-nums'] }]}>{s.panelNow(formatRange(lang, place.range))}</Words>
+            <Words style={[quiet, { fontVariant: ['tabular-nums'] }]}>{s.aboutPeople(formatPeople(lang, place.people))}</Words>
             {/* Only once enough earlier days are on record to know what is usual. */}
             {place.usualStep !== null && <Words style={quiet}>{s.usualWords[place.usualStep]}</Words>}
             <ReadingStamp readAt={place.readAt} clock={place.clock} />

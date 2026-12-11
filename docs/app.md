@@ -144,6 +144,7 @@ He chose this on 11 December 2026, from "Places in the app" in the mock-ups.
 
 ## Checklist
 - A place's sheet names the place as its row did, by the short name, in both languages: "Hongdae", not "Hongdae Culture & Arts Special Tourist Zone". The website does the same.
+- A place's people count is written one way everywhere, on the app and the website: "About 79,000 people", the middle of the city's range. The range itself ("78,000 to 80,000") is shown nowhere. "Most people" ends its rows in the bare number, since that is what the list is ranked by.
 - A place's sheet says the level alone, with no full stop: "Crowded", not "Crowded right now." The reading can be most of an hour old, and the line under it gives its time. The website keeps "right now".
 
 ### 1. Accounts and tools (Michael)

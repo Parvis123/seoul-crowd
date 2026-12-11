@@ -34,12 +34,10 @@ const en = {
   headlineOthersStale: (count: number) => (count === 1 ? 'So was 1 other place.' : `So were ${count} other places.`),
   headlineNowhereStale: 'Nowhere was crowded.',
 
-  range: (min: string, max: string) => `${min} to ${max}`,
 
   levels: { 붐빔: 'Crowded', '약간 붐빔': 'Slightly crowded', 보통: 'Normal', 여유: 'Relaxed' } as Record<string, string>,
 
   // The city gives a range, which is already an estimate, so it needs no "about".
-  panelNow: (range: string) => `${range} people`,
   // The place panel's headline, by crowd level, relaxed first.
   panelHeadline: ['Relaxed right now.', 'Normal right now.', 'Slightly crowded right now.', 'Crowded right now.'],
   // The app's own: the level alone, with no full stop, as a sign would have it. The reading can be most of an hour old, and the line under it gives its time.
@@ -70,7 +68,7 @@ const en = {
   // By crowd level, relaxed first.
   forecastSpan: (rank: number, from: string, to: string) => `${['Relaxed', 'Normal', 'Slightly crowded', 'Crowded'][rank]} from ${from} to ${to}.`,
   forecastThroughout: (rank: number) => `${['Relaxed', 'Normal', 'Slightly crowded', 'Crowded'][rank]} for the next 12 hours.`,
-  forecastColumn: (hour: string, level: string, range: string) => `${hour}: ${level}, ${range} people`,
+  forecastColumn: (hour: string, level: string, people: string) => `${hour}: ${level}, about ${people} people`,
 
   copyLink: 'Copy a link to this place',
   // The app's own: its link button opens the phone's share sheet.
@@ -193,12 +191,10 @@ const ko: Strings = {
   headlineOthersStale: (count) => `다른 ${count}곳도 혼잡했습니다.`,
   headlineNowhereStale: '혼잡한 곳이 없었습니다.',
 
-  range: (min, max) => `${min}~${max}명`,
 
   // The city's own labels say 붐빔. The site says 혼잡 throughout, for trains and places alike.
   levels: { 붐빔: '혼잡', '약간 붐빔': '약간 혼잡', 보통: '보통', 여유: '여유' },
 
-  panelNow: (range) => range,
   panelHeadline: ['지금 여유롭습니다.', '지금 보통입니다.', '지금 약간 혼잡합니다.', '지금 혼잡합니다.'],
   appPanelHeadline: ['여유롭습니다', '보통입니다', '약간 혼잡합니다', '혼잡합니다'],
   panelHeadlineStale: ['여유로웠습니다.', '보통이었습니다.', '약간 혼잡했습니다.', '혼잡했습니다.'],
@@ -221,7 +217,7 @@ const ko: Strings = {
   forecastTitle: '앞으로 12시간',
   forecastSpan: (rank, from, to) => `${from}부터 ${to}까지 ${['여유롭습니다', '보통입니다', '약간 혼잡합니다', '혼잡합니다'][rank]}.`,
   forecastThroughout: (rank) => `앞으로 12시간 동안 ${['여유롭습니다', '보통입니다', '약간 혼잡합니다', '혼잡합니다'][rank]}.`,
-  forecastColumn: (hour, level, range) => `${hour}: ${level}, ${range}`,
+  forecastColumn: (hour, level, people) => `${hour}: ${level}, 약 ${people}명`,
 
   copyLink: '이 장소의 링크 복사',
   sharePlace: '이 장소 공유',
@@ -313,7 +309,3 @@ export const formatNumber = (lang: Lang, value: number) => formatters[lang].form
 
 /** People rounded to the nearest hundred, since the source figures are estimates. */
 export const formatPeople = (lang: Lang, value: number) => formatNumber(lang, Math.round(value / 100) * 100)
-
-/** The city's estimated range, for example "12,000 to 14,000". */
-export const formatRange = (lang: Lang, range: { min: number; max: number }) =>
-  STRINGS[lang].range(formatNumber(lang, range.min), formatNumber(lang, range.max))

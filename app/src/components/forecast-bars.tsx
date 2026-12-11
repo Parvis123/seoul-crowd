@@ -1,7 +1,7 @@
 import { View } from 'react-native'
 
 import type { Place } from '@shared/model/place'
-import { formatRange } from '@shared/strings'
+import { formatPeople } from '@shared/strings'
 
 import { useLanguage } from '@/lib/use-language'
 import { levelColors } from '@/theme/colors'
@@ -29,7 +29,7 @@ export function ForecastBars({ place }: { place: Place }) {
           <View
             key={hour.time}
             accessible
-            accessibilityLabel={s.forecastColumn(s.hour(hour.hour), s.levels[hour.level.korean] ?? hour.level.korean, formatRange(lang, hour.range))}
+            accessibilityLabel={s.forecastColumn(s.hour(hour.hour), s.levels[hour.level.korean] ?? hour.level.korean, formatPeople(lang, hour.people))}
             style={{ flex: 1, height: CHART, justifyContent: 'flex-end' }}
           >
             <View style={{ height: Math.max(1.5, (hour.people / top) * CHART), borderTopLeftRadius: 2, borderTopRightRadius: 2, backgroundColor: tones[hour.level.rank] }} />

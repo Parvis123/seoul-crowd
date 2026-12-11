@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { useNow } from '@/hooks/use-now'
-import { formatRange, useLanguage } from '@/lib/i18n'
+import { formatPeople, useLanguage } from '@/lib/i18n'
 import { isStale } from '@shared/reading-age'
 import type { Place } from '@shared/model/place'
 
@@ -33,7 +33,7 @@ export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; 
     id: hour.time,
     value: hour.people,
     axis: index % 3 === 0 ? s.hour(hour.hour) : '',
-    text: s.forecastColumn(s.hour(hour.hour), s.levels[hour.level.korean], formatRange(lang, hour.range)),
+    text: s.forecastColumn(s.hour(hour.hour), s.levels[hour.level.korean], formatPeople(lang, hour.people)),
     tone: LEVEL_DOT[hour.level.rank],
   }))
   const peak = place?.forecastPeak ?? null
@@ -85,7 +85,7 @@ export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; 
               <div className="bg-card px-4 pt-3.5 pb-5">
                 <p className={PLACES_HEADLINE}>{(stale ? s.panelHeadlineStale : s.panelHeadline)[place.level.rank]}</p>
                 <div className="mt-2.5 text-[15px] leading-[22px] text-muted-foreground">
-                  <p className="tabular-nums">{s.panelNow(formatRange(lang, place.range))}</p>
+                  <p className="tabular-nums">{s.aboutPeople(formatPeople(lang, place.people))}</p>
                   {/* Only once enough earlier days are on record to know what is usual. */}
                   {place.usualStep !== null && <p>{s.usualWords[place.usualStep]}</p>}
                   <ReadingStamp readAt={place.readAt} clock={place.clock} />
