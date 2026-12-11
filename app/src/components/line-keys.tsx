@@ -14,6 +14,9 @@ import { Words } from './words'
 /** A line's key is as tall as a press needs. The outline draws it the same. */
 export const LINE_KEY = 44
 
+/** How strong the edge of a key not chosen is on a dark board, as the last two figures of a hex colour. */
+const FAINT = '59'
+
 /** A key as the board draws it: its line, and for a branch what VoiceOver calls it. */
 export type LineKey = BoardKey<Line> & { spoken: string }
 
@@ -24,7 +27,7 @@ export type LineKey = BoardKey<Line> & { spoken: string }
  * A station on one line has one key, so every board is laid out alike and nothing moves between stations.
  */
 export function LineKeys({ keys, chosen, onKey }: { keys: readonly LineKey[]; chosen: LineKey; onKey: (key: LineKey) => void }) {
-  const { colors } = useTheme()
+  const { scheme, colors } = useTheme()
   const { lang, s } = useLanguage()
   return (
     <View accessibilityRole="tablist" style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
@@ -51,7 +54,8 @@ export function LineKeys({ keys, chosen, onKey }: { keys: readonly LineKey[]; ch
               borderRadius: 6,
               // The edge is in the line's own colour, like the ring round its stop number.
               borderWidth: 2,
-              borderColor: line.color,
+              // On a dark board the plates' ground is close to the board's, so the keys not chosen have a fainter edge.
+              borderColor: on || scheme === 'light' ? line.color : `${line.color}${FAINT}`,
               backgroundColor: on ? colors.plate : 'transparent',
               opacity: pressed && !on ? 0.6 : 1,
             })}
