@@ -29,8 +29,8 @@ export function Bar({ width, height, color, style }: { width: DimensionValue; he
   return <Animated.View style={[{ width, height, borderRadius: 4, backgroundColor: color ?? colors.accent }, style, pulse]} />
 }
 
-/** The name board in outline: the band, the name in both languages, a key for each line, the neighbours on the line shown and the search at its foot. */
-export function BoardOutline({ rows, spurs }: Pick<Shape, 'rows' | 'spurs'>) {
+/** The name board in outline: the band, the name in both languages, a key for each line or branch, the neighbours on the one shown and the search at its foot. */
+export function BoardOutline({ rows }: Pick<Shape, 'rows'>) {
   const { colors } = useTheme()
   return (
     <View style={{ overflow: 'hidden', borderRadius: 6, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
@@ -41,29 +41,17 @@ export function BoardOutline({ rows, spurs }: Pick<Shape, 'rows' | 'spurs'>) {
         </View>
         <Bar width={40} height={13} />
       </View>
-      {/* A key for each line. */}
+      {/* A key for each line or branch. */}
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 16 }}>
         {Array.from({ length: rows }, (_, key) => (
           <Bar key={key} width="auto" height={LINE_KEY} style={{ flex: 1, maxWidth: rows === 1 ? '31.5%' : undefined, borderRadius: 6 }} />
         ))}
       </View>
-      {/* The stops of the one line shown. */}
-      <View style={{ gap: 8, paddingHorizontal: 10, paddingTop: 14 }}>
-        {[0].map((row) => (
-          <View key={row}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Bar width={80} height={14} style={{ marginLeft: 4 }} />
-              <Bar width={38} height={38} style={{ borderRadius: 19 }} />
-              <Bar width={80} height={14} style={{ marginRight: 4 }} />
-            </View>
-            {/* A branch's first stop and where it leads, under the main stop. */}
-            {row < spurs && (
-              <View style={{ height: 27, justifyContent: 'center' }}>
-                <Bar width={96} height={12} style={{ marginLeft: 4 }} />
-              </View>
-            )}
-          </View>
-        ))}
+      {/* The stops of the one key shown. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingTop: 14 }}>
+        <Bar width={80} height={14} style={{ marginLeft: 4 }} />
+        <Bar width={38} height={38} style={{ borderRadius: 19 }} />
+        <Bar width={80} height={14} style={{ marginRight: 4 }} />
       </View>
       <View style={{ marginTop: 10, height: 55, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderTopWidth: 1, borderTopColor: colors.border }}>
         <Bar width={20} height={20} />

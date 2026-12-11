@@ -37,7 +37,7 @@ export function TrainOutline({ shape }: { shape: Shape }) {
   const { s } = useLanguage()
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={s.loading}>
-      <BoardOutline rows={shape.rows} spurs={shape.spurs} />
+      <BoardOutline rows={shape.rows} />
       {/* The note: one line. */}
       <View style={{ marginTop: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
         <Bar width={288} height={18} />

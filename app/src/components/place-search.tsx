@@ -19,7 +19,7 @@ export const PLACE_SEARCH_ROW = 54
 
 /**
  * The way to any place, in two parts that the Places screen sets apart: `foot` is the search at the foot
- * of the Seoul board, and `sign` is the dark sign that hangs under the board with what was found, every
+ * of the Seoul board, and `sign` is the list, in the board's own colours, that hangs under the board with what was found, every
  * place, or the places at a pressed count. `picked` and `pick` are for the board's counts. Unlike the
  * site's, the sign has no pages: a list on a phone scrolls.
  */
@@ -108,19 +108,19 @@ export function usePlaceSearch({ places, onOpen }: { places: PlaceDirectory | nu
   )
 
   const sign = listed ? (
-    <View style={{ borderBottomLeftRadius: 6, borderBottomRightRadius: 6, backgroundColor: colors.plate, paddingHorizontal: 16 }}>
+    <View style={{ borderBottomLeftRadius: 6, borderBottomRightRadius: 6, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 16 }}>
       {ranked.length === 0 ? (
         // A search that finds nothing says so in a line of its own.
-        <Words style={[TYPE.small(lang), { paddingVertical: 32, fontSize: 14, lineHeight: 20, color: colors.plateQuiet, textAlign: 'center' }]}>{s.placeNone}</Words>
+        <Words style={[TYPE.small(lang), { paddingVertical: 32, fontSize: 14, lineHeight: 20, color: colors.mutedForeground, textAlign: 'center' }]}>{s.placeNone}</Words>
       ) : (
         <>
           {ranked.map((place, index) => (
-            <View key={place.code} style={index > 0 && { borderTopWidth: 1, borderTopColor: colors.plateRule }}>
-              <PlaceRow place={place} onOpen={onOpen} />
+            <View key={place.code} style={index > 0 && { borderTopWidth: 1, borderTopColor: colors.border }}>
+              <PlaceRow place={place} onOpen={onOpen} onBoard />
             </View>
           ))}
-          <View style={{ minHeight: 48, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.plateRule }}>
-            <Words style={[TYPE.small(lang), { color: colors.plateQuiet, fontVariant: ['tabular-nums'] }]}>{s.placeCount(ranked.length)}</Words>
+          <View style={{ minHeight: 48, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.border }}>
+            <Words style={[TYPE.small(lang), { color: colors.mutedForeground, fontVariant: ['tabular-nums'] }]}>{s.placeCount(ranked.length)}</Words>
           </View>
         </>
       )}

@@ -29,7 +29,7 @@ const LIST_SIZE = 5
  * can be crowded with a few thousand people while a district holding twenty times as many is not.
  *
  * Every place is one search away, from the foot of the Seoul board. What it finds, or every place, is
- * listed on a dark sign joined to the board's foot. A count on the board is a key to the same sign.
+ * listed in the board's own colours, joined to its foot. A count on the board is a key to the same sign.
  * While the sign is out, the two lists and the time of the reading step aside.
  * A place opens as a sheet over this screen.
  *

@@ -59,6 +59,6 @@ Tests, lint and build must all pass before a change is offered for merging.
 - Train bands: under 34 a seat, under 80 standing with room, under 120 crowded, otherwise hell train.
 - In `data/congestion.json`, a row of all zeros means "no figures", not "empty train".
 - Seoul Metro files some platforms under their own codes: 9001 (Seongsu outer loop), 9002 (Seongsu branch), 9003 (Sindorim branch), 9005 (Gangdong, the Macheon arm), 9006 (Eungam loop). `shared/model/crowding.ts` handles each.
-- On the Seongsu branch (Yongdap, Sindap, Yongdu, Sinseol-dong) inner and outer run the opposite way to the rest of Line 2.
+- On the Seongsu branch (Yongdap, Sindap, Yongdu, Sinseol-dong) inner and outer run the opposite way to the rest of Line 2. So does the branch's platform at Seongsu (9002).
 - "Usual weekday" lumps Monday to Friday together. Michael knows and is fine with it.
 - The page skeletons are measured to match the loaded layout. Change a screen's layout and its skeleton together.

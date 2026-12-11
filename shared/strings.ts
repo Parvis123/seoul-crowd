@@ -79,8 +79,11 @@ const en = {
   linkCopyFailed: 'Could not copy the link. Copy it from the address bar instead.',
 
   nearDenied: 'Location is blocked for this site. Allow it in the browser, then try again.',
-  // The app's own. A phone asks for location with a sentence of the app's, and sends a reader who refused to Settings, not to a browser.
-  appNearDenied: 'Location is off for Seoul crowd. Allow it in Settings, then try again.',
+  // The app's own, each said in the phone's alert: what happened as its title, what to do as its message.
+  // A reader who refused location is sent to Settings, not to a browser.
+  appNearDenied: ['Location is off', 'Turn it on for Seoul crowd in Settings.'] as [string, string],
+  appNearFailed: ['Can’t find your location', 'Search for a station instead.'] as [string, string],
+  appNearFar: ['No stations nearby', 'Only Lines 1 to 8 have figures. Search for a station instead.'] as [string, string],
   locationWhy: 'Your location is used once, to find your nearest station. It stays on your phone.',
   nearFailed: 'Could not find where you are. Search for your station instead.',
   nearFar: 'No station on Lines 1 to 8 is near you. Search for one instead.',
@@ -93,6 +96,9 @@ const en = {
     `Last reading ${time} Seoul time, ${hours < 48 ? (hours === 1 ? '1 hour ago' : `${hours} hours ago`) : `${Math.round(hours / 24)} days ago`}`,
 
   routeToward: (station: string) => `toward ${station}`,
+  // The app's key for a branch that leaves a station, beside the key for the line itself. The second is what VoiceOver says.
+  branchKey: 'Branch',
+  branchLabel: (line: string, station: string) => `${line} branch, toward ${station}`,
   // Line 6 ends in a one-way loop, and at Eungam one platform's trains set out round it.
   routeLoop: (station: string) => `round the loop, toward ${station}`,
   noFigures: (lines: string[]) => `Seoul Metro has no figures for ${lines.join(' or ')} at this station.`,
@@ -106,7 +112,7 @@ const en = {
   navLabel: 'Screen',
   pickSearch: 'Search for a station',
   pickNearest: 'Find my nearest station',
-  pickNone: 'No station by that name on Lines 1 to 8.',
+  pickNone: 'No stations found. Only Lines 1 to 8 have figures.',
   pickFound: (count: number) => (count === 1 ? '1 station' : `${count} stations`),
   verdicts: ['You’ll get a seat', 'Standing, with room', 'Crowded', 'Hell train'],
   // The name board above the headline says which station, so the headline does not.
@@ -146,7 +152,7 @@ const en = {
   allPlacesShort: (count: number) => `All ${count}`,
   placeSearch: 'Search for a place',
   placeSearchClear: 'Clear the search',
-  placeNone: 'No place by that name. Try part of the name.',
+  placeNone: 'No places found. Try part of the name.',
   colPlace: 'Place',
   colAhead: 'Next 12 hours',
   colPeople: 'People',
@@ -233,7 +239,9 @@ const ko: Strings = {
   linkCopyFailed: '링크를 복사하지 못했습니다. 주소창에서 직접 복사해 주세요.',
 
   nearDenied: '이 사이트의 위치 접근이 차단되어 있습니다. 브라우저에서 허용한 뒤 다시 시도해 주세요.',
-  appNearDenied: '서울 혼잡도의 위치 접근이 꺼져 있습니다. 설정에서 허용한 뒤 다시 시도해 주세요.',
+  appNearDenied: ['위치 접근이 꺼져 있습니다', '설정에서 서울 혼잡도의 위치 접근을 허용해 주세요.'],
+  appNearFailed: ['현재 위치를 찾지 못했습니다', '역 이름으로 검색해 주세요.'],
+  appNearFar: ['가까운 역이 없습니다', '1~8호선만 혼잡도 자료가 있습니다. 역 이름으로 검색해 주세요.'],
   locationWhy: '가장 가까운 역을 찾을 때 한 번만 위치를 사용합니다. 위치는 휴대전화 밖으로 나가지 않습니다.',
   nearFailed: '현재 위치를 찾지 못했습니다. 역 이름으로 검색해 주세요.',
   nearFar: '가까운 1~8호선 역이 없습니다. 역 이름으로 검색해 주세요.',
@@ -243,6 +251,8 @@ const ko: Strings = {
   readingStale: (time, hours) => `마지막 기록 서울 시간 ${time}, ${hours < 48 ? `${hours}시간 전` : `${Math.round(hours / 24)}일 전`}`,
 
   routeToward: (station) => `${station} 방면`,
+  branchKey: '지선',
+  branchLabel: (line, station) => `${line} 지선, ${station} 방면`,
   routeLoop: (station) => `응암순환, ${station} 방면`,
   noFigures: (lines) => `이 역의 ${lines.join(', ')}은 서울교통공사 혼잡도 자료가 없습니다.`,
   routeInner: '내선순환',
@@ -255,7 +265,7 @@ const ko: Strings = {
   navLabel: '화면',
   pickSearch: '역 이름 검색',
   pickNearest: '가장 가까운 역 찾기',
-  pickNone: '1~8호선 중에 해당 이름의 역이 없습니다.',
+  pickNone: '역을 찾을 수 없습니다. 1~8호선만 혼잡도 자료가 있습니다.',
   pickFound: (count) => `${count}개 역`,
   verdicts: ['앉아서 갈 수 있음', '서서 가지만 여유', '혼잡', '지옥철'],
   verdictHeadline: (band) =>
@@ -287,7 +297,7 @@ const ko: Strings = {
   allPlacesShort: (count) => `전체 ${count}곳`,
   placeSearch: '장소 검색',
   placeSearchClear: '검색어 지우기',
-  placeNone: '해당 이름의 장소가 없습니다. 이름의 일부만 입력해 보세요.',
+  placeNone: '장소를 찾을 수 없습니다. 이름의 일부만 입력해 보세요.',
   colPlace: '장소',
   colAhead: '앞으로 12시간',
   colPeople: '인구',

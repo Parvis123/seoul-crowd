@@ -4,14 +4,14 @@ import { RefreshControl, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { TrainCrowding } from '@shared/model/crowding'
-import type { Line } from '@shared/model/line'
 import { halfHour } from '@shared/model/seoul-time'
 import type { Station } from '@shared/model/station'
 
 import { useCrowding } from '@/api/queries'
 import { tick } from '@/lib/haptics'
 import { setHomeStation, useHomeStation } from '@/lib/home'
-import { keepLine, lineKept, lineShown } from '@/lib/line-choice'
+import { boardKeys, keyShown, underKey } from '@/lib/board-keys'
+import { keepLine, lineKept } from '@/lib/line-choice'
 import { type Shape, rememberShape, shapeOf } from '@/lib/shape'
 import { stationShown } from '@/lib/station-shown'
 import { onTrainsAgain } from '@/lib/trains-again'
@@ -29,11 +29,11 @@ import { TrainOutline } from './train-outline'
 import { Words } from './words'
 
 /** A first visit opens on the busiest station. As the figures stand that is Seoul Station: two lines, and two ways on the one shown. */
-const FIRST_SHAPE: Shape = { rows: 2, spurs: 0, plates: 2 }
+const FIRST_SHAPE: Shape = { rows: 2, plates: 2 }
 
 /** Keeps what a station's screen is made of, so its outline is the right size on the next visit. Draws nothing. */
-function KeepShape({ station, rows, spurs, plates }: Shape & { station: string }) {
-  useEffect(() => rememberShape(station, { rows, spurs, plates }), [station, rows, spurs, plates])
+function KeepShape({ station, rows, plates }: Shape & { station: string }) {
+  useEffect(() => rememberShape(station, { rows, plates }), [station, rows, plates])
   return null
 }
 
@@ -58,8 +58,8 @@ export function TrainScreen() {
   /** The key of a neighbour being looked at, or null for the reader's own station. */
   const [looking, setLooking] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
-  /** The line last chosen on a board's keys. It is followed from station to station, so a look along Line 5 stays on Line 5. */
-  const [following, setFollowing] = useState<Line['id'] | null>(null)
+  /** The key last chosen on a board. It is followed from station to station, so a look along Line 5 stays on Line 5. */
+  const [following, setFollowing] = useState<string | null>(null)
 
   // Choosing a station from the search makes it the reader's own.
   const search = useStationSearch({
@@ -130,25 +130,34 @@ export function TrainScreen() {
     toTop()
   }
 
-  // The lines that have plates, in the plates' order. One is shown at a time: the one being followed, else the one last chosen here, else the first.
-  const lines = [...new Set(all.map((each) => each.line))]
-  const line = lineShown(lines, [following, lineKept(station.key)])
-  const outlooks = all.filter((each) => each.line === line)
-  const choose = (each: Line) => {
+  // A key for each line that has plates, and for each branch that leaves here. One is shown at a time: the one being followed, else the one last chosen here, else the first.
+  const keys = boardKeys(all).map((key) => ({
+    ...key,
+    spoken: key.toward === null ? key.line.name(lang) : s.branchLabel(key.line.name(lang), stations.stopName(key.line, key.toward, lang)),
+  }))
+  const key = keyShown(keys, [following, lineKept(station.key)])
+  const outlooks = key ? underKey(all, key) : []
+  const choose = (each: { id: string }) => {
     setFollowing(each.id)
     keepLine(station.key, each.id)
   }
-  // Eungam's loop is its own case, so it is left as it was.
-  const branches = outlooks.flatMap(({ line, heading, toward, loop }) => (toward && !loop ? [{ line, heading, toward }] : []))
-  const spurs = new Set(branches.filter((each) => stations.stopToward(each.line, station, each.toward)).map((each) => each.line)).size
 
   return frame(
     <>
-      <KeepShape station={station.key} rows={lines.length} spurs={spurs} plates={outlooks.length} />
+      <KeepShape station={station.key} rows={keys.length} plates={outlooks.length} />
       <View>
-        {line && <NameBoard station={station} stations={stations} lines={lines} line={line} onLine={choose} branches={branches} opens={opens} onOpen={visit} foot={search.foot} joined={search.joined} />}
+        {key && <NameBoard station={station} stations={stations} keys={keys} chosen={key} onKey={choose} opens={opens} onOpen={visit} foot={search.foot} joined={search.joined} />}
       </View>
-      {search.sign}
+      {/* The results lie over what is below instead of pushing it down, so nothing on the screen moves as they come and go.
+          They hang inside this frame, not from the board, because iOS only passes a touch to a view inside its parent's bounds. */}
+      <View>
+        {search.sign && (
+          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, borderBottomLeftRadius: 6, borderBottomRightRadius: 6, backgroundColor: colors.card, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 10, shadowOffset: { width: 0, height: 14 } }}>
+            {search.sign}
+          </View>
+        )}
+        {/* What is under the results is dimmed and set aside while they are up. */}
+        <View pointerEvents={search.sign ? 'none' : 'auto'} accessibilityElementsHidden={!!search.sign} importantForAccessibility={search.sign ? 'no-hide-descendants' : 'auto'} style={{ opacity: search.sign ? 0.25 : 1 }}>
       {/* The note is the plates' caption, so it sits nearer to them than to the board, and a size up from the other notes. */}
       <Words style={[TYPE.note(lang), { marginTop: 24, fontSize: 17, lineHeight: 24, color: colors.mutedForeground, textAlign: 'center' }]}>{fact}</Words>
       {/* How to read a plate's chart, said once for the pair so no plate repeats it. */}
@@ -173,6 +182,8 @@ export function TrainScreen() {
       {/* Seoul Metro's figures stop where another operator runs a line, so a station can be missing one of its lines. Better said than left as a gap. */}
       {missing.length > 0 && <Words style={[TYPE.note(lang), { marginTop: 16, color: colors.mutedForeground }]}>{s.noFigures(missing.map((line) => line.name(lang)))}</Words>}
       <About screen="trains" />
+        </View>
+      </View>
     </>,
   )
 }

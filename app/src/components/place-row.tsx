@@ -19,13 +19,16 @@ import { Words } from './words'
  * is in a list ranked by headcount, so it ends in the number and the level's name sits under the place's.
  * The rule above a row belongs to the list it is in.
  */
-export function PlaceRow({ place, onOpen, byPeople = false }: { place: Place; onOpen: (place: Place) => void; byPeople?: boolean }) {
+export function PlaceRow({ place, onOpen, byPeople = false, onBoard = false }: { place: Place; onOpen: (place: Place) => void; byPeople?: boolean; onBoard?: boolean }) {
   const { colors } = useTheme()
   const { lang, s } = useLanguage()
   const tone = levelColors(colors)[place.level.rank]
   const people = formatPeople(lang, place.people)
   const level = s.levels[place.level.korean] ?? place.level.korean
-  const quiet = [TYPE.small(lang), { color: colors.plateQuiet }]
+  // A row in the search's list sits on the board's ground, not on a dark plate.
+  const ink = onBoard ? colors.cardForeground : colors.plateForeground
+  const faint = onBoard ? colors.mutedForeground : colors.plateQuiet
+  const quiet = [TYPE.small(lang), { color: faint }]
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,7 +39,7 @@ export function PlaceRow({ place, onOpen, byPeople = false }: { place: Place; on
       style={({ pressed }) => ({ minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 9, opacity: pressed ? 0.6 : 1 })}
     >
       <View style={{ flexShrink: 1, gap: 2 }}>
-        <Words numberOfLines={2} style={[TYPE.rowName(lang), { color: colors.plateForeground }]}>
+        <Words numberOfLines={2} style={[TYPE.rowName(lang), { color: ink }]}>
           {place.name(lang)}
         </Words>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -45,8 +48,8 @@ export function PlaceRow({ place, onOpen, byPeople = false }: { place: Place; on
         </View>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        {byPeople && <Words style={[TYPE.rowEnd(lang), { color: colors.plateForeground, fontSize: 15, lineHeight: 21, fontVariant: ['tabular-nums'] }]}>{people}</Words>}
-        <ChevronRight size={16} strokeWidth={2.4} color={colors.plateQuiet} style={{ marginRight: -4 }} />
+        {byPeople && <Words style={[TYPE.rowEnd(lang), { color: ink, fontSize: 15, lineHeight: 21, fontVariant: ['tabular-nums'] }]}>{people}</Words>}
+        <ChevronRight size={16} strokeWidth={2.4} color={faint} style={{ marginRight: -4 }} />
       </View>
     </Pressable>
   )

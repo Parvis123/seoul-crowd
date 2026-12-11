@@ -559,9 +559,10 @@ describe('train crowding', () => {
     expect(filed.outlooks(seongsu, 'weekday', 2).map((each) => [each.heading, each.toward, each.band])).toEqual([
       ['back', null, 1],
       ['on', null, 1],
-      ['back', '신설동', 1],
+      ['on', '신설동', 1],
     ])
-    expect(filed.through(line2, seongsu, 'back', 'weekday', '신설동')).toEqual([44.3, 71.1, 53.5])
+    // The branch's stop numbers rise away from Seongsu, so its trains go `on`, though the file names them the outer way.
+    expect(filed.through(line2, seongsu, 'on', 'weekday', '신설동')).toEqual([44.3, 71.1, 53.5])
     // A last stop has one way to go, and one card.
     expect(filed.outlooks(junction.get('방화')!, 'weekday', 1).map((each) => each.heading)).toEqual(['on'])
   })

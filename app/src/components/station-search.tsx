@@ -38,7 +38,7 @@ async function whereAmI(): Promise<{ lat: number; lng: number } | null> {
 
 /**
  * The way to any other station, in two parts that belong to a station's name board. `foot` is the
- * board's last row: the search. `sign` is what the search finds, on a dark sign that hangs under the
+ * board's last row: the search. `sign` is what the search finds, in the board's own colours, hanging under the
  * board, so it covers nothing. While it shows, `joined` is true and the board's foot is square.
  * With nothing typed, the end of the row is the key that finds the nearest station.
  */
@@ -78,9 +78,10 @@ export function useStationSearch({
   }
 
   // What went wrong is said in the phone's own alert. The app has no other place for a passing message.
-  const sorry = (message: string) => {
+  // The title says what happened, not the name of the button that was pressed.
+  const sorry = ([title, message]: [string, string]) => {
     fail()
-    Alert.alert(s.pickNearest, message)
+    Alert.alert(title, message)
   }
 
   const nearest = async () => {
@@ -91,12 +92,12 @@ export function useStationSearch({
       const { granted } = await Location.requestForegroundPermissionsAsync()
       if (!granted) return sorry(s.appNearDenied)
       const here = await whereAmI()
-      if (!here) return sorry(s.nearFailed)
+      if (!here) return sorry(s.appNearFailed)
       const closest = nearestStation(here, crowding.stations)
       if (closest) choose(closest, succeed)
-      else sorry(s.nearFar)
+      else sorry(s.appNearFar)
     } catch {
-      sorry(s.nearFailed)
+      sorry(s.appNearFailed)
     } finally {
       setLocating(false)
     }
@@ -160,9 +161,9 @@ export function useStationSearch({
   )
 
   const sign = searched && (
-    <View style={{ borderBottomLeftRadius: 6, borderBottomRightRadius: 6, backgroundColor: colors.plate, overflow: 'hidden' }}>
+    <View style={{ borderBottomLeftRadius: 6, borderBottomRightRadius: 6, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, overflow: 'hidden' }}>
       {matches.length === 0 ? (
-        <Words style={{ paddingVertical: 32, paddingHorizontal: 16, textAlign: 'center', color: colors.plateQuiet, fontFamily: lang === 'ko' ? FONTS.korean : FONTS.sans, fontSize: 14, lineHeight: 20 }}>
+        <Words style={{ paddingVertical: 32, paddingHorizontal: 16, textAlign: 'center', color: colors.mutedForeground, fontFamily: lang === 'ko' ? FONTS.korean : FONTS.sans, fontSize: 14, lineHeight: 20 }}>
           {s.pickNone}
         </Words>
       ) : (
@@ -176,13 +177,13 @@ export function useStationSearch({
             accessibilityLabel={[each.name(lang), ...lines.map((line) => line.name(lang))].join(', ')}
             onPress={() => choose(each)}
             // A row lights the moment it is touched. Its ground runs to the sign's edges.
-            style={({ pressed }) => ({ paddingHorizontal: 16, backgroundColor: pressed ? 'rgba(255,255,255,0.1)' : 'transparent' })}
+            style={({ pressed }) => ({ paddingHorizontal: 16, backgroundColor: pressed ? colors.border : 'transparent' })}
           >
             {/* The rule between rows stops short of the sign's edges. */}
             <View
-              style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderTopWidth: 1, borderTopColor: index === 0 ? 'transparent' : colors.plateRule }}
+              style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderTopWidth: 1, borderTopColor: index === 0 ? 'transparent' : colors.border }}
             >
-              <Words numberOfLines={1} style={{ flexShrink: 1, color: colors.plateForeground, fontFamily: lang === 'ko' ? FONTS.koreanSemi : FONTS.sansSemi, fontSize: 16, lineHeight: 22 }}>
+              <Words numberOfLines={1} style={{ flexShrink: 1, color: colors.cardForeground, fontFamily: lang === 'ko' ? FONTS.koreanSemi : FONTS.sansSemi, fontSize: 16, lineHeight: 22 }}>
                 {each.name(lang)}
               </Words>
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', gap: 6 }}>
