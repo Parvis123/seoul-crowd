@@ -41,8 +41,9 @@ export function LineKeys({ lines, line: chosen, onLine }: { lines: readonly Line
               justifyContent: 'center',
               gap: 8,
               borderRadius: 6,
-              borderWidth: 1,
-              borderColor: on ? colors.plate : colors.border,
+              // The edge is in the line's own colour, like the ring round its stop number.
+              borderWidth: 2,
+              borderColor: line.color,
               backgroundColor: on ? colors.plate : 'transparent',
               opacity: pressed && !on ? 0.6 : 1,
             })}
