@@ -179,7 +179,8 @@ export function NameBoard({
                     accessibilityLabel={s.stopLabel(line.name(lang), code)}
                     style={{ width: RING, height: RING, borderRadius: RING / 2, borderWidth: 4, borderColor: line.color, alignItems: 'center', justifyContent: 'center' }}
                   >
-                    <Words maxFontSizeMultiplier={1} style={{ color: colors.cardForeground, fontFamily: FONTS.sansExtra, fontSize: 12, lineHeight: 12, marginTop: 1 }}>
+                    {/* The number's line is as tall as the ring's inside, so no figure is cut off and it sits in the middle. Overpass's figures sit a little high, so it is set a point down. */}
+                    <Words maxFontSizeMultiplier={1} style={{ width: RING - 8, textAlign: 'center', color: colors.cardForeground, fontFamily: FONTS.sansExtra, fontSize: 12, lineHeight: RING - 8, top: 1 }}>
                       {code}
                     </Words>
                   </View>
