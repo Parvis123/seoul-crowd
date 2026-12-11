@@ -1,10 +1,12 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react-native'
-import { View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { type Outlook, bandOf } from '@shared/model/crowding'
 import type { Station, StationDirectory } from '@shared/model/station'
 
 import { aheadLine } from '@/lib/ahead-line'
+import { tick } from '@/lib/haptics'
+import { nextStop } from '@/lib/next-stop'
 import { plateLabel } from '@/lib/plate-label'
 import { useLanguage } from '@/lib/use-language'
 import { levelColors } from '@/theme/colors'
@@ -22,8 +24,9 @@ const LEAST = 0.04
  * The trains one way from the station, as a sign plate: how full they are now,
  * when that changes, and the whole day in small. The arrow points the way the
  * trains go, at that neighbour on the name board: left for the falling stop
- * numbers, right for the rising ones. In the app the arrow is a sign and opens
- * nothing: the board's neighbours are the way to the next stop.
+ * numbers, right for the rising ones. Where the app has figures for the next
+ * stop that way, the plate's heading opens it; where it has none, or the line
+ * ends here, the arrow is faint.
  *
  * The plate says what is ahead only when it is worth saying (see `aheadLine`),
  * and is that much shorter when it does not.
@@ -34,6 +37,8 @@ export function DirectionPlate({
   stations,
   slot,
   slots,
+  opens,
+  onOpen,
 }: {
   outlook: Outlook
   station: Station
@@ -41,6 +46,8 @@ export function DirectionPlate({
   /** The half hour it is now, as an index into `slots`, or null outside service hours. */
   slot: number | null
   slots: readonly string[]
+  opens: (station: Station) => boolean
+  onOpen: (station: Station) => void
 }) {
   const { colors } = useTheme()
   const { lang, s } = useLanguage()
@@ -61,21 +68,36 @@ export function DirectionPlate({
   const top = Math.max(1, outlook.worst)
   const onward = outlook.heading === 'on'
   const Arrow = onward ? ArrowRight : ArrowLeft
-  const arrow = <Arrow size={22} strokeWidth={2.4} color={colors.plateForeground} />
+  const next = nextStop(outlook, station, stations, opens)
+  const arrow = <Arrow size={22} strokeWidth={2.4} color={colors.plateForeground} opacity={next ? 1 : 0.35} />
+  const heading = (
+    <>
+      {!onward && arrow}
+      <LineDot line={outlook.line} />
+      <Words style={[TYPE.plateLabel(lang), { flex: 1, color: colors.plateForeground }]}>{way}</Words>
+      {onward && arrow}
+    </>
+  )
+  const row = { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 22 } as const
 
   return (
     // For VoiceOver the plate is one thing, read as its way, its verdict and what is ahead, so no verdict is heard without its way.
     <View
       accessible
+      // VoiceOver reads the plate as one thing, so its double tap is what opens the next stop.
+      accessibilityHint={next?.name(lang)}
+      onAccessibilityTap={next ? () => onOpen(next) : undefined}
       accessibilityLabel={plateLabel({ line: outlook.line.name(lang), way, verdict, ahead })}
       style={{ gap: 10, borderRadius: 6, backgroundColor: colors.plate, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12 }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 22 }}>
-        {!onward && arrow}
-        <LineDot line={outlook.line} />
-        <Words style={[TYPE.plateLabel(lang), { flex: 1, color: colors.plateForeground }]}>{way}</Words>
-        {onward && arrow}
-      </View>
+      {next ? (
+        // The heading is 22 points tall. The press reaches 44, up to the plate's edge and down toward the verdict.
+        <Pressable hitSlop={{ top: 14, bottom: 8, left: 16, right: 16 }} onPressIn={tick} onPress={() => onOpen(next)} style={({ pressed }) => [row, { opacity: pressed ? 0.6 : 1 }]}>
+          {heading}
+        </Pressable>
+      ) : (
+        <View style={row}>{heading}</View>
+      )}
       {/* The dot stays level with the first line when the verdict wraps. */}
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 4 }}>
         {outlook.band !== null && <View style={{ width: 14, height: 14, borderRadius: 7, marginTop: lang === 'ko' ? 10 : 8, backgroundColor: levels[outlook.band] }} />}

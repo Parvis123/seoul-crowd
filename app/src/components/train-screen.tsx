@@ -149,6 +149,8 @@ export function TrainScreen() {
             stations={stations}
             slot={slot}
             slots={crowding.slots}
+            opens={opens}
+            onOpen={visit}
           />
         ))}
       </View>
