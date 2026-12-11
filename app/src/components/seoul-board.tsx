@@ -72,7 +72,7 @@ export function SeoulBoard({
               accessibilityState={{ selected: on, disabled: count === 0 }}
               onPressIn={tick}
               onPress={() => onPick(level)}
-              style={({ pressed }) => ({ flex: 1, gap: 4, paddingHorizontal: 10, paddingTop: 8, paddingBottom: 5, borderBottomWidth: 3, borderBottomColor: on ? colors.foreground : 'transparent', opacity: pressed ? 0.75 : 1 })}
+              style={({ pressed }) => ({ flex: 1, gap: 4, marginHorizontal: 4, paddingHorizontal: 6, paddingTop: 8, paddingBottom: 5, borderBottomWidth: 3, borderBottomColor: on ? colors.foreground : colors.border, opacity: pressed ? 0.75 : 1 })}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: tones[level.rank] }} />
