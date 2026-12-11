@@ -10,13 +10,16 @@ import { FONTS } from './fonts'
 
 const face = (lang: Lang, english: string, korean: string) => (lang === 'ko' ? korean : english)
 
+// The site sets its big words on a line as tall as the letters. A phone cuts the tops off letters set that
+// tight, so the line is a fifth taller and the text is pulled back in by the same amount: the words sit
+// where the site's do and nothing around them moves.
+const tight = (size: number): TextStyle => ({ fontSize: size, lineHeight: size * 1.2, marginVertical: -size * 0.1 })
+
 export const TYPE = {
   /** The verdict on a plate. */
-  verdict: (lang: Lang): TextStyle =>
-    lang === 'ko' ? { fontFamily: FONTS.displayKo, fontSize: 34, lineHeight: 34 } : { fontFamily: FONTS.displayEn, fontSize: 30, lineHeight: 30, letterSpacing: -0.45 },
+  verdict: (lang: Lang): TextStyle => (lang === 'ko' ? { fontFamily: FONTS.displayKo, ...tight(34) } : { fontFamily: FONTS.displayEn, ...tight(30), letterSpacing: -0.45 }),
   /** The station's name on its board. The site sets Korean at weight 900; the app carries Pretendard only up to bold. */
-  boardName: (lang: Lang): TextStyle =>
-    lang === 'ko' ? { fontFamily: FONTS.koreanBold, fontSize: 30, lineHeight: 30 } : { fontFamily: FONTS.sansBold, fontSize: 30, lineHeight: 30, letterSpacing: -0.45 },
+  boardName: (lang: Lang): TextStyle => (lang === 'ko' ? { fontFamily: FONTS.koreanBold, ...tight(30) } : { fontFamily: FONTS.sansBold, ...tight(30), letterSpacing: -0.45 }),
   /** Notes, and the line on a plate about what is ahead. */
   note: (lang: Lang): TextStyle => ({ fontFamily: face(lang, FONTS.sans, FONTS.korean), fontSize: 15, lineHeight: 22 }),
   /** The way a plate's trains go, and other labels on a plate. */
