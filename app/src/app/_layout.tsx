@@ -1,7 +1,9 @@
+import { QueryClientProvider } from '@tanstack/react-query'
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 
+import { queryClient } from '@/api/client'
 import { LanguageProvider } from '@/lib/language'
 import { useAppFonts } from '@/theme/fonts'
 
@@ -17,8 +19,10 @@ export default function Layout() {
 
   if (!ready) return null
   return (
-    <LanguageProvider>
-      <Stack screenOptions={{ headerShown: false }} />
-    </LanguageProvider>
+    <QueryClientProvider client={queryClient}>
+      <LanguageProvider>
+        <Stack screenOptions={{ headerShown: false }} />
+      </LanguageProvider>
+    </QueryClientProvider>
   )
 }
