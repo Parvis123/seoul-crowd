@@ -1,4 +1,4 @@
-import type { Lang } from '@/lib/i18n'
+import type { Lang } from '../strings'
 
 const LINE_IDS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'gj', 'sb', 'gc', 'gg', 'arex', 'ui', 'sl', 'sh', 'other'] as const
 export type LineId = (typeof LINE_IDS)[number]

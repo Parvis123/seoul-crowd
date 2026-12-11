@@ -1,9 +1,9 @@
-import { type RawStop, type Route, buildRoutes } from '@/model/route'
-import type { Lang } from '@/lib/i18n'
-import { type LatLng, centreOf, kilometresBetween } from '@/model/geo'
-import { Line, type LineId } from '@/model/line'
-import { Ridership } from '@/model/ridership'
-import { type Query, baseName, fold, initials, matchScore, readQuery } from '@/model/text'
+import { type RawStop, type Route, buildRoutes } from './route'
+import type { Lang } from '../strings'
+import { type LatLng, centreOf, kilometresBetween } from './geo'
+import { Line, type LineId } from './line'
+import { Ridership } from './ridership'
+import { type Query, baseName, fold, initials, matchScore, readQuery } from './text'
 
 // ---------- the file the collector saves ----------
 

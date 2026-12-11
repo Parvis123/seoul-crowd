@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { TrainCrowding, bandOf } from '@/model/crowding'
-import type { LatLng } from '@/model/geo'
-import { Line } from '@/model/line'
-import { CrowdLevel, Place, PlaceDirectory, type RawPlaceFile } from '@/model/place'
-import { SHORT_NAMES } from '@/model/place-names'
-import { type RawStop, buildRoutes } from '@/model/route'
-import { Ridership } from '@/model/ridership'
-import { type RawStationFile, StationDirectory } from '@/model/station'
-import { halfHour, seoulTime } from '@/model/seoul-time'
-import { fold, initials, isInitials, readQuery } from '@/model/text'
+import { TrainCrowding, bandOf } from '@shared/model/crowding'
+import type { LatLng } from '@shared/model/geo'
+import { Line } from '@shared/model/line'
+import { CrowdLevel, Place, PlaceDirectory, type RawPlaceFile } from '@shared/model/place'
+import { SHORT_NAMES } from '@shared/model/place-names'
+import { type RawStop, buildRoutes } from '@shared/model/route'
+import { Ridership } from '@shared/model/ridership'
+import { type RawStationFile, StationDirectory } from '@shared/model/station'
+import { halfHour, seoulTime } from '@shared/model/seoul-time'
+import { fold, initials, isInitials, readQuery } from '@shared/model/text'
 
 // ---------- small made-up files in the collector's shape ----------
 

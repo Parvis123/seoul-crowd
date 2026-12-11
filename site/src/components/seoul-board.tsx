@@ -2,7 +2,7 @@ import { type ReactNode, useId } from 'react'
 
 import { LEVEL_DOT } from '@/components/level-colors'
 import { useLanguage } from '@/lib/i18n'
-import type { CrowdLevel, PlaceDirectory } from '@/model/place'
+import type { CrowdLevel, PlaceDirectory } from '@shared/model/place'
 
 /**
  * The Places screen's name board. Where a station's board has a band in its

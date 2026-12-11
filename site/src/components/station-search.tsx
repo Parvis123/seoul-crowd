@@ -6,9 +6,9 @@ import { LineBadge } from '@/components/line-badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useLanguage } from '@/lib/i18n'
-import type { TrainCrowding } from '@/model/crowding'
-import { kilometresBetween } from '@/model/geo'
-import type { Station, StationDirectory } from '@/model/station'
+import type { TrainCrowding } from '@shared/model/crowding'
+import { kilometresBetween } from '@shared/model/geo'
+import type { Station, StationDirectory } from '@shared/model/station'
 
 /** Further than this from every station with figures, there is no station to offer. */
 const NEARBY_KM = 15

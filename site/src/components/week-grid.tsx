@@ -4,8 +4,8 @@ import { PLATE_TITLE } from '@/components/headline-style'
 import { LEVEL_DOT } from '@/components/level-colors'
 import { LevelKey } from '@/components/level-key'
 import { formatPeople, useLanguage } from '@/lib/i18n'
-import type { Place } from '@/model/place'
-import { seoulTime } from '@/model/seoul-time'
+import type { Place } from '@shared/model/place'
+import { seoulTime } from '@shared/model/seoul-time'
 
 /** One square of the grid: a weekday, Monday first, and an hour. */
 type Cell = { day: number; hour: number }

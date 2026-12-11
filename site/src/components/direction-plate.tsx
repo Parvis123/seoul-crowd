@@ -3,8 +3,8 @@ import { useId } from 'react'
 
 import { LEVEL_DOT } from '@/components/level-colors'
 import { useLanguage } from '@/lib/i18n'
-import { type Outlook, bandOf } from '@/model/crowding'
-import type { Station, StationDirectory } from '@/model/station'
+import { type Outlook, bandOf } from '@shared/model/crowding'
+import type { Station, StationDirectory } from '@shared/model/station'
 
 /**
  * The trains one way from the station, as a sign plate: how full they are now,

@@ -1,6 +1,6 @@
-import type { Lang } from '@/lib/i18n'
-import { SHORT_NAMES } from '@/model/place-names'
-import { type Query, fold, initials, matchScore, readQuery } from '@/model/text'
+import type { Lang } from '../strings'
+import { SHORT_NAMES } from './place-names'
+import { type Query, fold, initials, matchScore, readQuery } from './text'
 
 // ---------- the file the collector saves ----------
 
