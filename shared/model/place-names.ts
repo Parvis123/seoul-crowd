@@ -1,9 +1,9 @@
 import type { Lang } from '../strings'
 
 // The city's official names run long: one of them names five neighbourhoods.
-// These are the short names the table and the headline use, keyed by the
-// official Korean name. A place's panel still shows its full name. Korean
-// names are short already, so only a few have a short form of their own.
+// These are the short names shown everywhere, keyed by the official Korean
+// name. A place is still found by its full name. Korean names are short
+// already, so only a few have a short form of their own.
 export const SHORT_NAMES: Record<string, Partial<Record<Lang, string>>> = {
   '명동 관광특구': { en: 'Myeong-dong' },
   '국립중앙박물관·용산가족공원': { en: 'National Museum of Korea', ko: '국립중앙박물관' },

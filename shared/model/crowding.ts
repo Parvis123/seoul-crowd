@@ -38,9 +38,12 @@ const FILED_APART: Record<string, Apart> = {
  * names the two ways along it the other way round from the rest of the line:
  * there 내선 is the way back to Seongsu, against the rising stop numbers.
  * (A last stop only has figures for the trains leaving it, which is how the
- * file shows which way each name runs.)
+ * file shows which way each name runs.) The platform at Seongsu that the
+ * branch's trains leave from is named the same way round, so it is turned
+ * with them: a train for Sinseol-dong goes `on` from Seongsu as from Yongdap.
  */
 const SEONGSU_BRANCH = new Set(['용답', '신답', '용두', '신설동'])
+const SEONGSU_BRANCH_PLATFORM = '9002'
 
 /** Every seat taken. Below this, you can sit. */
 const SEATS_FULL = 34
@@ -129,7 +132,7 @@ export class TrainCrowding {
       const station = line && stationAt(line, apart?.station ?? name)
       const filed = HEADINGS[direction]
       if (!line || !station || !filed || !DAY_KINDS.includes(day as DayKind)) continue
-      const reversed = lineNumber === 2 && SEONGSU_BRANCH.has(name)
+      const reversed = lineNumber === 2 && (SEONGSU_BRANCH.has(name) || code === SEONGSU_BRANCH_PLATFORM)
       const heading: Heading = reversed ? (filed === 'on' ? 'back' : 'on') : filed
       if (values.every((value) => !value)) continue
       const toward = apart?.toward ?? null
@@ -179,6 +182,12 @@ export class TrainCrowding {
   uncovered(station: Station): Line[] {
     const ways = this.ways.get(station) ?? []
     return station.lines.filter((line) => line.digit !== null && Number(line.digit) <= 8 && !ways.some((way) => way.line === line))
+  }
+
+  /** The lines at a station that have figures there, in the station's own order. */
+  covered(station: Station): Line[] {
+    const ways = this.ways.get(station) ?? []
+    return station.lines.filter((line) => ways.some((way) => way.line === line))
   }
 
   /**

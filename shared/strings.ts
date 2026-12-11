@@ -34,14 +34,14 @@ const en = {
   headlineOthersStale: (count: number) => (count === 1 ? 'So was 1 other place.' : `So were ${count} other places.`),
   headlineNowhereStale: 'Nowhere was crowded.',
 
-  range: (min: string, max: string) => `${min} to ${max}`,
 
   levels: { 붐빔: 'Crowded', '약간 붐빔': 'Slightly crowded', 보통: 'Normal', 여유: 'Relaxed' } as Record<string, string>,
 
   // The city gives a range, which is already an estimate, so it needs no "about".
-  panelNow: (range: string) => `${range} people`,
   // The place panel's headline, by crowd level, relaxed first.
   panelHeadline: ['Relaxed right now.', 'Normal right now.', 'Slightly crowded right now.', 'Crowded right now.'],
+  // The app's own: the level alone, with no full stop, as a sign would have it. The reading can be most of an hour old, and the line under it gives its time.
+  appPanelHeadline: ['Relaxed', 'Normal', 'Slightly crowded', 'Crowded'],
   // Past tense, as the Places headline is. The reading-time line under it says which reading.
   panelHeadlineStale: ['Was relaxed.', 'Was normal.', 'Was slightly crowded.', 'Was crowded.'],
   usuallyLevel: (level: string) => `Usually ${level.toLowerCase()}`,
@@ -50,6 +50,8 @@ const en = {
   weekTitle: 'A usual week here',
   // The readout, while it shows the hour it is now.
   weekNow: (time: string) => `Now · ${time}`,
+  weekHint: 'Tap or slide along the week to see other times.',
+  forecastKey: 'Height is the number of people. Colour is the crowd level.',
   weekBusiest: (day: string, time: string) => `Busiest on ${day}s around ${time}.`,
   cellEmpty: (time: string) => `${time}: no reading yet`,
   noReading: 'No reading yet',
@@ -68,15 +70,20 @@ const en = {
   // By crowd level, relaxed first.
   forecastSpan: (rank: number, from: string, to: string) => `${['Relaxed', 'Normal', 'Slightly crowded', 'Crowded'][rank]} from ${from} to ${to}.`,
   forecastThroughout: (rank: number) => `${['Relaxed', 'Normal', 'Slightly crowded', 'Crowded'][rank]} for the next 12 hours.`,
-  forecastColumn: (hour: string, level: string, range: string) => `${hour}: ${level}, ${range} people`,
+  forecastColumn: (hour: string, level: string, people: string) => `${hour}: ${level}, about ${people} people`,
 
   copyLink: 'Copy a link to this place',
+  // The app's own: its link button opens the phone's share sheet.
+  sharePlace: 'Share this place',
   linkCopied: 'Link copied',
   linkCopyFailed: 'Could not copy the link. Copy it from the address bar instead.',
 
   nearDenied: 'Location is blocked for this site. Allow it in the browser, then try again.',
-  // The app's own. A phone asks for location with a sentence of the app's, and sends a reader who refused to Settings, not to a browser.
-  appNearDenied: 'Location is off for Seoul crowd. Allow it in Settings, then try again.',
+  // The app's own, each said in the phone's alert: what happened as its title, what to do as its message.
+  // A reader who refused location is sent to Settings, not to a browser.
+  appNearDenied: ['Location is off', 'Turn it on for Seoul crowd in Settings.'] as [string, string],
+  appNearFailed: ['Can’t find your location', 'Search for a station instead.'] as [string, string],
+  appNearFar: ['No stations nearby', 'Only Lines 1 to 8 have figures. Search for a station instead.'] as [string, string],
   locationWhy: 'Your location is used once, to find your nearest station. It stays on your phone.',
   nearFailed: 'Could not find where you are. Search for your station instead.',
   nearFar: 'No station on Lines 1 to 8 is near you. Search for one instead.',
@@ -89,6 +96,9 @@ const en = {
     `Last reading ${time} Seoul time, ${hours < 48 ? (hours === 1 ? '1 hour ago' : `${hours} hours ago`) : `${Math.round(hours / 24)} days ago`}`,
 
   routeToward: (station: string) => `toward ${station}`,
+  // The app's key for a branch that leaves a station, beside the key for the line itself. The second is what VoiceOver says.
+  branchKey: 'Branch',
+  branchLabel: (line: string, station: string) => `${line} branch, toward ${station}`,
   // Line 6 ends in a one-way loop, and at Eungam one platform's trains set out round it.
   routeLoop: (station: string) => `round the loop, toward ${station}`,
   noFigures: (lines: string[]) => `Seoul Metro has no figures for ${lines.join(' or ')} at this station.`,
@@ -102,7 +112,7 @@ const en = {
   navLabel: 'Screen',
   pickSearch: 'Search for a station',
   pickNearest: 'Find my nearest station',
-  pickNone: 'No station by that name on Lines 1 to 8.',
+  pickNone: 'No stations found. Only Lines 1 to 8 have figures.',
   pickFound: (count: number) => (count === 1 ? '1 station' : `${count} stations`),
   verdicts: ['You’ll get a seat', 'Standing, with room', 'Crowded', 'Hell train'],
   // The name board above the headline says which station, so the headline does not.
@@ -142,7 +152,7 @@ const en = {
   allPlacesShort: (count: number) => `All ${count}`,
   placeSearch: 'Search for a place',
   placeSearchClear: 'Clear the search',
-  placeNone: 'No place by that name. Try part of the name.',
+  placeNone: 'No places found. Try part of the name.',
   colPlace: 'Place',
   colAhead: 'Next 12 hours',
   colPeople: 'People',
@@ -162,6 +172,10 @@ const en = {
   // Two sentences, kept apart: on a phone each takes its own line.
   usualNote: (from: string, to: string, day: string) => [`Usual for ${from} to ${to} on a ${day}.`, 'Not a live reading.'],
   trainChart: (direction: string) => `How full the trains are through the day, ${direction}`,
+  // A half hour read off a plate's chart in the app: its time and how full its trains are.
+  chartAt: (time: string, words: string) => `${time} · ${words}`,
+  // Said once, above the plates in the app, so no plate has to repeat it.
+  chartHint: 'Slide along the bars to see other times.',
 
   howCode: 'See the code on GitHub',
 }
@@ -189,18 +203,19 @@ const ko: Strings = {
   headlineOthersStale: (count) => `다른 ${count}곳도 혼잡했습니다.`,
   headlineNowhereStale: '혼잡한 곳이 없었습니다.',
 
-  range: (min, max) => `${min}~${max}명`,
 
   // The city's own labels say 붐빔. The site says 혼잡 throughout, for trains and places alike.
   levels: { 붐빔: '혼잡', '약간 붐빔': '약간 혼잡', 보통: '보통', 여유: '여유' },
 
-  panelNow: (range) => range,
   panelHeadline: ['지금 여유롭습니다.', '지금 보통입니다.', '지금 약간 혼잡합니다.', '지금 혼잡합니다.'],
+  appPanelHeadline: ['여유롭습니다', '보통입니다', '약간 혼잡합니다', '혼잡합니다'],
   panelHeadlineStale: ['여유로웠습니다.', '보통이었습니다.', '약간 혼잡했습니다.', '혼잡했습니다.'],
   usuallyLevel: (level) => `평소 ${level}`,
   close: '닫기',
   weekTitle: '이곳의 평소 일주일',
   weekNow: (time) => `지금 · ${time}`,
+  weekHint: '한 주를 누르거나 밀면 다른 시간을 볼 수 있습니다.',
+  forecastKey: '높이는 사람 수입니다. 색은 혼잡도입니다.',
   weekBusiest: (day, time) => `${day} ${time}경 사람이 가장 많습니다.`,
   cellEmpty: (time) => `${time}: 아직 기록 없음`,
   noReading: '아직 기록 없음',
@@ -216,14 +231,17 @@ const ko: Strings = {
   forecastTitle: '앞으로 12시간',
   forecastSpan: (rank, from, to) => `${from}부터 ${to}까지 ${['여유롭습니다', '보통입니다', '약간 혼잡합니다', '혼잡합니다'][rank]}.`,
   forecastThroughout: (rank) => `앞으로 12시간 동안 ${['여유롭습니다', '보통입니다', '약간 혼잡합니다', '혼잡합니다'][rank]}.`,
-  forecastColumn: (hour, level, range) => `${hour}: ${level}, ${range}`,
+  forecastColumn: (hour, level, people) => `${hour}: ${level}, 약 ${people}명`,
 
   copyLink: '이 장소의 링크 복사',
+  sharePlace: '이 장소 공유',
   linkCopied: '링크를 복사했습니다',
   linkCopyFailed: '링크를 복사하지 못했습니다. 주소창에서 직접 복사해 주세요.',
 
   nearDenied: '이 사이트의 위치 접근이 차단되어 있습니다. 브라우저에서 허용한 뒤 다시 시도해 주세요.',
-  appNearDenied: '서울 혼잡도의 위치 접근이 꺼져 있습니다. 설정에서 허용한 뒤 다시 시도해 주세요.',
+  appNearDenied: ['위치 접근이 꺼져 있습니다', '설정에서 서울 혼잡도의 위치 접근을 허용해 주세요.'],
+  appNearFailed: ['현재 위치를 찾지 못했습니다', '역 이름으로 검색해 주세요.'],
+  appNearFar: ['가까운 역이 없습니다', '1~8호선만 혼잡도 자료가 있습니다. 역 이름으로 검색해 주세요.'],
   locationWhy: '가장 가까운 역을 찾을 때 한 번만 위치를 사용합니다. 위치는 휴대전화 밖으로 나가지 않습니다.',
   nearFailed: '현재 위치를 찾지 못했습니다. 역 이름으로 검색해 주세요.',
   nearFar: '가까운 1~8호선 역이 없습니다. 역 이름으로 검색해 주세요.',
@@ -233,6 +251,8 @@ const ko: Strings = {
   readingStale: (time, hours) => `마지막 기록 서울 시간 ${time}, ${hours < 48 ? `${hours}시간 전` : `${Math.round(hours / 24)}일 전`}`,
 
   routeToward: (station) => `${station} 방면`,
+  branchKey: '지선',
+  branchLabel: (line, station) => `${line} 지선, ${station} 방면`,
   routeLoop: (station) => `응암순환, ${station} 방면`,
   noFigures: (lines) => `이 역의 ${lines.join(', ')}은 서울교통공사 혼잡도 자료가 없습니다.`,
   routeInner: '내선순환',
@@ -245,7 +265,7 @@ const ko: Strings = {
   navLabel: '화면',
   pickSearch: '역 이름 검색',
   pickNearest: '가장 가까운 역 찾기',
-  pickNone: '1~8호선 중에 해당 이름의 역이 없습니다.',
+  pickNone: '역을 찾을 수 없습니다. 1~8호선만 혼잡도 자료가 있습니다.',
   pickFound: (count) => `${count}개 역`,
   verdicts: ['앉아서 갈 수 있음', '서서 가지만 여유', '혼잡', '지옥철'],
   verdictHeadline: (band) =>
@@ -277,7 +297,7 @@ const ko: Strings = {
   allPlacesShort: (count) => `전체 ${count}곳`,
   placeSearch: '장소 검색',
   placeSearchClear: '검색어 지우기',
-  placeNone: '해당 이름의 장소가 없습니다. 이름의 일부만 입력해 보세요.',
+  placeNone: '장소를 찾을 수 없습니다. 이름의 일부만 입력해 보세요.',
   colPlace: '장소',
   colAhead: '앞으로 12시간',
   colPeople: '인구',
@@ -292,6 +312,8 @@ const ko: Strings = {
   dayKinds: { weekday: '평일', saturday: '토요일', sunday: '일요일' },
   usualNote: (from, to, day) => [`평소 ${day} ${from}~${to} 수치입니다.`, '실시간 정보가 아닙니다.'],
   trainChart: (direction) => `하루 동안의 열차 혼잡도, ${direction}`,
+  chartAt: (time, words) => `${time} · ${words}`,
+  chartHint: '그래프를 밀면 다른 시간을 볼 수 있습니다.',
 
   howCode: 'GitHub에서 코드 보기',
 }
@@ -307,7 +329,3 @@ export const formatNumber = (lang: Lang, value: number) => formatters[lang].form
 
 /** People rounded to the nearest hundred, since the source figures are estimates. */
 export const formatPeople = (lang: Lang, value: number) => formatNumber(lang, Math.round(value / 100) * 100)
-
-/** The city's estimated range, for example "12,000 to 14,000". */
-export const formatRange = (lang: Lang, range: { min: number; max: number }) =>
-  STRINGS[lang].range(formatNumber(lang, range.min), formatNumber(lang, range.max))

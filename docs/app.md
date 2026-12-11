@@ -109,7 +109,7 @@ He chose these on 11 December 2026, from [app/mockups.html](app/mockups.html). T
 
 - **Switching screens: the site's switch, at the thumb** (1C). The dark block with the chosen side in white, across the foot of the screen, with the words "Trains" and "Places". Not the phone's own tab bar.
 - **No header** (2B). The board is the first thing on the screen. There is no language button: the language follows the phone, and iOS lets a person set one app's language in Settings. There is no theme button either. "About" stays at the foot of each screen.
-- **A place opens as a sheet that slides up** (3A). It is dragged down to close and follows the finger. It has no close button. The copy-link button stays.
+- **A place opens as a sheet that slides up** (3A). It is dragged down to close and follows the finger. It has a close key too, at the top right: he chose that from a picture on 11 December 2026, having first chosen none. The share key sits beside it.
 - **The icon is the site's, on dark.**
 - **The opening screen is the crowd mark over the name, on the wall colour.** While the figures load, the five people shift their weight, each in their own time. Each rises about 3px and settles, over 2.2 seconds. With "reduce motion" on they stand still.
 
@@ -119,13 +119,34 @@ He chose this the same day, after two critiques said the screen repeated itself.
 
 - **No headline.** Each plate's verdict is the answer for its own direction. The site's headline takes the worst direction, so it could say "You'll stand" above a plate that says "You'll get a seat".
 - **The note sits under the board**, at the Platform size, a sentence to a line: "Usual for 15:30 to 16:00 on a weekday." then "Not a live reading." A smaller one-line note was tried and turned down: it is the only line that says the figures are not live.
-- **A plate says what is ahead only when it is worth saying.** "Not crowded for the rest of the day." is left out, and the plate is that much shorter. "Eases around", "Gets crowded around" and "Crowded until the last train." stay.
-- **A plate's arrow is a sign, not a button.** On the site it opens the next stop, on some plates and not others, and looks the same either way. In the app the board's neighbours are the way to the next stop.
+- **Every plate is the same height.** Michael, 11 December 2026: the screen jumped between stations because a plate that said what was ahead was a line taller. Every plate now has the line. "Not crowded for the rest of the day." is back for that reason, and after the last train the line is empty but keeps its room. A verdict that wraps at a very large text size still makes its plate taller.
+- **A plate's chart is 96 points tall and can be read with a finger.** He chose it the same day, from four pictures at Boramae, because the chart "felt mediocre". Slide along it, or rest a finger on it, and the line under the verdict names that half hour and how full its trains are ("08:00 · Crowded"), with a tick at each bar. Lift the finger and the line says what is ahead again. Up and down still scrolls. The second plate's chart is below the first view on an iPhone 17. The app has a gesture root at its top for this. VoiceOver still reads a plate as one thing and cannot step through the chart.
+- **The hint for the charts is said once, above the plates.** "Slide along the bars to see other times." sits under the "Usual for…" sentence with a small info mark. Michael did not want it repeated in each plate, and below the plates nobody would see it. The mark is a picture and opens nothing. The loading outline has the line too. The week on a place has the same mark, and its hint ends the same way ("Tap or slide along the week to see other times."), so the two read as a pair. The wording came from an Impeccable clarify pass on 11 December 2026: "read an hour" said what the code does, not what a person gets.
+- **A plate's heading opens the next stop that way.** Michael first chose a sign that opens nothing, then on his own phone (2026-12-11) tapped it and expected it to work. The arrow, the line's dot and the way are one button. Where there is no next stop to open, the arrow is faint.
 - **The foot is the about sentence alone.** The link to the code is left out of the app.
 - **The note is the plates' caption.** Michael, 2026-12-11: it sits 24 points under the board and 12 above the plates, centred, at 17 points. He was shown it left-aligned too and chose centred.
 - **Nothing says "not live".** The app does not say "Not a live reading." under the board or "They are not live." at the foot. Michael, 2026-12-11: it made the app feel like a gimmick. The note is one line, and "usual" carries the meaning. The website keeps both.
 
 This applies to the app only. The website keeps its headline.
+
+### Less text on Places
+
+He chose this on 11 December 2026, from "Places in the app" in the mock-ups.
+
+- **No headline.** The first list gives the same answer, with four more, and all five fit on the first screen. The line under the headline goes with it.
+- **The time of the reading stays**, centred under the board.
+- **The foot is the about sentence alone**, as on Trains.
+- **A line under the place sheet's forecast bars says height is the number of people and colour is the crowd level.** He chose it on 11 December 2026. The train plates have no such line: there height and colour say the same thing.
+- **The week grid's rows are 34 points tall, and a line under it says it can be tapped or slid.** He chose the taller rows on 11 December 2026 and asked for the line.
+- **A station on more than one line shows one line at a time.** Its board has a key for each line under the name. The board lists the chosen line's neighbours, and only that line's plates are under it. Each key is edged in its line's colour. A station on one line has its one key too, a third of the board wide, so every station is laid out alike and nothing moves when stepping along a line. He tried the keys over the plates and with no key at one-line stations, and both still moved. The phone keeps the last choice for each station, and a line chosen on the keys is followed when a neighbour is opened. The most any station has is three. He chose this on 11 December 2026, from mock-ups at Jongno 3-ga. The site still shows every line at once.
+- **A search result marks only the lines the app has figures for.** The blank circles for lines without a number, such as the Airport Railroad, are gone: a mark promises a plate.
+- **While the search has results, or a list is open, they have the screen to themselves.** The time of the reading, the two lists and the foot step aside, so nothing under the results moves as they change. Pressing the search does not move the page: the board stays in sight. On Trains, pressing the search takes the page to its very top, for the same reason. The X only clears and leaves the keyboard as it was. He asked for this on 11 December 2026, after trying search on his phone.
+- **On Trains the results lie over the plates.** They used to push the sentence and the plates down, which was the same jumping the plates had. Now nothing below moves. What is under them is dimmed and cannot be pressed while they are up. He chose this the same day from three pictures: pushing down, lying over, and lying over with the rest dimmed. The results hang inside the frame that holds the plates, because iOS only passes a touch to a view inside its parent's bounds.
+- **A branch has a key of its own on the board.** At Seongsu the board listed the branch's first stop under the loop's, as "Yongdap, toward Sinseol-dong", and the branch was a third plate. Michael did not know what the row was, and did not want three plates (2026-12-11). Now the station has two keys, "Line 2" and "Branch", and shows one at a time: the branch's key has the one plate, and its first stop alone on the board, on the side the branch leaves by. The same at Sindorim and Gangdong. The key says only "Branch", because the name of where it leads does not fit half a board; that is on its plate. Every board is now the same height. Search finds stations, not keys, so it is unchanged. A loop (Eungam) stays under its line's key. `app/src/lib/board-keys.ts`.
+- **The Seongsu branch leaves on the right.** The file names the branch platform at Seongsu (9002) the outer way, like the branch's own stops, so the model had it going `back`: Yongdap stood on Seongsu's left, and Seongsu on Yongdap's left. The model now turns that platform with the branch. This is in `shared/`, so the website's card for it changes side too.
+- **Search results take the board's colours, on Trains and on Places.** They were a dark sign under a light board, as on the website. Lying over dark plates that read badly, and Michael asked for them light in light mode (2026-12-11). They now read as the board opening downward, and go dark with the board. The website's results are still dark.
+- **A message says what happened, then what to do.** "No stations found. Only Lines 1 to 8 have figures." and "No places found. Try part of the name." The reason stays on Trains, because a real Line 9 station finds nothing and the search would look broken. When the nearest station cannot be found, the phone's alert is titled with what happened ("Can't find your location", "Location is off", "No stations nearby"), not with the button's name, and its message is the next step. The app has its own strings for these (`appNearDenied`, `appNearFailed`, `appNearFar`); the website keeps its one-line toasts.
+- **A row does not spell out its level.** A dot in the level's colour sits beside the people count: "Crowded" five times down "Most crowded" said nothing. "Most people" keeps the word, under the name. VoiceOver reads the level on every row.
 
 ## Still needs a mock-up and Michael's word
 
@@ -134,6 +155,9 @@ This applies to the app only. The website keeps its headline.
 - Anything else where the native version cannot match `docs/platform/` exactly.
 
 ## Checklist
+- A place's sheet names the place as its row did, by the short name, in both languages: "Hongdae", not "Hongdae Culture & Arts Special Tourist Zone". The website does the same.
+- A place's people count is written one way everywhere, on the app and the website: "About 79,000 people", the middle of the city's range. The range itself ("78,000 to 80,000") is shown nowhere. "Most people" ends its rows in the bare number, since that is what the list is ranked by.
+- A place's sheet says the level alone, with no full stop: "Crowded", not "Crowded right now." The reading can be most of an hour old, and the line under it gives its time. The website keeps "right now".
 
 ### 1. Accounts and tools (Michael)
 - [ ] Join the Apple Developer Program. It costs $99 a year.
@@ -158,13 +182,13 @@ This applies to the app only. The website keeps its headline.
 
 ### 5. Trains
 - [x] Name board, search, nearest station, direction plates and note. No headline: see "Less text on Trains".
-- [x] Skeleton sized to match. A plate that says what is ahead is 30 points taller than its outline.
+- [x] Skeleton sized to match. Every plate is the height of its outline.
 - [ ] Shown running in the simulator. Stop for Michael's word. Built on branch `app-trains`; waiting for his word.
   Still owed from this step: the search with the on-screen keyboard up, the largest iPhone, VoiceOver, reduced motion, and a fresh install fetching from GitHub (the repository is private, so nothing can fetch).
 
 ### 6. Places
-- [ ] Seoul board, the two lists, search, the place sheet with the week grid and forecast sentence.
-- [ ] Skeleton measured to match.
+- [x] Seoul board, the two lists, search, the place sheet with the week grid and forecast sentence. No headline: see "Less text on Places".
+- [x] Skeleton built to match. Not yet measured against the loaded screen by eye.
 - [ ] Shown running. Stop for Michael's word.
 
 ### 7. Native touches

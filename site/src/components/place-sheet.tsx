@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { useNow } from '@/hooks/use-now'
-import { formatRange, useLanguage } from '@/lib/i18n'
+import { formatPeople, useLanguage } from '@/lib/i18n'
 import { isStale } from '@shared/reading-age'
 import type { Place } from '@shared/model/place'
 
@@ -33,7 +33,7 @@ export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; 
     id: hour.time,
     value: hour.people,
     axis: index % 3 === 0 ? s.hour(hour.hour) : '',
-    text: s.forecastColumn(s.hour(hour.hour), s.levels[hour.level.korean], formatRange(lang, hour.range)),
+    text: s.forecastColumn(s.hour(hour.hour), s.levels[hour.level.korean], formatPeople(lang, hour.people)),
     tone: LEVEL_DOT[hour.level.rank],
   }))
   const peak = place?.forecastPeak ?? null
@@ -65,10 +65,10 @@ export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; 
               <div className="flex items-start justify-between gap-2 pt-2 pr-1.5 pl-4">
                 <div className="flex min-w-0 flex-col gap-1.5 pt-3">
                   <SheetTitle className="text-[30px] leading-none font-black tracking-[-0.015em] text-balance break-keep en:font-bold ko:tracking-normal">
-                    {place.fullName(lang)}
+                    {place.name(lang)}
                   </SheetTitle>
-                  <SheetDescription lang={place.otherName(lang).lang} className="text-[13px] leading-none font-medium">
-                    {place.otherName(lang).text}
+                  <SheetDescription lang={lang === 'ko' ? 'en' : 'ko'} className="text-[13px] leading-none font-medium">
+                    {place.name(lang === 'ko' ? 'en' : 'ko')}
                   </SheetDescription>
                 </div>
                 <div className="flex shrink-0">
@@ -85,7 +85,7 @@ export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; 
               <div className="bg-card px-4 pt-3.5 pb-5">
                 <p className={PLACES_HEADLINE}>{(stale ? s.panelHeadlineStale : s.panelHeadline)[place.level.rank]}</p>
                 <div className="mt-2.5 text-[15px] leading-[22px] text-muted-foreground">
-                  <p className="tabular-nums">{s.panelNow(formatRange(lang, place.range))}</p>
+                  <p className="tabular-nums">{s.aboutPeople(formatPeople(lang, place.people))}</p>
                   {/* Only once enough earlier days are on record to know what is usual. */}
                   {place.usualStep !== null && <p>{s.usualWords[place.usualStep]}</p>}
                   <ReadingStamp readAt={place.readAt} clock={place.clock} />

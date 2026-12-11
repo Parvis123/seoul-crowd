@@ -226,12 +226,10 @@ describe('PlaceDirectory', () => {
     expect(places.at(CrowdLevel.from('붐빔')).map((p) => p.name('en'))).toEqual(['Seoul Forest'])
   })
 
-  it('gives a long official name a short one for lists, and keeps the full one', () => {
-    const hongdae = places.places.find((p) => p.fullName('ko') === '홍대입구역(2호선)')!
+  it('gives a long official name a short one, and still finds the place by the full one', () => {
+    const hongdae = places.places.find((p) => p.name('ko') === '홍대입구역(2호선)')!
     expect(hongdae.name('en')).toBe('Hongik Univ. station')
-    expect(hongdae.fullName('en')).toBe('Hongik University station (Line 2)')
     expect(hongdae.name('ko')).toBe('홍대입구역(2호선)') // the Korean name is short already
-    expect(hongdae.otherName('en').text).toBe('홍대입구역(2호선)')
     // Found by either name.
     expect(places.search('hongik univ').map((p) => p.code)).toEqual([hongdae.code])
     expect(places.search('hongik university').map((p) => p.code)).toEqual([hongdae.code])
@@ -561,9 +559,10 @@ describe('train crowding', () => {
     expect(filed.outlooks(seongsu, 'weekday', 2).map((each) => [each.heading, each.toward, each.band])).toEqual([
       ['back', null, 1],
       ['on', null, 1],
-      ['back', '신설동', 1],
+      ['on', '신설동', 1],
     ])
-    expect(filed.through(line2, seongsu, 'back', 'weekday', '신설동')).toEqual([44.3, 71.1, 53.5])
+    // The branch's stop numbers rise away from Seongsu, so its trains go `on`, though the file names them the outer way.
+    expect(filed.through(line2, seongsu, 'on', 'weekday', '신설동')).toEqual([44.3, 71.1, 53.5])
     // A last stop has one way to go, and one card.
     expect(filed.outlooks(junction.get('방화')!, 'weekday', 1).map((each) => each.heading)).toEqual(['on'])
   })
@@ -617,6 +616,20 @@ describe('train crowding', () => {
     )
     expect(filed.uncovered(mixed.get('신도림')!).map((line) => line.id)).toEqual(['1'])
     expect(filed.uncovered(mixed.get('홍대입구')!)).toEqual([])
+  })
+
+  it('knows which of a station\'s lines it has figures for', () => {
+    // Line 9 and the Gyeongui line are outside the figures; Line 1 at Sindorim is another operator's stretch.
+    const mixed = StationDirectory.fromFile({ stations: [row('2호선', '신도림', 'Sindorim', 8, 500), row('1호선', '신도림', 'Sindorim', 8, 400), row('3호선', '고속터미널', 'Express Bus Terminal', 8, 300), row('7호선', '고속터미널', 'Express Bus Terminal', 8, 200), row('9호선', '고속터미널', 'Express Bus Terminal', 8, 100), row('경의선', '홍대입구', 'Hongik Univ.', 8, 100)] })
+    const filed = new TrainCrowding(
+      { file: 'test.xlsx', as_of: '2026-09-30', slots, rows: [['weekday', 2, '234', '신도림', '내선', [133.3, 94.6, 65.4]], ['weekday', 7, '734', '고속터미널', '상선', [50, 60, 70]], ['weekday', 3, '339', '고속터미널', '상선', [50, 60, 70]]] },
+      (n) => Line.all.find((line) => line.digit === String(n)) ?? null,
+      (line, name) => mixed.stationAt(line, name),
+    )
+    expect(filed.covered(mixed.get('신도림')!).map((line) => line.id)).toEqual(['2'])
+    // In the station's own order, whatever order the figures came in.
+    expect(filed.covered(mixed.get('고속터미널')!).map((line) => line.id)).toEqual(['3', '7'])
+    expect(filed.covered(mixed.get('홍대입구')!)).toEqual([])
   })
 
   it('reads the two ways along the Seongsu branch the right way round', () => {

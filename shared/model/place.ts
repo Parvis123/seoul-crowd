@@ -140,14 +140,12 @@ export class Place {
   /** The fewest and the most people recorded in any hour of the week. */
   private readonly weekRange: { quietest: number; busiest: number }
   private readonly names: Record<Lang, string>
-  private readonly fullNames: Record<Lang, string>
   private readonly terms: string[]
   private readonly koreanInitials: string
 
   constructor(raw: RawPlace & { latest: RawReading & RawNow }, levelNames: readonly string[] = []) {
     this.code = raw.code
-    this.fullNames = { ko: raw.name, en: tidy(raw.label) }
-    this.names = { ...this.fullNames, ...SHORT_NAMES[raw.name] }
+    this.names = { ko: raw.name, en: tidy(raw.label), ...SHORT_NAMES[raw.name] }
     this.level = CrowdLevel.from(raw.latest.level)
     this.range = { min: raw.latest.min, max: raw.latest.max }
     this.time = raw.latest.time
@@ -179,20 +177,9 @@ export class Place {
     return { level: hours[first].level, from: hours[first].hour, to: (hours[last].hour + 1) % 24, throughout: first === 0 && last === hours.length - 1 }
   }
 
-  /** The name for a list or a headline: a short one where the city's own runs long. */
+  /** The place's name, wherever it is shown: a short one where the city's own runs long. */
   name(lang: Lang): string {
     return this.names[lang]
-  }
-
-  /** The city's own name in full, for the place's panel. */
-  fullName(lang: Lang): string {
-    return this.fullNames[lang]
-  }
-
-  /** The full name in the other language, for the small line in the panel. */
-  otherName(lang: Lang): { text: string; lang: Lang } {
-    const other: Lang = lang === 'ko' ? 'en' : 'ko'
-    return { text: this.fullNames[other], lang: other }
   }
 
   /** The middle of the city's estimated range. */

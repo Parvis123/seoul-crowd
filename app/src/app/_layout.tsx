@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { type ReactNode, useEffect, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import Animated, { FadeOut } from 'react-native-reanimated'
 
 import { queryClient } from '@/api/client'
@@ -43,6 +44,11 @@ function BehindTheOpening({ children }: { children: ReactNode }) {
   )
 }
 
+// A link straight to a place still has the two screens under its sheet, so there is something to drag it down to.
+// The router reads this by name from this file, so it cannot live elsewhere.
+// oxlint-disable-next-line react/only-export-components
+export const unstable_settings = { initialRouteName: '(tabs)' }
+
 export default function Layout() {
   const ready = useAppFonts()
 
@@ -52,13 +58,20 @@ export default function Layout() {
 
   if (!ready) return null
   return (
+    // The charts on the train plates are read with a finger, which needs this at the root. A place's sheet is its own window and has its own.
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
         <StatusBar style="auto" />
         <BehindTheOpening>
-          <Stack screenOptions={{ headerShown: false }} />
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" />
+            {/* A place opens as the phone's own sheet over the screen it came from. It is dragged down to close. */}
+            <Stack.Screen name="place/[code]" options={{ presentation: 'modal' }} />
+          </Stack>
         </BehindTheOpening>
       </LanguageProvider>
     </QueryClientProvider>
+    </GestureHandlerRootView>
   )
 }
