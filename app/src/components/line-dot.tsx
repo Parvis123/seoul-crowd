@@ -20,8 +20,8 @@ export function LineDot({ line, size = 22 }: { line: Line; size?: number }) {
       accessibilityLabel={line.name(lang)}
       style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: line.dot }}
     >
-      {/* Overpass's figures sit above the middle of their line, so the number is nudged down a point. */}
-      <Words maxFontSizeMultiplier={1} style={{ color: line.ink, fontFamily: FONTS.sansBlack, fontSize: size * 0.59, lineHeight: size * 0.59, marginTop: 1 }}>
+      {/* The number's line is as tall as the dot. A line only as tall as the figure cuts the figure's top off. Overpass's figures sit a little high, so it is set a point down. */}
+      <Words maxFontSizeMultiplier={1} style={{ width: size, textAlign: 'center', color: line.ink, fontFamily: FONTS.sansBlack, fontSize: size * 0.59, lineHeight: size, top: 1 }}>
         {line.digit}
       </Words>
     </View>
