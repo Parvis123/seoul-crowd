@@ -103,12 +103,20 @@ Typing:
 
 The phone's haptics setting is honoured. Michael judges the feel on his own phone, not in the simulator, which has no haptics.
 
-## Needs a mock-up and Michael's word before it is built
+## What Michael chose
 
-- How the two screens are switched: the phone's tab bar at the bottom, or the site's own switch.
-- The header: wordmark, the language control, and where "about" goes.
-- How the place panel looks as a native sheet.
-- The app icon and the opening screen.
+He chose these on 11 December 2026, from [app/mockups.html](app/mockups.html). The page says how to open it.
+
+- **Switching screens: the site's switch, at the thumb** (1C). The dark block with the chosen side in white, across the foot of the screen, with the words "Trains" and "Places". Not the phone's own tab bar.
+- **No header** (2B). The board is the first thing on the screen. There is no language button: the language follows the phone, and iOS lets a person set one app's language in Settings. There is no theme button either. "About" stays at the foot of each screen.
+- **A place opens as a sheet that slides up** (3A). It is dragged down to close and follows the finger. It has no close button. The copy-link button stays.
+- **The icon is the site's, on dark.**
+- **The opening screen is the crowd mark over the name, on the wall colour.** While the figures load, the five people shift their weight, each in their own time. Each rises about 3px and settles, over 2.2 seconds. With "reduce motion" on they stand still.
+
+## Still needs a mock-up and Michael's word
+
+- Light mode and Korean, for each choice above.
+- The search with the keyboard up.
 - Anything else where the native version cannot match `docs/platform/` exactly.
 
 ## Checklist

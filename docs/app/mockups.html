@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seoul crowd app: mock-ups for Michael's choice</title>
+<!--
+  Mock-ups of the phone app, for a choice. Nothing here is built.
+  The screen inside each phone is the real site, running locally, with its header cropped off.
+  Only the parts being decided (top bar, bottom bar, sheet, icon) are drawn here.
+
+  To open: start the site's dev server (port 5173), run `python3 docs/app/serve-mockups.py` from the
+  repository root, and open http://localhost:8090/docs/app/mockups.html
+-->
+<link rel="stylesheet" href="/site/node_modules/@fontsource/bungee/400.css">
+<link rel="stylesheet" href="/site/node_modules/@fontsource/overpass/600.css">
+<link rel="stylesheet" href="/site/node_modules/@fontsource/overpass/700.css">
+<link rel="stylesheet" href="/site/node_modules/@fontsource/overpass/800.css">
+<style>
+  :root {
+    --wall: #0B0E13; --text: #F2F4F7; --quiet: #9AA3AF; --board: #12171E;
+    --rule: #2A323D; --plate: #1C232D;
+    --l0: #2FD08C; --l1: #F0CD38; --l2: #FF9438; --l3: #FF4D5E;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 24px 80px; background: #E9EBEE; color: #11161D;
+         font: 15px/1.45 Overpass, -apple-system, sans-serif; }
+  h1 { font-size: 30px; font-weight: 700; margin: 0 0 6px; }
+  h2 { font-size: 22px; font-weight: 700; margin: 64px 0 4px; }
+  p.lead { margin: 0 0 24px; max-width: 70ch; color: #56606E; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  figure { margin: 0; width: 375px; }
+  figcaption { margin-top: 14px; }
+  figcaption b { display: block; font-size: 17px; font-weight: 700; }
+  figcaption span { color: #56606E; display: block; margin-top: 2px; }
+
+  /* The phone */
+  .phone { position: relative; width: 375px; height: 812px; border-radius: 46px; overflow: hidden;
+           background: var(--wall); color: var(--text); outline: 9px solid #11161D; outline-offset: 0; margin: 9px; }
+  figure { width: 393px; }
+  .status { position: absolute; inset: 0 0 auto 0; height: 47px; z-index: 5; font: 600 16px -apple-system, sans-serif;
+            display: flex; align-items: center; justify-content: space-between; padding: 6px 34px 0; }
+  .status::after { content: ""; position: absolute; left: 50%; top: 11px; width: 118px; height: 34px;
+                   margin-left: -59px; border-radius: 20px; background: #000; }
+  .status i { font-style: normal; font-size: 13px; letter-spacing: 1px; }
+  .home { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px;
+          border-radius: 3px; background: var(--text); opacity: .9; z-index: 11; }
+  .view { position: absolute; left: 0; right: 0; overflow: hidden; }
+  .view iframe { display: block; width: 375px; height: 100%; border: 0; background: var(--wall); }
+
+  /* The header, drawn as the site draws it */
+  .bar { position: absolute; left: 0; right: 0; top: 47px; height: 60px; padding: 8px 16px; z-index: 4;
+         display: flex; align-items: center; justify-content: space-between; background: var(--wall); }
+  .wordmark { font: 400 15px Bungee, sans-serif; letter-spacing: 0; white-space: nowrap; }
+  .keys { display: flex; gap: 6px; }
+  .key { height: 44px; width: 48px; border-radius: 6px; border: 1px solid var(--rule); background: var(--board);
+         display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+  .switch { position: relative; height: 44px; width: 92px; border-radius: 6px; background: var(--plate);
+            display: grid; grid-template-columns: 1fr 1fr; }
+  .switch span { display: grid; place-items: center; color: var(--text); }
+  .switch span.on { margin: 3px; border-radius: 3px; background: var(--text); color: #11161D; }
+  svg.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;
+           stroke-linecap: round; stroke-linejoin: round; }
+
+  /* A: the phone's own tab bar */
+  .tabbar { position: absolute; left: 22px; right: 22px; bottom: 24px; height: 62px; border-radius: 31px; z-index: 6;
+            background: rgba(38, 45, 56, .78); backdrop-filter: blur(22px) saturate(1.6);
+            border: 1px solid rgba(255, 255, 255, .13); display: grid; grid-template-columns: 1fr 1fr; padding: 4px; }
+  .tabbar div { display: grid; place-items: center; align-content: center; gap: 2px; border-radius: 27px;
+                font: 600 10px -apple-system, sans-serif; color: var(--quiet); }
+  .tabbar div.on { background: rgba(255, 255, 255, .14); color: var(--text); }
+  .tabbar svg.ic { width: 24px; height: 24px; }
+
+  /* C: the site's switch, at the thumb */
+  .footswitch { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; padding: 10px 16px 0; z-index: 6;
+                background: var(--wall); border-top: 1px solid var(--rule); }
+  .footswitch .switch { width: 100%; height: 50px; }
+  .footswitch .switch span { display: flex; gap: 8px; align-items: center; justify-content: center;
+                             font-size: 15px; font-weight: 700; }
+
+  /* Sheet */
+  .dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); z-index: 7; }
+  .sheet { position: absolute; left: 0; right: 0; top: 59px; bottom: 0; z-index: 8; overflow: hidden;
+           border-radius: 22px 22px 0 0; background: var(--board); }
+  .grab { position: absolute; left: 50%; top: 7px; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px;
+          background: rgba(255, 255, 255, .55); z-index: 10; }
+  .navrow { position: absolute; left: 0; right: 0; top: 47px; height: 44px; z-index: 9; background: var(--board);
+            display: flex; align-items: center; gap: 2px; padding: 0 8px; font-size: 17px; font-weight: 600; }
+
+  /* Icons and opening screens */
+  .icon { width: 120px; height: 120px; border-radius: 27px; display: grid; place-items: center; }
+  .icon svg { width: 82px; }
+  .homegrid { display: flex; gap: 40px; align-items: flex-end; padding: 28px; border-radius: 16px; }
+  .homegrid small { display: block; text-align: center; margin-top: 8px; font: 500 12px -apple-system, sans-serif; }
+  .launch { display: grid; place-items: center; height: 100%; }
+  .opening { display: grid; justify-items: center; gap: 22px; }
+  .opening .wordmark { font-size: 26px; }
+  /* Each person rises and settles by about 3px, slowly, out of step with the others. */
+  .crowd g { animation: shift 2.2s ease-in-out infinite; }
+  .crowd g:nth-of-type(1) { animation-delay: -0.28s; }
+  .crowd g:nth-of-type(2) { animation-delay: -1.38s; }
+  .crowd g:nth-of-type(3) { animation-delay: -0.83s; }
+  .crowd g:nth-of-type(4) { animation-delay: -1.82s; }
+  .crowd g:nth-of-type(5) { animation-delay: -1s; }
+  @keyframes shift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .crowd g { animation: none; } }
+</style>
+</head>
+<body>
+
+<h1>Seoul crowd app: four things to choose</h1>
+<p class="lead">Each phone is 375 by 812. The screen inside is the real site with its header hidden, so it scrolls.
+Only the bars, the sheet and the icon are drawn. Everything is shown in dark. Light follows the same shapes.</p>
+
+<p class="lead"><b>Chosen on 11 December 2026:</b> 1C, 2B, 3A, the dark icon, and the opening screen in 5.</p>
+
+<h2>1. Getting between Trains and Places</h2>
+<p class="lead">The header is the same in all three, so only the switch differs.</p>
+<div class="row" id="switch"></div>
+
+<h2>2. The header</h2>
+<p class="lead">Shown with the tab bar from 1A. There is no theme button in any of them: the app follows the phone.</p>
+<div class="row" id="header"></div>
+
+<h2>3. Opening a place</h2>
+<p class="lead">On the site the place panel takes the whole screen. On a phone it can be a sheet.</p>
+<div class="row" id="place"></div>
+
+<h2>4. The icon and the opening screen</h2>
+<p class="lead">The opening screen shows for a moment while the app starts.</p>
+<div class="row" id="icon"></div>
+
+<h2>5. The opening screen, as asked for</h2>
+<p class="lead">The mark over the name. While the figures load, the five people shift their weight, each in their own time.
+With “reduce motion” on, they stand still.</p>
+<div class="row" id="opening"></div>
+
+<script>
+  const SITE = '/seoul-crowd/'
+  const TRAIN = '<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l1.5-4M15 21l-1.5-4"/><circle cx="9" cy="14" r=".6"/><circle cx="15" cy="14" r=".6"/></svg>'
+  const PIN = '<svg class="ic" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+  const BACK = '<svg class="ic" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="m15 18-6-6 6-6"/></svg>'
+  const MARK = (ground) => `<svg viewBox="24 37 102 91"><circle cx="40" cy="50" r="11" fill="var(--l0)"/><path d="M26 124V79a14 14 0 0 1 28 0V124Z" fill="var(--l0)"/><circle cx="75" cy="50" r="11" fill="var(--l1)"/><path d="M61 124V79a14 14 0 0 1 28 0V124Z" fill="var(--l1)"/><circle cx="110" cy="50" r="11" fill="var(--l2)"/><path d="M96 124V79a14 14 0 0 1 28 0V124Z" fill="var(--l2)"/><circle cx="57" cy="80" r="16" fill="${ground}"/><path d="M37 126V114a20 20 0 0 1 40 0V126Z" fill="${ground}"/><circle cx="57" cy="80" r="13" fill="var(--l3)"/><path d="M40 126V114a17 17 0 0 1 34 0V126Z" fill="var(--l3)"/><circle cx="93" cy="80" r="16" fill="${ground}"/><path d="M73 126V114a20 20 0 0 1 40 0V126Z" fill="${ground}"/><circle cx="93" cy="80" r="13" fill="var(--l0)"/><path d="M76 126V114a17 17 0 0 1 34 0V126Z" fill="var(--l0)"/></svg>`
+
+  // The same mark, with each person in a group of their own and drawn a little longer, so nobody's feet show when they rise.
+  const person = (x, top, r, w, colour, ground) => {
+    const body = (grow, fill) => `<circle cx="${x}" cy="${top}" r="${r + grow}" fill="${fill}"/><path d="M${x - w - grow} 140V${top + r + w + 4}a${w + grow} ${w + grow} 0 0 1 ${2 * (w + grow)} 0V140Z" fill="${fill}"/>`
+    return `<g>${ground ? body(3, ground) : ''}${body(0, colour)}</g>`
+  }
+  const CROWD = (ground) => `<svg class="crowd" viewBox="24 37 102 89" style="overflow:hidden">${
+    person(40, 50, 11, 14, 'var(--l0)') + person(75, 50, 11, 14, 'var(--l1)') + person(110, 50, 11, 14, 'var(--l2)') +
+    person(57, 80, 13, 17, 'var(--l3)', ground) + person(93, 80, 13, 17, 'var(--l0)', ground)}</svg>`
+
+  const STATUS = '<div class="status"><span>9:41</span><i>●●● ▰</i></div><div class="home"></div>'
+  const KEY = '<div class="key">ENG</div>'
+  const SWITCH = (words) => `<div class="switch"><span class="on">${TRAIN}${words ? 'Trains' : ''}</span><span>${PIN}${words ? 'Places' : ''}</span></div>`
+  const BAR = (right) => `<div class="bar"><div class="wordmark">SEOUL CROWD</div><div class="keys">${right}</div></div>`
+  const TABBAR = `<div class="tabbar"><div class="on">${TRAIN}Trains</div><div>${PIN}Places</div></div>`
+
+  // The screen is the site itself, with its header and its scrollbar hidden. `top` and `bottom` are where it shows inside the phone.
+  const HIDE = 'header{display:none!important} html{scrollbar-width:none} '
+  const view = (query, top, bottom, css = '') =>
+    `<div class="view" style="top:${top}px;bottom:${bottom}px"><iframe src="${SITE}${query}" data-css="${HIDE}${css}"></iframe></div>`
+
+  const phone = (inner, title, note) =>
+    `<figure><div class="phone">${STATUS}${inner}</div><figcaption><b>${title}</b><span>${note}</span></figcaption></figure>`
+
+  document.getElementById('switch').innerHTML = [
+    phone(BAR(KEY) + view('', 107, 0, 'body{padding-bottom:96px}') + TABBAR, 'A. The phone’s own tab bar',
+      'What every iPhone app has, under the thumb. It floats over the page and is drawn by iOS, in the system font. The look is Apple’s, not Platform’s.'),
+    phone(BAR(SWITCH(false) + KEY) + view('', 107, 0), 'B. The site’s switch, where it is now',
+      'Exactly the site. Nothing at the bottom, so the page gets the most room. The switch is a reach at the top of a tall phone.'),
+    phone(BAR(KEY) + view('', 107, 92) + `<div class="footswitch">${SWITCH(true)}</div>`, 'C. The site’s switch, at the thumb',
+      'The Platform look, moved to where a tab bar sits, with its words. Built by hand, so it will not change when Apple restyles tab bars.'),
+  ].join('')
+
+  document.getElementById('header').innerHTML = [
+    phone(BAR(KEY) + view('', 107, 0, 'body{padding-bottom:96px}') + TABBAR, 'A. Name and language key',
+      'The site’s header, less the switch and the theme button. “About” stays at the foot of each screen, as on the site.'),
+    phone(view('', 47, 0, 'body{padding-bottom:96px}') + TABBAR, 'B. No header',
+      'The board is the first thing on the screen. The language follows the phone: iOS lets a person set one app’s language in Settings. The name shows only on the opening screen.'),
+    phone(`<div class="bar" style="height:40px;justify-content:center"><div class="wordmark" style="font-size:13px">SEOUL CROWD</div></div>` + view('', 87, 0, 'body{padding-bottom:96px}') + TABBAR,
+      'C. Name only', 'A slim line with the name, and no keys. Language as in B.'),
+  ].join('')
+
+  const PLACE = '?view=places&place=POI014'
+  document.getElementById('place').innerHTML = [
+    phone(BAR(KEY) + view('?view=places', 107, 0) + '<div class="dim"></div>' +
+      `<div class="sheet"><div class="grab"></div>${view(PLACE, 20, 0, '[role=dialog] button[aria-label=Close]{display:none}')}</div>`,
+      'A. A sheet that slides up',
+      'Places stays visible behind it. Drag it down to close, and it follows the finger. No close button. This is where the “settle” tick goes.'),
+    phone(`<div class="navrow">${BACK}Places</div>` + view(PLACE, 91, 0, '[role=dialog] button[aria-label=Close]{display:none}'),
+      'B. A screen that slides in from the right',
+      'As the site does it: the whole screen, with a way back at the top. Swipe from the left edge to go back. Costs a row of height.'),
+  ].join('')
+
+  document.getElementById('icon').innerHTML = `
+    <figure style="width:auto"><div class="homegrid" style="background:linear-gradient(160deg,#5B7C99,#2B3E55)">
+      <div><div class="icon" style="background:#0B0E13">${MARK('#0B0E13')}</div><small style="color:#fff">Seoul crowd</small></div>
+      <div><div class="icon" style="background:#fff">${MARK('#fff')}</div><small style="color:#fff">Seoul crowd</small></div>
+    </div><figcaption><b>Icon: A dark, or B white</b><span>A is the site’s icon as it is today. B is the same mark on a white board.</span></figcaption></figure>
+    ${phone(`<div class="launch"><div style="width:96px">${MARK('#0B0E13')}</div></div>`, 'Opening screen A. The mark', 'The wall colour and the crowd mark.')}
+    ${phone(`<div class="launch"><div class="wordmark" style="font-size:26px">SEOUL CROWD</div></div>`, 'Opening screen B. The name', 'The wall colour and the name. In Korean it reads 서울 혼잡도.')}
+  `
+
+  document.getElementById('opening').innerHTML =
+    phone(`<div class="launch"><div class="opening"><div style="width:104px">${CROWD('#0B0E13')}</div><div class="wordmark">SEOUL CROWD</div></div></div>`,
+      'The mark, the name, and a little movement', 'It shows from the first moment and stays until the figures are in. Then the Trains screen takes its place.')
+
+  // Put each screen's extra styles inside it, once it has loaded.
+  for (const frame of document.querySelectorAll('iframe')) {
+    const dress = () => {
+      const style = frame.contentDocument.createElement('style')
+      style.textContent = frame.dataset.css
+      frame.contentDocument.head.append(style)
+    }
+    frame.addEventListener('load', dress)
+    if (frame.contentDocument?.readyState === 'complete') dress()
+  }
+</script>
+</body>
+</html>
