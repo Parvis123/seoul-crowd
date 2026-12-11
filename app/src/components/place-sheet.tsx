@@ -1,4 +1,4 @@
-import { Share as ShareIcon } from 'lucide-react-native'
+import { Share as ShareIcon, X } from 'lucide-react-native'
 import { useEffect } from 'react'
 import { Pressable, ScrollView, Share, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -24,10 +24,10 @@ import { Words } from './words'
 /**
  * One place, on the phone's own sheet, made as a sign. A strip in the card's colour, under a band in the
  * place's level colour, says where this is and how it is now. The dark sign under it gives the readings:
- * what the city expects next, and the place's usual week. The sheet is dragged down to close, so it has a
- * grab bar and no close button. Its one key shares the website's address for the place.
+ * what the city expects next, and the place's usual week. The sheet is dragged down to close, and has a
+ * close key too, at the corner. The key beside it shares the website's address for the place.
  */
-export function PlaceSheet({ place }: { place: Place }) {
+export function PlaceSheet({ place, onClose }: { place: Place; onClose: () => void }) {
   const { colors } = useTheme()
   const { lang, s } = useLanguage()
   const insets = useSafeAreaInsets()
@@ -44,14 +44,14 @@ export function PlaceSheet({ place }: { place: Place }) {
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.plate }}>
-      {/* The name and the share key stay put while the rest scrolls. */}
+      {/* The name and the two keys stay put while the rest scrolls. */}
       <View style={{ backgroundColor: colors.card, paddingBottom: 8 }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: 20, alignItems: 'center', justifyContent: 'center' }}>
           <View style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: colors.border }} />
         </View>
         <View style={{ height: 12, backgroundColor: levelColors(colors)[place.level.rank] }} />
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, paddingTop: 8, paddingRight: 6, paddingLeft: 16 }}>
-          <View style={{ flexShrink: 1, gap: 6, paddingTop: 12 }}>
+          <View style={{ flex: 1, gap: 6, paddingTop: 12 }}>
             <Words accessibilityRole="header" style={[TYPE.boardName(lang), { color: colors.cardForeground }]}>
               {place.name(lang)}
             </Words>
@@ -68,6 +68,15 @@ export function PlaceSheet({ place }: { place: Place }) {
             style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
           >
             <ShareIcon size={20} strokeWidth={2} color={colors.cardForeground} />
+          </Pressable>
+          {/* No tick here: the sheet gives one as it goes. The two keys' squares touch, so the gap between them is taken back. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={s.close}
+            onPress={onClose}
+            style={({ pressed }) => ({ width: 44, height: 44, marginLeft: -8, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+          >
+            <X size={22} strokeWidth={2} color={colors.cardForeground} />
           </Pressable>
         </View>
       </View>

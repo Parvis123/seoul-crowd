@@ -20,5 +20,10 @@ export default function PlaceRoute() {
     if (wayOut(router.canGoBack()) === 'back') router.back()
     else router.replace('/places')
   }, [gone, router])
-  return place ? <PlaceSheet place={place} /> : <View style={{ flex: 1, backgroundColor: colors.plate }} />
+  // The close key goes back to what is under the sheet. Opened from a link there is nothing under it, so Places takes its place.
+  const close = () => {
+    if (wayOut(router.canGoBack()) === 'back') router.back()
+    else router.replace('/places')
+  }
+  return place ? <PlaceSheet place={place} onClose={close} /> : <View style={{ flex: 1, backgroundColor: colors.plate }} />
 }
