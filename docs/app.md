@@ -156,9 +156,10 @@ This applies to the app only. The website keeps its headline.
 - [ ] Draw the items under "Needs a mock-up". Michael picks.
 
 ### 5. Trains
-- [ ] Name board, search, nearest station, direction plates, headline and note.
-- [ ] Skeleton measured to match.
-- [ ] Shown running in the simulator. Stop for Michael's word.
+- [x] Name board, search, nearest station, direction plates and note. No headline: see "Less text on Trains".
+- [x] Skeleton sized to match. A plate that says what is ahead is 30 points taller than its outline.
+- [ ] Shown running in the simulator. Stop for Michael's word. Built on branch `app-trains`; waiting for his word.
+  Still owed from this step: the search with the on-screen keyboard up, the largest iPhone, VoiceOver, reduced motion, and a fresh install fetching from GitHub (the repository is private, so nothing can fetch).
 
 ### 6. Places
 - [ ] Seoul board, the two lists, search, the place sheet with the week grid and forecast sentence.

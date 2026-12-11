@@ -1,6 +1,6 @@
 import { usePathname } from 'expo-router'
 import { type ReactNode, useEffect, useState } from 'react'
-import { Pressable, type PressableProps, Text, View, type ViewProps } from 'react-native'
+import { Pressable, type PressableProps, View, type ViewProps } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Circle, Path, Rect } from 'react-native-svg'
@@ -10,6 +10,8 @@ import { useLanguage } from '@/lib/use-language'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
 import { FONTS } from '@/theme/fonts'
 import { useTheme } from '@/theme/use-theme'
+
+import { Words } from './words'
 
 // The site's switch between its two screens (site/src/components/screen-switch.tsx), moved to the foot
 // of the screen where a thumb reaches it: a dark block, with the chosen side a white key set into it.
@@ -61,7 +63,7 @@ export function SwitchHalf({ screen, isFocused, onPressIn, ...rest }: PressableP
       style={{ flex: 1, height: HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
     >
       <Sign screen={screen} color={color} />
-      <Text style={{ color, fontFamily: lang === 'ko' ? FONTS.koreanBold : FONTS.sansBold, fontSize: 15 }}>{screen === 'trains' ? s.navTrains : s.navPlaces}</Text>
+      <Words style={{ color, fontFamily: lang === 'ko' ? FONTS.koreanBold : FONTS.sansBold, fontSize: 15 }}>{screen === 'trains' ? s.navTrains : s.navPlaces}</Words>
     </Pressable>
   )
 }

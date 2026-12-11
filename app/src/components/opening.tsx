@@ -21,6 +21,7 @@ export function Opening() {
       <View>
         <CrowdMark size={MARK} ground={colors.background} moving />
         <Text
+          maxFontSizeMultiplier={1}
           accessibilityRole="header"
           numberOfLines={1}
           style={{
