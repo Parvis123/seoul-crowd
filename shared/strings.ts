@@ -71,6 +71,8 @@ const en = {
   forecastColumn: (hour: string, level: string, range: string) => `${hour}: ${level}, ${range} people`,
 
   copyLink: 'Copy a link to this place',
+  // The app's own: its link button opens the phone's share sheet.
+  sharePlace: 'Share this place',
   linkCopied: 'Link copied',
   linkCopyFailed: 'Could not copy the link. Copy it from the address bar instead.',
 
@@ -219,6 +221,7 @@ const ko: Strings = {
   forecastColumn: (hour, level, range) => `${hour}: ${level}, ${range}`,
 
   copyLink: '이 장소의 링크 복사',
+  sharePlace: '이 장소 공유',
   linkCopied: '링크를 복사했습니다',
   linkCopyFailed: '링크를 복사하지 못했습니다. 주소창에서 직접 복사해 주세요.',
 

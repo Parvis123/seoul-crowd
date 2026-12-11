@@ -28,6 +28,14 @@ export const TYPE = {
   neighbour: (lang: Lang): TextStyle => ({ fontFamily: face(lang, FONTS.sansSemi, FONTS.koreanSemi), fontSize: 13, lineHeight: 17 }),
   /** The station's name in the other language, and a branch's note. */
   small: (lang: Lang): TextStyle => ({ fontFamily: face(lang, FONTS.sans, FONTS.korean), fontSize: 13, lineHeight: 17 }),
+  /** The title of a list plate on Places, and of a part of a place's sheet. */
+  plateTitle: (lang: Lang): TextStyle => (lang === 'ko' ? { fontFamily: FONTS.displayKo, ...tight(24) } : { fontFamily: FONTS.displayEn, ...tight(22), letterSpacing: -0.22 }),
+  /** A place's headline in its sheet. */
+  placeHeadline: (lang: Lang): TextStyle => (lang === 'ko' ? { fontFamily: FONTS.displayKo, ...tight(40) } : { fontFamily: FONTS.displayEn, ...tight(44), letterSpacing: -0.97 }),
+  /** A place's name in a row. */
+  rowName: (lang: Lang): TextStyle => ({ fontFamily: face(lang, FONTS.sansSemi, FONTS.koreanSemi), fontSize: 16, lineHeight: 21 }),
+  /** What a row ends in: a crowd level or a number of people. */
+  rowEnd: (lang: Lang): TextStyle => ({ fontFamily: face(lang, FONTS.sansSemi, FONTS.koreanSemi), fontSize: 14, lineHeight: 18 }),
   /** The times under a chart. */
   tick: (lang: Lang): TextStyle => ({ fontFamily: face(lang, FONTS.sans, FONTS.korean), fontSize: 12, lineHeight: 16, fontVariant: ['tabular-nums'] }),
 } as const

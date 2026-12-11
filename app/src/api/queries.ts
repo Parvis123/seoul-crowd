@@ -15,7 +15,11 @@ const MINUTE = 60_000
 // Each screen asks only for its own files: Trains for the stations and how full the
 // trains are, Places for the crowd readings. Neither waits on the other.
 //
-// The two train files start from the copy kept on the phone, when there is one, so the app opens on the
+// Each file is turned into its model inside the fetch, so the cache holds one built
+// directory and every component that asks gets that same one. (A `select` would build
+// a separate copy for each component, and two copies of a station are not equal.)
+
+// The files start from the copy kept on the phone, when there is one, so the app opens on the
 // figures at once and does not wait on a weak signal. That copy counts as old, so a fresh one is asked for
 // straight away and takes its place when it comes.
 const started = <T, R>(file: string, build: (raw: T) => R) => () => {
@@ -23,16 +27,14 @@ const started = <T, R>(file: string, build: (raw: T) => R) => () => {
   return raw === undefined ? undefined : build(raw)
 }
 
-// Each file is turned into its model inside the fetch, so the cache holds one built
-// directory and every component that asks gets that same one. (A `select` would build
-// a separate copy for each component, and two copies of a station are not equal.)
-
 /** The crowd readings. The collector saves new ones every 20 minutes, so this checks every 5. */
 export function usePlaces() {
   return useQuery({
     queryKey: ['places'],
     queryFn: async ({ signal }) => PlaceDirectory.fromFile(await getJson<RawPlaceFile>('weekly.json', signal)),
     staleTime: MINUTE,
+    initialData: started<RawPlaceFile, PlaceDirectory>('weekly.json', (raw) => PlaceDirectory.fromFile(raw)),
+    initialDataUpdatedAt: 0,
     refetchInterval: 5 * MINUTE,
   })
 }

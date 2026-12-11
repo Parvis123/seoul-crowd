@@ -56,7 +56,11 @@ export default function Layout() {
       <LanguageProvider>
         <StatusBar style="auto" />
         <BehindTheOpening>
-          <Stack screenOptions={{ headerShown: false }} />
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" />
+            {/* A place opens as the phone's own sheet over the screen it came from. It is dragged down to close. */}
+            <Stack.Screen name="place/[code]" options={{ presentation: 'modal' }} />
+          </Stack>
         </BehindTheOpening>
       </LanguageProvider>
     </QueryClientProvider>
