@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
-import type { ReactNode } from 'react'
-import { Pressable, View } from 'react-native'
+import { type ComponentRef, type ReactNode, useEffect, useRef } from 'react'
+import { AccessibilityInfo, Pressable, type Text, View } from 'react-native'
 
 import type { Heading } from '@shared/model/crowding'
 import type { Line } from '@shared/model/line'
@@ -117,6 +117,14 @@ export function NameBoard({
   const { colors } = useTheme()
   const { lang, s } = useLanguage()
   const other = lang === 'en' ? 'ko' : 'en'
+  // When the board changes station, VoiceOver goes to the new name, so the change is heard.
+  const name = useRef<ComponentRef<typeof Text>>(null)
+  const shown = useRef(station.key)
+  useEffect(() => {
+    if (shown.current === station.key) return
+    shown.current = station.key
+    if (name.current) AccessibilityInfo.sendAccessibilityEvent(name.current, 'focus')
+  }, [station.key])
   const rows = lines.flatMap((line) => {
     const place = stations.neighbours(line, station)
     if (!place) return []
@@ -146,7 +154,7 @@ export function NameBoard({
         ))}
       </View>
       <View style={{ alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingTop: 18 }}>
-        <Words accessibilityRole="header" style={[TYPE.boardName(lang), { color: colors.cardForeground, textAlign: 'center' }]}>
+        <Words ref={name} accessibilityRole="header" style={[TYPE.boardName(lang), { color: colors.cardForeground, textAlign: 'center' }]}>
           {station.name(lang)}
         </Words>
         <Words accessibilityLanguage={other} style={[TYPE.small(other), { lineHeight: 13, color: colors.mutedForeground, textAlign: 'center' }]}>

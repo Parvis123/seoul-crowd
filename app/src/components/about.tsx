@@ -13,7 +13,7 @@ export function About({ screen }: { screen: Screen }) {
   const { lang, s } = useLanguage()
   return (
     <View style={{ marginTop: 28, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 16 }}>
-      <Words style={[TYPE.small(lang), { lineHeight: 19, color: colors.mutedForeground }]}>{screen === 'trains' ? s.aboutTrains : s.aboutPlaces}</Words>
+      <Words style={[TYPE.small(lang), { lineHeight: 19, color: colors.mutedForeground }]}>{screen === 'trains' ? s.appAboutTrains : s.aboutPlaces}</Words>
     </View>
   )
 }

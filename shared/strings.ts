@@ -151,6 +151,8 @@ const en = {
   pageNext: 'Next',
   // Each screen's foot explains that screen's own figures.
   aboutTrains: 'Train figures are Seoul Metro’s usual levels for each half hour, on Lines 1 to 8. They are not live.',
+  // The app's own: the same sentence without "They are not live." Michael found the caveat made the app feel like a gimmick; "usual" already says it.
+  appAboutTrains: 'Train figures are Seoul Metro’s usual levels for each half hour, on Lines 1 to 8.',
   // Two sentences: where the figures come from, and what a crowd level is measured against.
   aboutPlaces: 'Place figures are the city’s estimates from mobile phone data. A crowd level compares a place with its own last four weeks.',
   dayKinds: { weekday: 'weekday', saturday: 'Saturday', sunday: 'Sunday' } as Record<string, string>,
@@ -280,6 +282,7 @@ const ko: Strings = {
   pagePrevious: '이전',
   pageNext: '다음',
   aboutTrains: '열차 혼잡도는 서울교통공사의 1~8호선 30분 단위 평소 수치입니다. 실시간 정보가 아닙니다.',
+  appAboutTrains: '열차 혼잡도는 서울교통공사의 1~8호선 30분 단위 평소 수치입니다.',
   aboutPlaces: '장소 혼잡도는 서울시가 통신 데이터로 추정한 값입니다. 혼잡도 단계는 그 장소의 최근 4주와 비교한 것입니다.',
   dayKinds: { weekday: '평일', saturday: '토요일', sunday: '일요일' },
   usualNote: (from, to, day) => [`평소 ${day} ${from}~${to} 수치입니다.`, '실시간 정보가 아닙니다.'],

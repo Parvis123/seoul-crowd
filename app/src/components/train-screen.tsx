@@ -8,7 +8,7 @@ import type { Station } from '@shared/model/station'
 
 import { useCrowding } from '@/api/queries'
 import { tick } from '@/lib/haptics'
-import { useHomeStation } from '@/lib/home'
+import { setHomeStation, useHomeStation } from '@/lib/home'
 import { type Shape, rememberShape, shapeOf } from '@/lib/shape'
 import { stationShown } from '@/lib/station-shown'
 import { onTrainsAgain } from '@/lib/trains-again'
@@ -21,6 +21,7 @@ import { About } from './about'
 import { DirectionPlate } from './direction-plate'
 import { LoadFailed } from './load-failed'
 import { NameBoard } from './name-board'
+import { SEARCH_ROW, useStationSearch } from './station-search'
 import { TrainOutline } from './train-outline'
 import { Words } from './words'
 
@@ -54,6 +55,21 @@ export function TrainScreen() {
   /** The key of a neighbour being looked at, or null for the reader's own station. */
   const [looking, setLooking] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
+  /** How far down the page the board's foot ends, for bringing the search to the top. */
+  const boardEnd = useRef(0)
+
+  // Choosing a station from the search makes it the reader's own.
+  const search = useStationSearch({
+    stations,
+    crowding,
+    onChoose: (chosen) => {
+      setHomeStation(chosen.key)
+      setLooking(null)
+      scroll.current?.scrollTo({ y: 0, animated: false })
+    },
+    // The search goes to the top of the screen, so what it finds has the room between it and the keyboard.
+    onFocus: () => scroll.current?.scrollTo({ y: Math.max(0, boardEnd.current - SEARCH_ROW - insets.top - 8), animated: true }),
+  })
 
   const toTop = () => scroll.current?.scrollTo({ y: 0, animated: false })
   useEffect(
@@ -80,6 +96,10 @@ export function TrainScreen() {
       ref={scroll}
       style={{ flex: 1, backgroundColor: colors.background }}
       contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 14, paddingBottom: 24 }}
+      // A result counts on the first tap, and dragging the page puts the keyboard away.
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.mutedForeground} />}
     >
       {children}
@@ -93,7 +113,8 @@ export function TrainScreen() {
   const slot = crowding.slotAt(now)
   // The figures are by half hour, so the note names the half hour, not the minute.
   const span = halfHour(now)
-  const [fact, caveat] = s.usualNote(span.from, span.to, s.dayKinds[day])
+  // The site adds "Not a live reading." The app does not: "usual" already says so.
+  const [fact] = s.usualNote(span.from, span.to, s.dayKinds[day])
   const outlooks = crowding.outlooks(station, day, slot)
   const missing = crowding.uncovered(station)
 
@@ -109,17 +130,15 @@ export function TrainScreen() {
   // Eungam's loop is its own case, so it is left as it was.
   const branches = outlooks.flatMap(({ line, heading, toward, loop }) => (toward && !loop ? [{ line, heading, toward }] : []))
   const spurs = new Set(branches.filter((each) => stations.stopToward(each.line, station, each.toward)).map((each) => each.line)).size
-  const note = [TYPE.note(lang), { color: colors.mutedForeground, textAlign: 'center' }] as const
 
   return frame(
     <>
       <KeepShape station={station.key} rows={lines.length} spurs={spurs} plates={outlooks.length} />
-      <NameBoard station={station} stations={stations} lines={lines} branches={branches} opens={opens} onOpen={visit} />
-      {/* Two sentences, each on a line of its own. The second is the one place this screen says the figures are not live. */}
-      <View style={{ marginTop: 20 }}>
-        <Words style={note}>{fact}</Words>
-        <Words style={note}>{caveat}</Words>
+      <View onLayout={({ nativeEvent }) => (boardEnd.current = nativeEvent.layout.y + nativeEvent.layout.height)}>
+        <NameBoard station={station} stations={stations} lines={lines} branches={branches} opens={opens} onOpen={visit} foot={search.foot} joined={search.joined} />
       </View>
+      {search.sign}
+      <Words style={[TYPE.note(lang), { marginTop: 20, color: colors.mutedForeground, textAlign: 'center' }]}>{fact}</Words>
       <View style={{ marginTop: 20, gap: 12 }}>
         {outlooks.map((outlook) => (
           <DirectionPlate
