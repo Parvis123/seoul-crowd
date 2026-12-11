@@ -1,6 +1,6 @@
 import type { Station } from '@shared/model/station'
 
-import { nearestStation } from './nearest'
+import { nearEnough, nearestStation } from './nearest'
 
 const at = (key: string, location: { lat: number; lng: number } | null) => ({ key, location }) as unknown as Station
 
@@ -15,3 +15,7 @@ test('a station with no location is skipped', () => expect(nearestStation(nearGa
 test('nothing within 15km gives null', () => expect(nearestStation(busan, [gangnam, yeoksam])).toBeNull())
 test('an empty list gives null', () => expect(nearestStation(nearGangnam, [])).toBeNull())
 test('the distance allowed can be changed', () => expect(nearestStation(nearGangnam, [yeoksam], 0.1)).toBeNull())
+
+test('a fix good to a few hundred metres can pick a station', () => expect(nearEnough(300)).toBe(true))
+test('an approximate fix, kilometres wide, cannot', () => expect(nearEnough(3000)).toBe(false))
+test('a fix that does not say how good it is cannot', () => expect(nearEnough(null)).toBe(false))

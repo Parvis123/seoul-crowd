@@ -6,7 +6,7 @@ import { Line } from '@shared/model/line'
 import { PlaceDirectory, type RawPlaceFile } from '@shared/model/place'
 import { type RawStationFile, StationDirectory } from '@shared/model/station'
 
-import { getJson } from './get-json'
+import { getJson, keptJson } from './get-json'
 
 const MINUTE = 60_000
 
@@ -15,6 +15,14 @@ const MINUTE = 60_000
 // Each screen asks only for its own files: Trains for the stations and how full the
 // trains are, Places for the crowd readings. Neither waits on the other.
 //
+// The two train files start from the copy kept on the phone, when there is one, so the app opens on the
+// figures at once and does not wait on a weak signal. That copy counts as old, so a fresh one is asked for
+// straight away and takes its place when it comes.
+const started = <T, R>(file: string, build: (raw: T) => R) => () => {
+  const raw = keptJson<T>(file)
+  return raw === undefined ? undefined : build(raw)
+}
+
 // Each file is turned into its model inside the fetch, so the cache holds one built
 // directory and every component that asks gets that same one. (A `select` would build
 // a separate copy for each component, and two copies of a station are not equal.)
@@ -35,6 +43,8 @@ function useStations() {
     queryKey: ['stations'],
     queryFn: async ({ signal }) => StationDirectory.fromFile(await getJson<RawStationFile>('stations.json', signal)),
     staleTime: 6 * 60 * MINUTE,
+    initialData: started<RawStationFile, StationDirectory>('stations.json', (raw) => StationDirectory.fromFile(raw)),
+    initialDataUpdatedAt: 0,
   })
 }
 
@@ -46,6 +56,9 @@ export function useCrowding() {
     queryFn: ({ signal }) => getJson<RawCrowdingFile>('congestion.json', signal),
     staleTime: Infinity,
     gcTime: Infinity,
+    initialData: started<RawCrowdingFile, RawCrowdingFile>('congestion.json', (raw) => raw),
+    // A kept copy never goes stale by this file's rule, so it is checked once each time the app starts.
+    refetchOnMount: 'always',
   })
   const crowding = useMemo(
     () =>

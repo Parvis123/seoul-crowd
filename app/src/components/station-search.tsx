@@ -7,7 +7,7 @@ import type { TrainCrowding } from '@shared/model/crowding'
 import type { Station, StationDirectory } from '@shared/model/station'
 
 import { fail, succeed, tick } from '@/lib/haptics'
-import { nearestStation } from '@/lib/nearest'
+import { nearEnough, nearestStation } from '@/lib/nearest'
 import { useLanguage } from '@/lib/use-language'
 import { FONTS } from '@/theme/fonts'
 import { useTheme } from '@/theme/use-theme'
@@ -24,9 +24,16 @@ const GIVE_UP_MS = 10_000
 
 /** Where the phone is, or null when it cannot say in time. A fix under a minute old will do. */
 async function whereAmI(): Promise<{ lat: number; lng: number } | null> {
-  const late = new Promise<null>((resolve) => setTimeout(() => resolve(null), GIVE_UP_MS))
-  const fix = (await Location.getLastKnownPositionAsync({ maxAge: RECENT_MS })) ?? (await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), late]))
-  return fix ? { lat: fix.coords.latitude, lng: fix.coords.longitude } : null
+  const recent = await Location.getLastKnownPositionAsync({ maxAge: RECENT_MS, requiredAccuracy: 1000 })
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), GIVE_UP_MS)))
+  try {
+    const fix = recent ?? (await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), late]))
+    // An approximate place, kilometres wide, would pick a station by guesswork. Better to say it could not tell.
+    return fix && nearEnough(fix.coords.accuracy) ? { lat: fix.coords.latitude, lng: fix.coords.longitude } : null
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 /**

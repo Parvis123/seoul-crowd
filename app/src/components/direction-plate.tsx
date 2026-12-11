@@ -5,6 +5,7 @@ import { type Outlook, bandOf } from '@shared/model/crowding'
 import type { Station, StationDirectory } from '@shared/model/station'
 
 import { aheadLine } from '@/lib/ahead-line'
+import { plateLabel } from '@/lib/plate-label'
 import { useLanguage } from '@/lib/use-language'
 import { levelColors } from '@/theme/colors'
 import { TYPE } from '@/theme/type'
@@ -66,7 +67,7 @@ export function DirectionPlate({
     // For VoiceOver the plate is one thing, read as its way, its verdict and what is ahead, so no verdict is heard without its way.
     <View
       accessible
-      accessibilityLabel={[way, verdict, ahead].filter(Boolean).join('. ')}
+      accessibilityLabel={plateLabel({ line: outlook.line.name(lang), way, verdict, ahead })}
       style={{ gap: 10, borderRadius: 6, backgroundColor: colors.plate, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12 }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 22 }}>
