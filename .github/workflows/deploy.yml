@@ -1,9 +1,10 @@
 name: Publish the site
 
 # Builds the site and puts it on GitHub Pages whenever the site's code changes
-# on main. The collector saves readings to main every 20 minutes; those touch
-# only the data folder, so they do not set this off. The published site reads
-# its data straight from main, so new readings show up without a new build.
+# on main, and again after each collector run, so the figures are published
+# beside the site at /seoul-crowd/data/. That is every 20 minutes. The phone
+# app is to read its figures from there, an address that stays put if the
+# repository's branches or folders change.
 #
 # To release: merge dev into main. To publish again by hand: Actions tab,
 # "Publish the site", Run workflow.
@@ -12,6 +13,10 @@ on:
   push:
     branches: [main]
     paths: ["site/**", "shared/**", ".github/workflows/deploy.yml"]
+  # A collector's own push does not set off other workflows, so this listens for the run to end.
+  workflow_run:
+    workflows: ["Collect crowd readings", "Collect station ridership", "Collect train crowding"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -30,7 +35,10 @@ jobs:
       run:
         working-directory: site
     steps:
+      # Always main as it is now, so a run set off by a collector includes what it just saved.
       - uses: actions/checkout@v5
+        with:
+          ref: main
 
       - uses: actions/setup-node@v5
         with:
@@ -49,6 +57,10 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # The figures the site and the app read. The monthly CSVs stay in the repository.
+      - name: Add the figures
+        run: mkdir dist/data && cp ../data/*.json dist/data/
 
       - uses: actions/configure-pages@v5
 
