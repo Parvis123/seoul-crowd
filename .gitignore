@@ -1,2 +1,13 @@
-# Claude skills installed for this project. Each person installs their own.
+# Tools each person sets up for themselves. None of it is part of the project.
+
+# Claude: installed skills, their lock file, and local dev-server settings.
 .claude/skills/
+.claude/launch.json
+skills-lock.json
+
+# Impeccable: its reviews, its caches, and the brief it reads.
+.impeccable/
+PRODUCT.md
+
+# macOS
+.DS_Store
