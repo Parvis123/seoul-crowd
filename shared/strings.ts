@@ -50,7 +50,7 @@ const en = {
   weekTitle: 'A usual week here',
   // The readout, while it shows the hour it is now.
   weekNow: (time: string) => `Now · ${time}`,
-  weekHint: 'Tap or slide along the week to read an hour.',
+  weekHint: 'Tap or slide along the week to see other times.',
   forecastKey: 'Height is the number of people. Colour is the crowd level.',
   weekBusiest: (day: string, time: string) => `Busiest on ${day}s around ${time}.`,
   cellEmpty: (time: string) => `${time}: no reading yet`,
@@ -169,7 +169,7 @@ const en = {
   // A half hour read off a plate's chart in the app: its time and how full its trains are.
   chartAt: (time: string, words: string) => `${time} · ${words}`,
   // Said once, above the plates in the app, so no plate has to repeat it.
-  chartHint: 'Slide along a graph to read a half hour.',
+  chartHint: 'Slide along the bars to see other times.',
 
   howCode: 'See the code on GitHub',
 }
@@ -208,7 +208,7 @@ const ko: Strings = {
   close: '닫기',
   weekTitle: '이곳의 평소 일주일',
   weekNow: (time) => `지금 · ${time}`,
-  weekHint: '한 주를 누르거나 밀면 그 시간을 볼 수 있습니다.',
+  weekHint: '한 주를 누르거나 밀면 다른 시간을 볼 수 있습니다.',
   forecastKey: '높이는 사람 수입니다. 색은 혼잡도입니다.',
   weekBusiest: (day, time) => `${day} ${time}경 사람이 가장 많습니다.`,
   cellEmpty: (time) => `${time}: 아직 기록 없음`,
@@ -303,7 +303,7 @@ const ko: Strings = {
   usualNote: (from, to, day) => [`평소 ${day} ${from}~${to} 수치입니다.`, '실시간 정보가 아닙니다.'],
   trainChart: (direction) => `하루 동안의 열차 혼잡도, ${direction}`,
   chartAt: (time, words) => `${time} · ${words}`,
-  chartHint: '그래프를 밀면 그 시간을 볼 수 있습니다.',
+  chartHint: '그래프를 밀면 다른 시간을 볼 수 있습니다.',
 
   howCode: 'GitHub에서 코드 보기',
 }

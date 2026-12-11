@@ -1,3 +1,4 @@
+import { Info } from 'lucide-react-native'
 import { useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -167,7 +168,11 @@ export function WeekGrid({ place }: { place: Place }) {
           </View>
         ))}
       </View>
-      <Words style={[TYPE.small(lang), { marginTop: 10, color: colors.plateQuiet }]}>{s.weekHint}</Words>
+      {/* The same info mark as the hint over the train plates, so the two read as a pair. */}
+      <View style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+        <Info size={14} color={colors.plateQuiet} strokeWidth={2} />
+        <Words style={[TYPE.small(lang), { flexShrink: 1, color: colors.plateQuiet }]}>{s.weekHint}</Words>
+      </View>
       {levels && (
         <View style={{ marginTop: 12 }}>
           <LevelKey />
