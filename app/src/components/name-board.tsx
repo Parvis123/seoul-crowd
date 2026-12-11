@@ -157,7 +157,7 @@ export function NameBoard({
         <Words ref={name} accessibilityRole="header" style={[TYPE.boardName(lang), { color: colors.cardForeground, textAlign: 'center' }]}>
           {station.name(lang)}
         </Words>
-        <Words accessibilityLanguage={other} style={[TYPE.small(other), { lineHeight: 13, color: colors.mutedForeground, textAlign: 'center' }]}>
+        <Words accessibilityLanguage={other} style={[TYPE.small(other), { lineHeight: 17, marginVertical: -2, color: colors.mutedForeground, textAlign: 'center' }]}>
           {station.name(other)}
         </Words>
       </View>

@@ -54,7 +54,7 @@ export function PlaceSheet({ place }: { place: Place }) {
             <Words accessibilityRole="header" style={[TYPE.boardName(lang), { color: colors.cardForeground }]}>
               {place.fullName(lang)}
             </Words>
-            <Words accessibilityLanguage={other.lang} style={[TYPE.small(other.lang), { lineHeight: 13, color: colors.mutedForeground }]}>
+            <Words accessibilityLanguage={other.lang} style={[TYPE.small(other.lang), { lineHeight: 17, marginVertical: -2, color: colors.mutedForeground }]}>
               {other.text}
             </Words>
           </View>
