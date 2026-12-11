@@ -65,10 +65,10 @@ export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; 
               <div className="flex items-start justify-between gap-2 pt-2 pr-1.5 pl-4">
                 <div className="flex min-w-0 flex-col gap-1.5 pt-3">
                   <SheetTitle className="text-[30px] leading-none font-black tracking-[-0.015em] text-balance break-keep en:font-bold ko:tracking-normal">
-                    {place.fullName(lang)}
+                    {place.name(lang)}
                   </SheetTitle>
-                  <SheetDescription lang={place.otherName(lang).lang} className="text-[13px] leading-none font-medium">
-                    {place.otherName(lang).text}
+                  <SheetDescription lang={lang === 'ko' ? 'en' : 'ko'} className="text-[13px] leading-none font-medium">
+                    {place.name(lang === 'ko' ? 'en' : 'ko')}
                   </SheetDescription>
                 </div>
                 <div className="flex shrink-0">

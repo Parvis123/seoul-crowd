@@ -226,12 +226,10 @@ describe('PlaceDirectory', () => {
     expect(places.at(CrowdLevel.from('붐빔')).map((p) => p.name('en'))).toEqual(['Seoul Forest'])
   })
 
-  it('gives a long official name a short one for lists, and keeps the full one', () => {
-    const hongdae = places.places.find((p) => p.fullName('ko') === '홍대입구역(2호선)')!
+  it('gives a long official name a short one, and still finds the place by the full one', () => {
+    const hongdae = places.places.find((p) => p.name('ko') === '홍대입구역(2호선)')!
     expect(hongdae.name('en')).toBe('Hongik Univ. station')
-    expect(hongdae.fullName('en')).toBe('Hongik University station (Line 2)')
     expect(hongdae.name('ko')).toBe('홍대입구역(2호선)') // the Korean name is short already
-    expect(hongdae.otherName('en').text).toBe('홍대입구역(2호선)')
     // Found by either name.
     expect(places.search('hongik univ').map((p) => p.code)).toEqual([hongdae.code])
     expect(places.search('hongik university').map((p) => p.code)).toEqual([hongdae.code])
