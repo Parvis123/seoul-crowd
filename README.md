@@ -17,7 +17,7 @@
 There is no server and no database.
 
 1. A scheduled job on GitHub asks the city for its latest readings every 20 minutes and saves them to this repository as plain files.
-2. The site is a set of static pages on GitHub Pages. It reads those files straight from the repository when it is opened.
+2. The site is a set of static pages on GitHub Pages. Each collector run publishes those files beside the site, and the site reads them when it is opened.
 
 The city's own service shows only the present moment. Keeping every reading is what lets the site say what is usual for a place at a given hour.
 

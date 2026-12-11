@@ -34,7 +34,7 @@ test('it asks the data address for the file, without a cache', async () => {
   answerWith(200, '{}')
   await getJson('weekly.json')
   expect(globalThis.fetch).toHaveBeenCalledWith(
-    'https://raw.githubusercontent.com/Parvis123/seoul-crowd/main/data/weekly.json',
+    'https://parvis123.github.io/seoul-crowd/data/weekly.json',
     expect.objectContaining({ cache: 'no-store' }),
   )
 })
