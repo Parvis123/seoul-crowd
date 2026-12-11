@@ -22,7 +22,7 @@ export function LineKeys({ lines, line: chosen, onLine }: { lines: readonly Line
   const { colors } = useTheme()
   const { lang } = useLanguage()
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 8 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
       {lines.map((line) => {
         const on = line === chosen
         return (
@@ -35,6 +35,8 @@ export function LineKeys({ lines, line: chosen, onLine }: { lines: readonly Line
             onPress={() => onLine(line)}
             style={({ pressed }) => ({
               flex: 1,
+              // A lone key is the width of one of three, so it reads as the line's name, not as a bar to press.
+              maxWidth: lines.length === 1 ? '31.5%' : undefined,
               height: LINE_KEY,
               flexDirection: 'row',
               alignItems: 'center',

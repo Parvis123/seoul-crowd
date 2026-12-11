@@ -42,9 +42,9 @@ export function BoardOutline({ rows, spurs }: Pick<Shape, 'rows' | 'spurs'>) {
         <Bar width={40} height={13} />
       </View>
       {/* A key for each line. */}
-      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 16 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 16 }}>
         {Array.from({ length: rows }, (_, key) => (
-          <Bar key={key} width="auto" height={LINE_KEY} style={{ flex: 1, borderRadius: 6 }} />
+          <Bar key={key} width="auto" height={LINE_KEY} style={{ flex: 1, maxWidth: rows === 1 ? '31.5%' : undefined, borderRadius: 6 }} />
         ))}
       </View>
       {/* The stops of the one line shown. */}
