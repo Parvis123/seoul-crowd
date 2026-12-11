@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import { type RawCrowdingFile, TrainCrowding } from '@shared/model/crowding'
 import { Line } from '@shared/model/line'
@@ -54,5 +54,9 @@ export function useCrowding() {
         : null,
     [file.data, stations.data],
   )
-  return { stations: stations.data ?? null, crowding, isError: stations.isError || file.isError }
+  // Asks for both files again, for a reader who pulls the screen down. It ends when both have answered, well or badly.
+  const { refetch: refetchStations } = stations
+  const { refetch: refetchFile } = file
+  const refetch = useCallback(async () => void (await Promise.all([refetchStations(), refetchFile()])), [refetchStations, refetchFile])
+  return { stations: stations.data ?? null, crowding, isError: stations.isError || file.isError, refetch }
 }

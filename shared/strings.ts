@@ -11,6 +11,8 @@ const en = {
   language: 'Language',
   loadFailedTitle: "The figures didn't load",
   loadFailedBody: 'Check your connection, then reload the page.',
+  // The app's own: a phone has no page to reload, and the screen is pulled down to try again.
+  appLoadFailedBody: 'Check your connection, then pull down to try again.',
 
   themeDark: 'Dark mode',
 
@@ -167,6 +169,7 @@ const ko: Strings = {
   language: '언어',
   loadFailedTitle: '데이터를 불러오지 못했습니다',
   loadFailedBody: '인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
+  appLoadFailedBody: '인터넷 연결을 확인한 뒤 화면을 아래로 당겨 다시 시도해 주세요.',
 
   themeDark: '다크 모드',
 
