@@ -91,3 +91,55 @@ test('each file is kept under its own name', async () => {
   expect(storage.get('data:stations.json')).toBe('{"s":1}')
   expect(storage.get('data:weekly.json')).toBeNull()
 })
+
+describe('a request that hangs, as on a weak signal underground', () => {
+  // A fetch that never answers until it is called off.
+  const hang = () => {
+    globalThis.fetch = jest.fn(
+      (_url: string, init?: RequestInit) =>
+        new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new Error('called off')))),
+    ) as unknown as typeof fetch
+  }
+
+  beforeEach(() => jest.useFakeTimers())
+  afterEach(() => jest.useRealTimers())
+
+  test('after eight seconds the kept copy is returned', async () => {
+    storage.set('data:weekly.json', '{"a":1}')
+    hang()
+    const answer = getJson('weekly.json')
+    await jest.advanceTimersByTimeAsync(8000)
+    expect(await answer).toEqual({ a: 1 })
+  })
+
+  test('before eight seconds it is still waiting', async () => {
+    storage.set('data:weekly.json', '{"a":1}')
+    hang()
+    let settled = false
+    const answer = getJson('weekly.json').then(() => (settled = true))
+    await jest.advanceTimersByTimeAsync(7900)
+    expect(settled).toBe(false)
+    await jest.advanceTimersByTimeAsync(200)
+    await answer
+    expect(settled).toBe(true)
+  })
+
+  test('after eight seconds with nothing kept, it fails', async () => {
+    hang()
+    const answer = getJson('weekly.json')
+    const failed = expect(answer).rejects.toThrow()
+    await jest.advanceTimersByTimeAsync(8000)
+    await failed
+  })
+
+  test('called off by the caller while hanging, it fails and does not fall back', async () => {
+    storage.set('data:weekly.json', '{"a":1}')
+    hang()
+    const controller = new AbortController()
+    const answer = getJson('weekly.json', controller.signal)
+    const failed = expect(answer).rejects.toThrow()
+    controller.abort()
+    await jest.advanceTimersByTimeAsync(0)
+    await failed
+  })
+})
