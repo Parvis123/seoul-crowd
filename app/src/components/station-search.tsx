@@ -1,11 +1,13 @@
-import { Search, X } from 'lucide-react-native'
-import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, Pressable, TextInput, View } from 'react-native'
+import * as Location from 'expo-location'
+import { LocateFixed, Search, X } from 'lucide-react-native'
+import { type ComponentRef, useEffect, useRef, useState } from 'react'
+import { AccessibilityInfo, Alert, Pressable, TextInput, View } from 'react-native'
 
 import type { TrainCrowding } from '@shared/model/crowding'
 import type { Station, StationDirectory } from '@shared/model/station'
 
-import { tick } from '@/lib/haptics'
+import { fail, succeed, tick } from '@/lib/haptics'
+import { nearestStation } from '@/lib/nearest'
 import { useLanguage } from '@/lib/use-language'
 import { FONTS } from '@/theme/fonts'
 import { useTheme } from '@/theme/use-theme'
@@ -16,29 +18,39 @@ import { LARGEST, Words } from './words'
 /** How tall the search's row is, for the screen that scrolls it into place. */
 export const SEARCH_ROW = 54
 
+/** How old a fix may be and still be used, and how long to wait for a new one. */
+const RECENT_MS = 60_000
+const GIVE_UP_MS = 10_000
+
+/** Where the phone is, or null when it cannot say in time. A fix under a minute old will do. */
+async function whereAmI(): Promise<{ lat: number; lng: number } | null> {
+  const late = new Promise<null>((resolve) => setTimeout(() => resolve(null), GIVE_UP_MS))
+  const fix = (await Location.getLastKnownPositionAsync({ maxAge: RECENT_MS })) ?? (await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), late]))
+  return fix ? { lat: fix.coords.latitude, lng: fix.coords.longitude } : null
+}
+
 /**
  * The way to any other station, in two parts that belong to a station's name board. `foot` is the
  * board's last row: the search. `sign` is what the search finds, on a dark sign that hangs under the
  * board, so it covers nothing. While it shows, `joined` is true and the board's foot is square.
- * `end` is what sits at the end of the row while nothing is typed.
+ * With nothing typed, the end of the row is the key that finds the nearest station.
  */
 export function useStationSearch({
   stations,
   crowding,
   onChoose,
   onFocus,
-  end,
 }: {
   stations: StationDirectory | null
   crowding: TrainCrowding | null
   onChoose: (station: Station) => void
   /** The field has been touched and the keyboard is on its way up. */
   onFocus?: () => void
-  end?: ReactNode
 }) {
   const { colors } = useTheme()
   const { lang, s } = useLanguage()
   const [text, setText] = useState('')
+  const [locating, setLocating] = useState(false)
   const input = useRef<ComponentRef<typeof TextInput>>(null)
 
   // Only stations with train figures can be opened, so only those are found.
@@ -51,11 +63,36 @@ export function useStationSearch({
     if (found) AccessibilityInfo.announceForAccessibility(found)
   }, [found])
 
-  const choose = (next: Station) => {
-    tick()
+  const choose = (next: Station, felt = tick) => {
+    felt()
     setText('')
     input.current?.blur() // puts the keyboard away, so the answer is not hidden behind it
     onChoose(next)
+  }
+
+  // What went wrong is said in the phone's own alert. The app has no other place for a passing message.
+  const sorry = (message: string) => {
+    fail()
+    Alert.alert(s.pickNearest, message)
+  }
+
+  const nearest = async () => {
+    // A second press while the first is still looking would only ask twice.
+    if (!crowding || locating) return
+    setLocating(true)
+    try {
+      const { granted } = await Location.requestForegroundPermissionsAsync()
+      if (!granted) return sorry(s.appNearDenied)
+      const here = await whereAmI()
+      if (!here) return sorry(s.nearFailed)
+      const closest = nearestStation(here, crowding.stations)
+      if (closest) choose(closest, succeed)
+      else sorry(s.nearFar)
+    } catch {
+      sorry(s.nearFailed)
+    } finally {
+      setLocating(false)
+    }
   }
 
   const foot = (
@@ -99,7 +136,17 @@ export function useStationSearch({
             <X size={20} strokeWidth={2} color={colors.cardForeground} />
           </Pressable>
         ) : (
-          end
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={s.pickNearest}
+            accessibilityState={{ busy: locating, disabled: !crowding }}
+            disabled={!crowding}
+            onPressIn={tick}
+            onPress={nearest}
+            style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: locating || pressed ? 0.5 : 1 })}
+          >
+            <LocateFixed size={20} strokeWidth={2} color={colors.cardForeground} />
+          </Pressable>
         )}
       </View>
     </View>

@@ -75,6 +75,9 @@ const en = {
   linkCopyFailed: 'Could not copy the link. Copy it from the address bar instead.',
 
   nearDenied: 'Location is blocked for this site. Allow it in the browser, then try again.',
+  // The app's own. A phone asks for location with a sentence of the app's, and sends a reader who refused to Settings, not to a browser.
+  appNearDenied: 'Location is off for Seoul crowd. Allow it in Settings, then try again.',
+  locationWhy: 'Your location is used once, to find your nearest station. It stays on your phone.',
   nearFailed: 'Could not find where you are. Search for your station instead.',
   nearFar: 'No station on Lines 1 to 8 is near you. Search for one instead.',
 
@@ -220,6 +223,8 @@ const ko: Strings = {
   linkCopyFailed: '링크를 복사하지 못했습니다. 주소창에서 직접 복사해 주세요.',
 
   nearDenied: '이 사이트의 위치 접근이 차단되어 있습니다. 브라우저에서 허용한 뒤 다시 시도해 주세요.',
+  appNearDenied: '서울 혼잡도의 위치 접근이 꺼져 있습니다. 설정에서 허용한 뒤 다시 시도해 주세요.',
+  locationWhy: '가장 가까운 역을 찾을 때 한 번만 위치를 사용합니다. 위치는 휴대전화 밖으로 나가지 않습니다.',
   nearFailed: '현재 위치를 찾지 못했습니다. 역 이름으로 검색해 주세요.',
   nearFar: '가까운 1~8호선 역이 없습니다. 역 이름으로 검색해 주세요.',
 
