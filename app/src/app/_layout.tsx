@@ -43,6 +43,11 @@ function BehindTheOpening({ children }: { children: ReactNode }) {
   )
 }
 
+// A link straight to a place still has the two screens under its sheet, so there is something to drag it down to.
+// The router reads this by name from this file, so it cannot live elsewhere.
+// oxlint-disable-next-line react/only-export-components
+export const unstable_settings = { initialRouteName: '(tabs)' }
+
 export default function Layout() {
   const ready = useAppFonts()
 

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { type ComponentRef, type ReactNode, useCallback, useRef, useState } from 'react'
-import { RefreshControl, ScrollView, View } from 'react-native'
+import { Keyboard, RefreshControl, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { Place } from '@shared/model/place'
@@ -45,7 +45,11 @@ export function PlacesScreen() {
   /** How far down the page the board ends, for bringing the search to the top. */
   const boardEnd = useRef(0)
 
-  const open = (place: Place) => router.push({ pathname: '/place/[code]', params: { code: place.code } })
+  const open = (place: Place) => {
+    // The keyboard would otherwise stay up over the sheet, since the search keeps its place under it.
+    Keyboard.dismiss()
+    router.push({ pathname: '/place/[code]', params: { code: place.code } })
+  }
   const search = usePlaceSearch({
     places: places ?? null,
     onOpen: open,

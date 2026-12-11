@@ -171,8 +171,8 @@ He chose this on 11 December 2026, from "Places in the app" in the mock-ups.
   Still owed from this step: the search with the on-screen keyboard up, the largest iPhone, VoiceOver, reduced motion, and a fresh install fetching from GitHub (the repository is private, so nothing can fetch).
 
 ### 6. Places
-- [ ] Seoul board, the two lists, search, the place sheet with the week grid and forecast sentence.
-- [ ] Skeleton measured to match.
+- [x] Seoul board, the two lists, search, the place sheet with the week grid and forecast sentence. No headline: see "Less text on Places".
+- [x] Skeleton built to match. Not yet measured against the loaded screen by eye.
 - [ ] Shown running. Stop for Michael's word.
 
 ### 7. Native touches

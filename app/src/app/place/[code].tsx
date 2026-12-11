@@ -4,6 +4,7 @@ import { View } from 'react-native'
 
 import { usePlaces } from '@/api/queries'
 import { PlaceSheet } from '@/components/place-sheet'
+import { wayOut } from '@/lib/way-out'
 import { useTheme } from '@/theme/use-theme'
 
 /** A place's sheet. New figures change it where it stands. A place the figures no longer have closes it. */
@@ -15,7 +16,9 @@ export default function PlaceRoute() {
   const place = places?.get(code) ?? null
   const gone = places !== undefined && place === null
   useEffect(() => {
-    if (gone && router.canGoBack()) router.back()
+    if (!gone) return
+    if (wayOut(router.canGoBack()) === 'back') router.back()
+    else router.replace('/places')
   }, [gone, router])
   return place ? <PlaceSheet place={place} /> : <View style={{ flex: 1, backgroundColor: colors.plate }} />
 }

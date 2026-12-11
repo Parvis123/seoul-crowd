@@ -8,6 +8,7 @@ import { formatPeople } from '@shared/strings'
 
 import { tick } from '@/lib/haptics'
 import { useLanguage } from '@/lib/use-language'
+import { useNow } from '@/lib/use-now'
 import { type Cell, cellAt, labelled } from '@/lib/week-cell'
 import { levelColors } from '@/theme/colors'
 import { TYPE } from '@/theme/type'
@@ -38,7 +39,8 @@ export function WeekGrid({ place }: { place: Place }) {
   const tones = levelColors(colors)
   const levels = place.usualLevels
   const busiest = place.busiestHour
-  const now: Cell = seoulTime()
+  // Read from the app's clock, so the square for "now" moves on at the hour while a sheet stays open.
+  const now: Cell = seoulTime(useNow())
   // What the finger is on, and what it last left or tapped. The readout follows the first, then the second, then "now".
   const [pointed, setPointed] = useState<Cell | null>(null)
   const [held, setHeld] = useState<Cell | null>(null)
