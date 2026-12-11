@@ -166,11 +166,15 @@ export function useStationSearch({
           {s.pickNone}
         </Words>
       ) : (
-        matches.map((each, index) => (
+        matches.map((each, index) => {
+          // Only the lines the app has figures for: a mark here promises a plate on the station's screen.
+          const missing = crowding?.uncovered(each) ?? []
+          const lines = each.lines.filter((line) => !missing.includes(line))
+          return (
           <Pressable
             key={each.key}
             accessibilityRole="button"
-            accessibilityLabel={[each.name(lang), ...each.lines.map((line) => line.name(lang))].join(', ')}
+            accessibilityLabel={[each.name(lang), ...lines.map((line) => line.name(lang))].join(', ')}
             onPress={() => choose(each)}
             // A row lights the moment it is touched. Its ground runs to the sign's edges.
             style={({ pressed }) => ({ paddingHorizontal: 16, backgroundColor: pressed ? 'rgba(255,255,255,0.1)' : 'transparent' })}
@@ -183,13 +187,14 @@ export function useStationSearch({
                 {each.name(lang)}
               </Words>
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', gap: 6 }}>
-                {each.lines.map((line) => (
+                {lines.map((line) => (
                   <LineDot key={line.id} line={line} size={20} />
                 ))}
               </View>
             </View>
           </Pressable>
-        ))
+          )
+        })
       )}
     </View>
   )

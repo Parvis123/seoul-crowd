@@ -6,6 +6,8 @@ import type { Shape } from '@/lib/shape'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
 import { useTheme } from '@/theme/use-theme'
 
+import { LINE_KEY } from './name-board'
+
 // The grey shapes shown while the figures load. Each outline is measured to match what replaces it,
 // so nothing moves when the figures arrive. Change a screen's layout and its outline together.
 
@@ -27,7 +29,7 @@ export function Bar({ width, height, color, style }: { width: DimensionValue; he
   return <Animated.View style={[{ width, height, borderRadius: 4, backgroundColor: color ?? colors.accent }, style, pulse]} />
 }
 
-/** The name board in outline: the band, the name in both languages, a row of neighbours for each line and the search at its foot. */
+/** The name board in outline: the band, the name in both languages, a key for each line where there is more than one, the neighbours on the line shown and the search at its foot. */
 export function BoardOutline({ rows, spurs }: Pick<Shape, 'rows' | 'spurs'>) {
   const { colors } = useTheme()
   return (
@@ -39,8 +41,17 @@ export function BoardOutline({ rows, spurs }: Pick<Shape, 'rows' | 'spurs'>) {
         </View>
         <Bar width={40} height={13} />
       </View>
+      {/* A key for each line, where there is more than one. */}
+      {rows > 1 && (
+        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 16 }}>
+          {Array.from({ length: rows }, (_, key) => (
+            <Bar key={key} width="auto" height={LINE_KEY} style={{ flex: 1, borderRadius: 6 }} />
+          ))}
+        </View>
+      )}
+      {/* The stops of the one line shown. */}
       <View style={{ gap: 8, paddingHorizontal: 10, paddingTop: 14 }}>
-        {Array.from({ length: rows }, (_, row) => (
+        {[0].map((row) => (
           <View key={row}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Bar width={80} height={14} style={{ marginLeft: 4 }} />
