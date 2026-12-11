@@ -11,6 +11,8 @@ const en = {
   language: 'Language',
   loadFailedTitle: "The figures didn't load",
   loadFailedBody: 'Check your connection, then reload the page.',
+  // The app's own: a phone has no page to reload, and the screen is pulled down to try again.
+  appLoadFailedBody: 'Check your connection, then pull down to try again.',
 
   themeDark: 'Dark mode',
 
@@ -73,6 +75,9 @@ const en = {
   linkCopyFailed: 'Could not copy the link. Copy it from the address bar instead.',
 
   nearDenied: 'Location is blocked for this site. Allow it in the browser, then try again.',
+  // The app's own. A phone asks for location with a sentence of the app's, and sends a reader who refused to Settings, not to a browser.
+  appNearDenied: 'Location is off for Seoul crowd. Allow it in Settings, then try again.',
+  locationWhy: 'Your location is used once, to find your nearest station. It stays on your phone.',
   nearFailed: 'Could not find where you are. Search for your station instead.',
   nearFar: 'No station on Lines 1 to 8 is near you. Search for one instead.',
 
@@ -149,6 +154,8 @@ const en = {
   pageNext: 'Next',
   // Each screen's foot explains that screen's own figures.
   aboutTrains: 'Train figures are Seoul Metro’s usual levels for each half hour, on Lines 1 to 8. They are not live.',
+  // The app's own: the same sentence without "They are not live." Michael found the caveat made the app feel like a gimmick; "usual" already says it.
+  appAboutTrains: 'Train figures are Seoul Metro’s usual levels for each half hour, on Lines 1 to 8.',
   // Two sentences: where the figures come from, and what a crowd level is measured against.
   aboutPlaces: 'Place figures are the city’s estimates from mobile phone data. A crowd level compares a place with its own last four weeks.',
   dayKinds: { weekday: 'weekday', saturday: 'Saturday', sunday: 'Sunday' } as Record<string, string>,
@@ -167,6 +174,7 @@ const ko: Strings = {
   language: '언어',
   loadFailedTitle: '데이터를 불러오지 못했습니다',
   loadFailedBody: '인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
+  appLoadFailedBody: '인터넷 연결을 확인한 뒤 화면을 아래로 당겨 다시 시도해 주세요.',
 
   themeDark: '다크 모드',
 
@@ -215,6 +223,8 @@ const ko: Strings = {
   linkCopyFailed: '링크를 복사하지 못했습니다. 주소창에서 직접 복사해 주세요.',
 
   nearDenied: '이 사이트의 위치 접근이 차단되어 있습니다. 브라우저에서 허용한 뒤 다시 시도해 주세요.',
+  appNearDenied: '서울 혼잡도의 위치 접근이 꺼져 있습니다. 설정에서 허용한 뒤 다시 시도해 주세요.',
+  locationWhy: '가장 가까운 역을 찾을 때 한 번만 위치를 사용합니다. 위치는 휴대전화 밖으로 나가지 않습니다.',
   nearFailed: '현재 위치를 찾지 못했습니다. 역 이름으로 검색해 주세요.',
   nearFar: '가까운 1~8호선 역이 없습니다. 역 이름으로 검색해 주세요.',
 
@@ -277,6 +287,7 @@ const ko: Strings = {
   pagePrevious: '이전',
   pageNext: '다음',
   aboutTrains: '열차 혼잡도는 서울교통공사의 1~8호선 30분 단위 평소 수치입니다. 실시간 정보가 아닙니다.',
+  appAboutTrains: '열차 혼잡도는 서울교통공사의 1~8호선 30분 단위 평소 수치입니다.',
   aboutPlaces: '장소 혼잡도는 서울시가 통신 데이터로 추정한 값입니다. 혼잡도 단계는 그 장소의 최근 4주와 비교한 것입니다.',
   dayKinds: { weekday: '평일', saturday: '토요일', sunday: '일요일' },
   usualNote: (from, to, day) => [`평소 ${day} ${from}~${to} 수치입니다.`, '실시간 정보가 아닙니다.'],

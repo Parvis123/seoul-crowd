@@ -8,7 +8,8 @@ import { storage } from '@/lib/storage'
 
 const keyOf = (file: string) => `data:${file}`
 
-function kept<T>(file: string): T | undefined {
+/** The last copy of a file that arrived, read from the phone at once, or undefined if there is none. */
+export function keptJson<T>(file: string): T | undefined {
   const text = storage.get(keyOf(file))
   if (text === null) return undefined
   try {
@@ -40,7 +41,7 @@ export async function getJson<T>(file: string, signal?: AbortSignal): Promise<T>
   } catch (error) {
     // A request the caller called off is not a failed one: nothing is wanted in its place.
     if (signal?.aborted) throw error
-    const copy = kept<T>(file)
+    const copy = keptJson<T>(file)
     if (copy === undefined) throw error
     return copy
   } finally {

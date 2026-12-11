@@ -1,6 +1,6 @@
 import { storage } from '@/lib/storage'
 
-import { getJson } from './get-json'
+import { getJson, keptJson } from './get-json'
 
 // The phone's store, stood in for by a map.
 const mockValues = new Map<string, string>()
@@ -143,3 +143,13 @@ describe('a request that hangs, as on a weak signal underground', () => {
     await failed
   })
 })
+
+test('the kept copy can be read at once, with no request', async () => {
+  answerWith(200, '{"a":1}')
+  await getJson('weekly.json')
+  globalThis.fetch = jest.fn() as unknown as typeof fetch
+  expect(keptJson('weekly.json')).toEqual({ a: 1 })
+  expect(globalThis.fetch).not.toHaveBeenCalled()
+})
+
+test('with nothing kept there is no copy to read', () => expect(keptJson('weekly.json')).toBeUndefined())

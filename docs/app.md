@@ -103,12 +103,34 @@ Typing:
 
 The phone's haptics setting is honoured. Michael judges the feel on his own phone, not in the simulator, which has no haptics.
 
-## Needs a mock-up and Michael's word before it is built
+## What Michael chose
 
-- How the two screens are switched: the phone's tab bar at the bottom, or the site's own switch.
-- The header: wordmark, the language control, and where "about" goes.
-- How the place panel looks as a native sheet.
-- The app icon and the opening screen.
+He chose these on 11 December 2026, from [app/mockups.html](app/mockups.html). The page says how to open it.
+
+- **Switching screens: the site's switch, at the thumb** (1C). The dark block with the chosen side in white, across the foot of the screen, with the words "Trains" and "Places". Not the phone's own tab bar.
+- **No header** (2B). The board is the first thing on the screen. There is no language button: the language follows the phone, and iOS lets a person set one app's language in Settings. There is no theme button either. "About" stays at the foot of each screen.
+- **A place opens as a sheet that slides up** (3A). It is dragged down to close and follows the finger. It has no close button. The copy-link button stays.
+- **The icon is the site's, on dark.**
+- **The opening screen is the crowd mark over the name, on the wall colour.** While the figures load, the five people shift their weight, each in their own time. Each rises about 3px and settles, over 2.2 seconds. With "reduce motion" on they stand still.
+
+### Less text on Trains (trim B)
+
+He chose this the same day, after two critiques said the screen repeated itself. It is the last of the "Less text" phones in the mock-ups.
+
+- **No headline.** Each plate's verdict is the answer for its own direction. The site's headline takes the worst direction, so it could say "You'll stand" above a plate that says "You'll get a seat".
+- **The note sits under the board**, at the Platform size, a sentence to a line: "Usual for 15:30 to 16:00 on a weekday." then "Not a live reading." A smaller one-line note was tried and turned down: it is the only line that says the figures are not live.
+- **A plate says what is ahead only when it is worth saying.** "Not crowded for the rest of the day." is left out, and the plate is that much shorter. "Eases around", "Gets crowded around" and "Crowded until the last train." stay.
+- **A plate's arrow is a sign, not a button.** On the site it opens the next stop, on some plates and not others, and looks the same either way. In the app the board's neighbours are the way to the next stop.
+- **The foot is the about sentence alone.** The link to the code is left out of the app.
+- **The note is the plates' caption.** Michael, 2026-12-11: it sits 24 points under the board and 12 above the plates, centred, at 17 points. He was shown it left-aligned too and chose centred.
+- **Nothing says "not live".** The app does not say "Not a live reading." under the board or "They are not live." at the foot. Michael, 2026-12-11: it made the app feel like a gimmick. The note is one line, and "usual" carries the meaning. The website keeps both.
+
+This applies to the app only. The website keeps its headline.
+
+## Still needs a mock-up and Michael's word
+
+- Light mode and Korean, for each choice above.
+- The search with the keyboard up.
 - Anything else where the native version cannot match `docs/platform/` exactly.
 
 ## Checklist
@@ -135,9 +157,10 @@ The phone's haptics setting is honoured. Michael judges the feel on his own phon
 - [ ] Draw the items under "Needs a mock-up". Michael picks.
 
 ### 5. Trains
-- [ ] Name board, search, nearest station, direction plates, headline and note.
-- [ ] Skeleton measured to match.
-- [ ] Shown running in the simulator. Stop for Michael's word.
+- [x] Name board, search, nearest station, direction plates and note. No headline: see "Less text on Trains".
+- [x] Skeleton sized to match. A plate that says what is ahead is 30 points taller than its outline.
+- [ ] Shown running in the simulator. Stop for Michael's word. Built on branch `app-trains`; waiting for his word.
+  Still owed from this step: the search with the on-screen keyboard up, the largest iPhone, VoiceOver, reduced motion, and a fresh install fetching from GitHub (the repository is private, so nothing can fetch).
 
 ### 6. Places
 - [ ] Seoul board, the two lists, search, the place sheet with the week grid and forecast sentence.
