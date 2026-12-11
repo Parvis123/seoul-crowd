@@ -106,6 +106,8 @@ export function PlaceSheet({ place, onClose }: { place: Place; onClose: () => vo
                 )}
               </View>
               <ForecastBars place={place} />
+              {/* A tall green bar can stand beside a short red one, so the two are told apart in words. */}
+              <Words style={[TYPE.small(lang), { color: colors.plateQuiet }]}>{s.forecastKey}</Words>
             </View>
           )}
           <View style={{ paddingTop: 18, paddingBottom: 16 }}>
