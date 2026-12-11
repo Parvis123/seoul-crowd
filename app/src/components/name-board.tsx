@@ -12,6 +12,7 @@ import { FONTS } from '@/theme/fonts'
 import { TYPE } from '@/theme/type'
 import { useTheme } from '@/theme/use-theme'
 
+import { LineKeys } from './line-keys'
 import { Words } from './words'
 
 const CHEVRON = 16
@@ -83,9 +84,10 @@ function Stop({
 /**
  * The station's name board, after the one on its platform: a band in the
  * colours of its lines, the name in both languages, and for one line the stop
- * before, the stop number in a ring, and the stop after. At a station on more
- * than one line that is the line chosen on the keys over the plates, so the
- * board is the same height at every station and its stops never move. Left is the way of
+ * before, the stop number in a ring, and the stop after. Under the name is a
+ * key for each of the station's lines, and the stops are those of the line
+ * chosen. A station on one line has its one key all the same, so the board is
+ * the same height at every station and its stops never move. Left is the way of
  * the falling stop numbers and right of the rising ones, which is where each
  * direction plate's arrow points. Where a branch sets out, or a fork's other
  * arm, its first stop is listed too. A stop the app has figures for opens
@@ -98,6 +100,7 @@ export function NameBoard({
   stations,
   lines,
   line: chosen,
+  onLine,
   branches,
   opens,
   onOpen,
@@ -110,6 +113,7 @@ export function NameBoard({
   lines: readonly Line[]
   /** The line whose stops the board lists. */
   line: Line
+  onLine: (line: Line) => void
   /** The ways out that are not one of a line's two main ones: a branch that starts here, or a fork's other arm. */
   branches: readonly { line: Line; heading: Heading; toward: string }[]
   /** Whether the app has train figures for a station, so that its stop can lead there. */
@@ -165,6 +169,10 @@ export function NameBoard({
         <Words accessibilityLanguage={other} style={[TYPE.small(other), { lineHeight: 17, marginVertical: -2, color: colors.mutedForeground, textAlign: 'center' }]}>
           {station.name(other)}
         </Words>
+      </View>
+      {/* Every station has the keys, one for each line, so the stops under them are in the same place at every station. */}
+      <View style={{ paddingHorizontal: 12, paddingTop: 16 }}>
+        <LineKeys lines={lines} line={chosen} onLine={onLine} />
       </View>
       {rows.length > 0 && (
         <View style={{ gap: 8, paddingHorizontal: 10, paddingTop: 14 }}>

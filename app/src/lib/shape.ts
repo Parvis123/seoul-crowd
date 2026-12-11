@@ -1,12 +1,12 @@
 import { storage } from './storage'
 
 // What a station's screen is made of, kept on the phone so the outline shown while the figures load is
-// the size of what replaces it. A station on more than one line has a row of keys over its plates, and one
+// the size of what replaces it. A station on more than one line has more keys on its board, and one
 // where a branch leaves has a taller board and more plates. The site keeps the same under the same key,
 // but there every line is on the screen at once, so its numbers are larger.
 
 export type Shape = {
-  /** Lines with plates. More than one puts a row of keys over the plates. */
+  /** Lines with plates. Each has a key on the board. */
   rows: number
   /** Whether the line shown has a branch's stop listed under its own: 0 or 1. */
   spurs: number

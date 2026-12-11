@@ -14,9 +14,9 @@ import { Words } from './words'
 export const LINE_KEY = 44
 
 /**
- * A key for each line of a station on more than one. The station shows one line at a time: the chosen
- * key is in the plates' ground, and the plates under the keys and the stops on the board are that line's.
- * The keys sit over the plates, not on the board, so nothing above them moves from station to station.
+ * A key for each of a station's lines, on its board. The station shows one line at a time: the chosen
+ * key is in the plates' ground, and the stops on the board and the plates under it are that line's.
+ * A station on one line has one key, so every board is laid out alike and nothing moves between stations.
  */
 export function LineKeys({ lines, line: chosen, onLine }: { lines: readonly Line[]; line: Line; onLine: (line: Line) => void }) {
   const { colors } = useTheme()
