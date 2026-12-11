@@ -1,4 +1,4 @@
-import type { Lang } from '@/lib/i18n'
+import type { Lang } from '../strings'
 
 // The city's official names run long: one of them names five neighbourhoods.
 // These are the short names the table and the headline use, keyed by the

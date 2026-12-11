@@ -2,9 +2,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { useLanguage } from '@/lib/i18n'
-import type { Heading } from '@/model/crowding'
-import type { Line } from '@/model/line'
-import type { Station, StationDirectory } from '@/model/station'
+import type { Heading } from '@shared/model/crowding'
+import type { Line } from '@shared/model/line'
+import type { Station, StationDirectory } from '@shared/model/station'
 
 const NEIGHBOUR = 'flex flex-col justify-center text-[13px] leading-[17px] font-semibold break-keep text-muted-foreground'
 const CHEVRON = 'size-4 shrink-0'

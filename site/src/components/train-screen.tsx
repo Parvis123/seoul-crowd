@@ -13,9 +13,9 @@ import { setAddress } from '@/lib/address'
 import { setHomeStation, useHomeStation } from '@/lib/home'
 import { useLanguage } from '@/lib/i18n'
 import { type Shape, rememberShape, shapeOf } from '@/lib/shape'
-import { TrainCrowding } from '@/model/crowding'
-import { halfHour } from '@/model/seoul-time'
-import type { Station } from '@/model/station'
+import { TrainCrowding } from '@shared/model/crowding'
+import { halfHour } from '@shared/model/seoul-time'
+import type { Station } from '@shared/model/station'
 
 /** A first visit opens on the busiest station. As the figures stand that is Seoul Station: two lines, four ways. */
 const FIRST_SHAPE: Shape = { rows: 2, spurs: 0, plates: 4 }

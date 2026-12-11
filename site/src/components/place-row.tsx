@@ -2,7 +2,7 @@ import { ChevronRight } from 'lucide-react'
 
 import { LEVEL_DOT } from '@/components/level-colors'
 import { formatPeople, useLanguage } from '@/lib/i18n'
-import type { Place } from '@/model/place'
+import type { Place } from '@shared/model/place'
 
 /** With room, a row of the full list sets the next 12 hours and the headcount in columns of their own. The headings above the rows share these. */
 export const PLACE_COLUMNS = 'sm:grid sm:grid-cols-[minmax(0,1fr)_9rem_5rem_10rem] sm:gap-4 md:gap-6'

@@ -1,17 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
-import { type RawCrowdingFile, TrainCrowding } from '@/model/crowding'
-import { Line } from '@/model/line'
-import { PlaceDirectory, type RawPlaceFile } from '@/model/place'
-import { type RawStationFile, StationDirectory } from '@/model/station'
+import { DATA_URL } from '@shared/data'
+import { type RawCrowdingFile, TrainCrowding } from '@shared/model/crowding'
+import { Line } from '@shared/model/line'
+import { PlaceDirectory, type RawPlaceFile } from '@shared/model/place'
+import { type RawStationFile, StationDirectory } from '@shared/model/station'
 
-// The collector saves its files on the main branch, so the site shows live
-// data from any branch and from a local dev server.
-const DATA = 'https://raw.githubusercontent.com/Parvis123/seoul-crowd/main/data'
 
 async function getJson<T>(file: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch(`${DATA}/${file}`, { cache: 'no-store', signal })
+  const response = await fetch(`${DATA_URL}/${file}`, { cache: 'no-store', signal })
   if (!response.ok) throw new Error(`${file} returned ${response.status}`)
   return response.json()
 }

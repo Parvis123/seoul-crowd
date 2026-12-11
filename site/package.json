@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint && cd ../shared && oxlint -c ../site/.oxlintrc.json",
     "preview": "vite preview",
     "test": "vitest run"
   },

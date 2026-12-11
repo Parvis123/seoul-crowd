@@ -1,6 +1,6 @@
-import type { Line } from '@/model/line'
-import { seoulTime } from '@/model/seoul-time'
-import type { Station } from '@/model/station'
+import type { Line } from './line'
+import { seoulTime } from './seoul-time'
+import type { Station } from './station'
 
 // How full the trains are, from Seoul Metro: the average crowding of the trains
 // passing each station in each half hour, by direction, for three kinds of day.

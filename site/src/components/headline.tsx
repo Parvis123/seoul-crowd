@@ -3,9 +3,9 @@ import { ReadingStamp } from '@/components/reading-stamp'
 import { useNow } from '@/hooks/use-now'
 import { useLanguage } from '@/lib/i18n'
 import { pick } from '@/lib/pick'
-import { isStale } from '@/lib/reading-age'
-import { CrowdLevel, Place, type PlaceDirectory } from '@/model/place'
-import { seoulTime } from '@/model/seoul-time'
+import { isStale } from '@shared/reading-age'
+import { CrowdLevel, Place, type PlaceDirectory } from '@shared/model/place'
+import { seoulTime } from '@shared/model/seoul-time'
 
 /** The longest place name a headline will carry, in characters. Korean letters are wider, so fewer fit. */
 const NAME_FITS = { en: 25, ko: 13 }

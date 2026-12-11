@@ -1,0 +1,210 @@
+# The app
+
+Seoul crowd as a phone app, on the App Store first and Google Play after.
+This is the design and the checklist. Nothing here is built yet.
+
+Lines marked **(proposed)** are Claude's calls that Michael has not yet agreed to.
+
+## Why
+
+Michael said the site is fine on a phone but "feels like a restrained web app in the screen".
+He wants it to feel like it belongs on the phone.
+He also wants a real app in the store as a portfolio piece.
+
+## Goals
+
+- A rider knows whether to board or wait within a few seconds of opening the app. Same as the site.
+- It feels native: the phone's own gestures, sheets, scrolling, haptics and type sizes.
+- It reads as the same product as the site. The Platform look carries over.
+- It is in the App Store under Michael's name, in English and Korean.
+
+## Not in the first version
+
+- A home-screen widget, notifications or Live Activities.
+- Accounts, analytics or ads.
+- Anything the site does not do. Less is more.
+- Changes to how the website looks or works. Its imports change when the shared code moves, and nothing else.
+- iPad and landscape. The app is for iPhone, upright. **(proposed)**
+- A theme control. The app follows the phone's light or dark setting. **(proposed)**
+- Links that open the app from a web address. GitHub Pages cannot host the file Apple needs at this address.
+
+## What would make it a failure
+
+- It is the website in a web view.
+- It looks like a stock template and loses the Platform look.
+- It says something the site would not say: a percentage, "live" for train figures, 붐빔.
+
+## What it rests on
+
+- **React Native with Expo.** Michael chose React Native. Expo is the standard way to build it. **(proposed)**
+- **One repository.** The app lives in `app/` beside `site/`. **(proposed)**
+- **Shared logic.** `site/src/model/` and `site/src/lib/i18n.ts` are plain TypeScript with no browser code. They move to a `shared/` folder that both the site and the app import. The model tests move with them. **(proposed)**
+- **Same data.** The app reads the same files from `raw.githubusercontent.com`. No server.
+- **iOS first, Android after**, from the same code. **(proposed)**
+- **The data files keep their shape.** An app stays on phones for months, and an old copy must still read today's files. So `weekly.json`, `stations.json`, `congestion.json` and the rest never change shape. A new shape goes in a new file. The collector is not changed now. **(proposed)**
+
+The other ways considered:
+
+| Way | Why not |
+|---|---|
+| Wrap the site (Capacitor) | Still a web page in a frame. That is the feeling Michael wants gone. Apple also rejects thin wrappers. |
+| Native SwiftUI | The model code would be rewritten in Swift. No Android, and most phones in Seoul are Android. |
+
+## What carries over and what is rebuilt
+
+| Part | In the app |
+|---|---|
+| Train bands, special platform codes, Seongsu branch, Seoul time | Shared, unchanged |
+| Strings, English and Korean | Shared. New app-only strings go in the same file, in both languages. |
+| Fetching (React Query) | Same library. The last readings are kept on the phone for opening offline. |
+| Saved station, language | Rebuilt on the phone's own storage |
+| "Nearest station" | Rebuilt on the phone's location service, with its permission prompt |
+| Every screen and component | Rebuilt as native views. No HTML, no Tailwind, no shadcn. |
+| Fonts (Overpass, Bungee, Black Han Sans, Do Hyeon, Pretendard) | Bundled in the app |
+| Skeletons | Rebuilt, measured to each native screen |
+
+## What "native" means here (proposed)
+
+The rule when the two pull apart: **the Platform look wins for what is on the screen, and the phone wins for how it behaves.**
+The name board, plates, Seoul board and week grid are drawn to match `docs/platform/`, not built from Apple's stock parts.
+Sheets, scrolling, the keyboard, gestures and haptics are the phone's own.
+
+
+- The place panel is the phone's own sheet. It drags down to close.
+- Lists scroll with the phone's physics. Places pulls down to refresh.
+- The keyboard and the search behave as they do in Apple's own apps.
+- Body text follows the phone's text-size setting. The display type on the boards and plates grows with it only up to a limit, so the signs keep their shape. VoiceOver reads every control.
+- Light and dark follow the phone. Language follows the phone, and can be changed in the app.
+- Sharing a station or a place opens the share sheet with the website's link.
+- The app opens straight on the saved station, with no blank frame first.
+
+## How it feels (proposed)
+
+Michael asked for haptic feedback and for the app to feel good while typing and looking.
+
+Haptics, each one light:
+- A tick on choosing a station or a place from the results.
+- A tick on switching between Trains and Places.
+- A tick on stepping to the next station from a stop or a plate arrow.
+- A tick under the finger for each half hour as it drags across the week grid.
+- A tick when the place sheet settles open or closed, and when pull to refresh takes hold.
+- The success or failure pattern when "nearest station" finds one or cannot.
+
+Touch:
+- Anything pressable answers the moment the finger lands, not when it lifts.
+- The sheet and anything dragged stay under the finger, and can be caught mid-move.
+- Movement uses springs, and is short. Reduced motion turns it into a fade.
+
+Typing:
+- The search opens with the keyboard, in step with it.
+- Results change with every letter, with no wait.
+- Dragging the results puts the keyboard away.
+- The keyboard's own key taps belong to the phone's settings. An app cannot change them.
+
+The phone's haptics setting is honoured. Michael judges the feel on his own phone, not in the simulator, which has no haptics.
+
+## What Michael chose
+
+He chose these on 11 December 2026, from [app/mockups.html](app/mockups.html). The page says how to open it.
+
+- **Switching screens: the site's switch, at the thumb** (1C). The dark block with the chosen side in white, across the foot of the screen, with the words "Trains" and "Places". Not the phone's own tab bar.
+- **No header** (2B). The board is the first thing on the screen. There is no language button: the language follows the phone, and iOS lets a person set one app's language in Settings. There is no theme button either. "About" stays at the foot of each screen.
+- **A place opens as a sheet that slides up** (3A). It is dragged down to close and follows the finger. It has no close button. The copy-link button stays.
+- **The icon is the site's, on dark.**
+- **The opening screen is the crowd mark over the name, on the wall colour.** While the figures load, the five people shift their weight, each in their own time. Each rises about 3px and settles, over 2.2 seconds. With "reduce motion" on they stand still.
+
+### Less text on Trains (trim B)
+
+He chose this the same day, after two critiques said the screen repeated itself. It is the last of the "Less text" phones in the mock-ups.
+
+- **No headline.** Each plate's verdict is the answer for its own direction. The site's headline takes the worst direction, so it could say "You'll stand" above a plate that says "You'll get a seat".
+- **The note sits under the board**, at the Platform size, a sentence to a line: "Usual for 15:30 to 16:00 on a weekday." then "Not a live reading." A smaller one-line note was tried and turned down: it is the only line that says the figures are not live.
+- **A plate says what is ahead only when it is worth saying.** "Not crowded for the rest of the day." is left out, and the plate is that much shorter. "Eases around", "Gets crowded around" and "Crowded until the last train." stay.
+- **A plate's arrow is a sign, not a button.** On the site it opens the next stop, on some plates and not others, and looks the same either way. In the app the board's neighbours are the way to the next stop.
+- **The foot is the about sentence alone.** The link to the code is left out of the app.
+- **The note is the plates' caption.** Michael, 2026-12-11: it sits 24 points under the board and 12 above the plates, centred, at 17 points. He was shown it left-aligned too and chose centred.
+- **Nothing says "not live".** The app does not say "Not a live reading." under the board or "They are not live." at the foot. Michael, 2026-12-11: it made the app feel like a gimmick. The note is one line, and "usual" carries the meaning. The website keeps both.
+
+This applies to the app only. The website keeps its headline.
+
+## Still needs a mock-up and Michael's word
+
+- Light mode and Korean, for each choice above.
+- The search with the keyboard up.
+- Anything else where the native version cannot match `docs/platform/` exactly.
+
+## Checklist
+
+### 1. Accounts and tools (Michael)
+- [ ] Join the Apple Developer Program. It costs $99 a year.
+- [ ] Point the Mac at Xcode, which is installed: `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`. Open Xcode once so the simulator installs.
+- [ ] Make a free Expo account, for store builds.
+- [ ] Choose the app's bundle identifier. It cannot change after release.
+- [ ] Later: a Google Play developer account, $25 once.
+- [ ] Claude reads Seoul's, Seoul Metro's and the fonts' licence terms and reports what they say about use in a store app. Michael decides. This comes before any building.
+
+### 2. Shared code
+- [ ] Move the model and the strings to `shared/`.
+- [ ] The site's tests, lint and build still pass, and the site looks the same.
+
+### 3. The app's frame
+- [ ] An Expo app in `app/`, in TypeScript, that runs in the simulator.
+- [ ] Fonts, the four level colours, light and dark.
+- [ ] Both languages from the shared strings.
+- [ ] Data loading, with the last readings kept for offline.
+
+### 4. Mock-ups
+- [ ] Draw the items under "Needs a mock-up". Michael picks.
+
+### 5. Trains
+- [x] Name board, search, nearest station, direction plates and note. No headline: see "Less text on Trains".
+- [x] Skeleton sized to match. A plate that says what is ahead is 30 points taller than its outline.
+- [ ] Shown running in the simulator. Stop for Michael's word. Built on branch `app-trains`; waiting for his word.
+  Still owed from this step: the search with the on-screen keyboard up, the largest iPhone, VoiceOver, reduced motion, and a fresh install fetching from GitHub (the repository is private, so nothing can fetch).
+
+### 6. Places
+- [ ] Seoul board, the two lists, search, the place sheet with the week grid and forecast sentence.
+- [ ] Skeleton measured to match.
+- [ ] Shown running. Stop for Michael's word.
+
+### 7. Native touches
+- [ ] Haptics, pull to refresh, share sheet, location prompt.
+- [ ] Load failed and offline states.
+
+### 8. Checks
+- [ ] VoiceOver through both screens. Largest text size. Reduced motion.
+- [ ] Light and dark, English and Korean, a small phone and a large one.
+- [ ] On Michael's own phone, at a platform.
+- [ ] A native speaker reviews every new or changed Korean line.
+
+### 9. The store listing
+- [ ] App icon and opening screen.
+- [ ] Name, subtitle and description, English and Korean.
+- [ ] Screenshots at the sizes Apple asks for.
+- [ ] A privacy page on the site. The app collects nothing. Location stays on the phone.
+- [ ] The location-permission sentence, English and Korean.
+- [ ] Credit to Seoul's open data and Seoul Metro, worded as their terms ask.
+- [ ] Support address, category and age rating.
+- [ ] A "licences" entry in the app's about, listing the five fonts and the libraries.
+- [ ] List every library in the app and what each does with data. Fill in Apple's privacy details and the app's privacy manifest to match. Add no analytics.
+- [ ] Read the listing against the site's rules: no "live" for trains, no claim the figures cannot support, no invented reviews or numbers.
+- [ ] Michael declares in App Store Connect whether he is a trader, which Apple asks for before an app is offered in the EU.
+
+### 10. Release
+- [ ] A build through TestFlight on Michael's phone.
+- [ ] Submit for review. Michael presses the button.
+- [ ] Answer the reviewer if they ask about the data's source.
+- [ ] Then Android: check both screens on an Android phone, and list on Google Play.
+
+## Left to whoever builds it
+
+- How `shared/` is wired into Vite and into Expo's bundler.
+- Which storage, sheet and haptics libraries. Prefer Expo's own.
+- How much of the app is tested beyond the shared model tests.
+- The Expo version: the newest stable one at the time.
+
+## Not checked
+
+- Seoul's and Seoul Metro's licence terms for use in a store app. This is the first thing to check, in step 1.
+- Whether Bungee, Black Han Sans and the other fonts' licences allow bundling in an app. They are open fonts, so this is likely fine, but it has not been read.
+- Apple's current screenshot sizes and review rules. Read them at step 9.
