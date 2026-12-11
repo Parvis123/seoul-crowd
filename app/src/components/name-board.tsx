@@ -17,6 +17,8 @@ import { Words } from './words'
 
 const CHEVRON = 16
 const RING = 38
+/** A number with a letter before it, like P549, is four figures wide. It is set smaller so it stays inside the ring. */
+const LONG_CODE = 10
 
 /**
  * A neighbouring stop, on the side it lies: left for `back`, right for `on`.
@@ -152,7 +154,7 @@ export function NameBoard({
             style={{ width: RING, height: RING, borderRadius: RING / 2, borderWidth: 4, borderColor: line.color, alignItems: 'center', justifyContent: 'center' }}
           >
             {/* The number's line is as tall as the ring's inside, so no figure is cut off and it sits in the middle. Overpass's figures sit a little high, so it is set a point down. */}
-            <Words maxFontSizeMultiplier={1} style={{ width: RING - 8, textAlign: 'center', color: colors.cardForeground, fontFamily: FONTS.sansExtra, fontSize: 12, lineHeight: RING - 8, top: 1 }}>
+            <Words maxFontSizeMultiplier={1} style={{ width: RING - 8, textAlign: 'center', color: colors.cardForeground, fontFamily: FONTS.sansExtra, fontSize: place.code.length > 3 ? LONG_CODE : 12, lineHeight: RING - 8, top: 1 }}>
               {place.code}
             </Words>
           </View>

@@ -49,11 +49,13 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
 
-  if (url.hostname === 'raw.githubusercontent.com' && url.pathname.endsWith('.json')) {
+  if (url.origin !== self.location.origin) return
+
+  // The figures are published beside the site, in its data folder.
+  if (url.pathname.includes('/data/') && url.pathname.endsWith('.json')) {
     event.respondWith(networkFirst(request, DATA))
     return
   }
-  if (url.origin !== self.location.origin) return
 
   if (request.mode === 'navigate') {
     // Any address on the site is the same page, so with no connection the saved front page stands in.
