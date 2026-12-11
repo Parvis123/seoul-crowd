@@ -4,6 +4,7 @@ import type { Shape } from '@/lib/shape'
 import { useLanguage } from '@/lib/use-language'
 import { useTheme } from '@/theme/use-theme'
 
+import { LINE_KEY } from './line-keys'
 import { Bar, BoardOutline } from './outline'
 
 /**
@@ -30,16 +31,24 @@ function PlateOutline() {
   )
 }
 
-/** The Trains screen in outline: the name board, the note under it and a plate for each direction. `shape` is what the station had last time. */
+/** The Trains screen in outline: the name board, the note under it, a key for each line where there is more than one, and a plate for each direction. `shape` is what the station had last time. */
 export function TrainOutline({ shape }: { shape: Shape }) {
   const { s } = useLanguage()
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={s.loading}>
-      <BoardOutline rows={shape.rows} spurs={shape.spurs} />
+      <BoardOutline spurs={shape.spurs} />
       {/* The note: one line. */}
       <View style={{ marginTop: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
         <Bar width={288} height={18} />
       </View>
+      {/* A key for each line, where there is more than one. */}
+      {shape.rows > 1 && (
+        <View style={{ marginTop: 14, flexDirection: 'row', gap: 8 }}>
+          {Array.from({ length: shape.rows }, (_, key) => (
+            <Bar key={key} width="auto" height={LINE_KEY} style={{ flex: 1, borderRadius: 6 }} />
+          ))}
+        </View>
+      )}
       <View style={{ marginTop: 12, gap: 12 }}>
         {Array.from({ length: shape.plates }, (_, plate) => (
           <PlateOutline key={plate} />

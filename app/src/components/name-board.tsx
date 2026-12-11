@@ -12,13 +12,10 @@ import { FONTS } from '@/theme/fonts'
 import { TYPE } from '@/theme/type'
 import { useTheme } from '@/theme/use-theme'
 
-import { LineDot } from './line-dot'
 import { Words } from './words'
 
 const CHEVRON = 16
 const RING = 38
-/** A line's key is as tall as a press needs. The outline draws it the same. */
-export const LINE_KEY = 44
 
 /**
  * A neighbouring stop, on the side it lies: left for `back`, right for `on`.
@@ -86,9 +83,9 @@ function Stop({
 /**
  * The station's name board, after the one on its platform: a band in the
  * colours of its lines, the name in both languages, and for one line the stop
- * before, the stop number in a ring, and the stop after. A station on more
- * than one line has a key for each, and the board lists the stops of the one
- * chosen, as the plates under it show that line's trains. Left is the way of
+ * before, the stop number in a ring, and the stop after. At a station on more
+ * than one line that is the line chosen on the keys over the plates, so the
+ * board is the same height at every station and its stops never move. Left is the way of
  * the falling stop numbers and right of the rising ones, which is where each
  * direction plate's arrow points. Where a branch sets out, or a fork's other
  * arm, its first stop is listed too. A stop the app has figures for opens
@@ -101,7 +98,6 @@ export function NameBoard({
   stations,
   lines,
   line: chosen,
-  onLine,
   branches,
   opens,
   onOpen,
@@ -110,11 +106,10 @@ export function NameBoard({
 }: {
   station: Station
   stations: StationDirectory
-  /** The station's lines that have plates, in the plates' order. The band is in their colours, and with more than one each has a key. */
+  /** The station's lines that have plates, in the plates' order. The band is in their colours. */
   lines: readonly Line[]
   /** The line whose stops the board lists. */
   line: Line
-  onLine: (line: Line) => void
   /** The ways out that are not one of a line's two main ones: a branch that starts here, or a fork's other arm. */
   branches: readonly { line: Line; heading: Heading; toward: string }[]
   /** Whether the app has train figures for a station, so that its stop can lead there. */
@@ -171,44 +166,6 @@ export function NameBoard({
           {station.name(other)}
         </Words>
       </View>
-      {/* A station on more than one line shows one at a time. Each line has a key, and the chosen one is in the plates' ground. */}
-      {lines.length > 1 && (
-        <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 16 }}>
-          {lines.map((line) => {
-            const on = line === chosen
-            return (
-              <Pressable
-                key={line.id}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                accessibilityLabel={line.name(lang)}
-                onPressIn={on ? undefined : tick}
-                onPress={() => onLine(line)}
-                style={({ pressed }) => ({
-                  flex: 1,
-                  height: LINE_KEY,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  borderRadius: 6,
-                  borderWidth: 1,
-                  borderColor: on ? colors.plate : colors.border,
-                  backgroundColor: on ? colors.plate : 'transparent',
-                  opacity: pressed && !on ? 0.6 : 1,
-                })}
-              >
-                <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <LineDot line={line} />
-                </View>
-                <Words numberOfLines={1} maxFontSizeMultiplier={1.2} style={[TYPE.plateLabel(lang), { flexShrink: 1, color: on ? colors.plateForeground : colors.mutedForeground }]}>
-                  {line.name(lang)}
-                </Words>
-              </Pressable>
-            )
-          })}
-        </View>
-      )}
       {rows.length > 0 && (
         <View style={{ gap: 8, paddingHorizontal: 10, paddingTop: 14 }}>
           {rows.map(({ line, code, back, on, spurs }) => {

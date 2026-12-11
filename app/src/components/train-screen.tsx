@@ -21,6 +21,7 @@ import { useTheme } from '@/theme/use-theme'
 
 import { About } from './about'
 import { DirectionPlate } from './direction-plate'
+import { LineKeys } from './line-keys'
 import { LoadFailed } from './load-failed'
 import { NameBoard } from './name-board'
 import { useStationSearch } from './station-search'
@@ -145,11 +146,17 @@ export function TrainScreen() {
     <>
       <KeepShape station={station.key} rows={lines.length} spurs={spurs} plates={outlooks.length} />
       <View>
-        {line && <NameBoard station={station} stations={stations} lines={lines} line={line} onLine={choose} branches={branches} opens={opens} onOpen={visit} foot={search.foot} joined={search.joined} />}
+        {line && <NameBoard station={station} stations={stations} lines={lines} line={line} branches={branches} opens={opens} onOpen={visit} foot={search.foot} joined={search.joined} />}
       </View>
       {search.sign}
       {/* The note is the plates' caption, so it sits nearer to them than to the board, and a size up from the other notes. */}
       <Words style={[TYPE.note(lang), { marginTop: 24, fontSize: 17, lineHeight: 24, color: colors.mutedForeground, textAlign: 'center' }]}>{fact}</Words>
+      {/* The keys sit over the plates, so the board and the note are in the same place at every station. */}
+      {line && lines.length > 1 && (
+        <View style={{ marginTop: 14 }}>
+          <LineKeys lines={lines} line={line} onLine={choose} />
+        </View>
+      )}
       <View style={{ marginTop: 12, gap: 12 }}>
         {outlooks.map((outlook) => (
           <DirectionPlate
