@@ -21,7 +21,7 @@ import { About } from './about'
 import { DirectionPlate } from './direction-plate'
 import { LoadFailed } from './load-failed'
 import { NameBoard } from './name-board'
-import { SEARCH_ROW, useStationSearch } from './station-search'
+import { useStationSearch } from './station-search'
 import { TrainOutline } from './train-outline'
 import { Words } from './words'
 
@@ -55,8 +55,6 @@ export function TrainScreen() {
   /** The key of a neighbour being looked at, or null for the reader's own station. */
   const [looking, setLooking] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
-  /** How far down the page the board's foot ends, for bringing the search to the top. */
-  const boardEnd = useRef(0)
 
   // Choosing a station from the search makes it the reader's own.
   const search = useStationSearch({
@@ -67,8 +65,8 @@ export function TrainScreen() {
       setLooking(null)
       scroll.current?.scrollTo({ y: 0, animated: false })
     },
-    // The search goes to the top of the screen, so what it finds has the room between it and the keyboard.
-    onFocus: () => scroll.current?.scrollTo({ y: Math.max(0, boardEnd.current - SEARCH_ROW - insets.top - 8), animated: true }),
+    // The page goes to its top, so the whole board, with the station's name, is in sight above the search.
+    onFocus: () => scroll.current?.scrollTo({ y: 0, animated: true }),
   })
 
   const toTop = () => scroll.current?.scrollTo({ y: 0, animated: false })
@@ -134,7 +132,7 @@ export function TrainScreen() {
   return frame(
     <>
       <KeepShape station={station.key} rows={lines.length} spurs={spurs} plates={outlooks.length} />
-      <View onLayout={({ nativeEvent }) => (boardEnd.current = nativeEvent.layout.y + nativeEvent.layout.height)}>
+      <View>
         <NameBoard station={station} stations={stations} lines={lines} branches={branches} opens={opens} onOpen={visit} foot={search.foot} joined={search.joined} />
       </View>
       {search.sign}
