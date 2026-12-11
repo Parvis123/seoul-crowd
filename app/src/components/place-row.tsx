@@ -13,10 +13,11 @@ import { useTheme } from '@/theme/use-theme'
 import { Words } from './words'
 
 /**
- * A place as a row on a sign: its name and how many people are there, its crowd level, and a chevron to
- * say the row opens the place. With `byPeople` the row is in a list ranked by headcount, so it ends in the
- * number and the level sits under the name: a row ends in what its list goes by. The rule above a row
- * belongs to the list it is in.
+ * A place as a row on a sign: its name, a dot in the colour of its crowd level beside how many people are
+ * there, and a chevron to say the row opens the place. The level is not spelt out: in a list of the most
+ * crowded places it would be the same word on every row. VoiceOver still hears it. With `byPeople` the row
+ * is in a list ranked by headcount, so it ends in the number and the level's name sits under the place's.
+ * The rule above a row belongs to the list it is in.
  */
 export function PlaceRow({ place, onOpen, byPeople = false }: { place: Place; onOpen: (place: Place) => void; byPeople?: boolean }) {
   const { colors } = useTheme()
@@ -38,18 +39,13 @@ export function PlaceRow({ place, onOpen, byPeople = false }: { place: Place; on
         <Words numberOfLines={2} style={[TYPE.rowName(lang), { color: colors.plateForeground }]}>
           {place.name(lang)}
         </Words>
-        {byPeople ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: tone }} />
-            <Words style={quiet}>{level}</Words>
-          </View>
-        ) : (
-          <Words style={[quiet, { fontVariant: ['tabular-nums'] }]}>{s.aboutPeople(people)}</Words>
-        )}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: tone }} />
+          <Words style={[quiet, !byPeople && { fontVariant: ['tabular-nums'] }]}>{byPeople ? level : s.aboutPeople(people)}</Words>
+        </View>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        {!byPeople && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: tone }} />}
-        <Words style={[TYPE.rowEnd(lang), { color: colors.plateForeground }, byPeople && { fontSize: 15, lineHeight: 21, fontVariant: ['tabular-nums'] }]}>{byPeople ? people : level}</Words>
+        {byPeople && <Words style={[TYPE.rowEnd(lang), { color: colors.plateForeground, fontSize: 15, lineHeight: 21, fontVariant: ['tabular-nums'] }]}>{people}</Words>}
         <ChevronRight size={16} strokeWidth={2.4} color={colors.plateQuiet} style={{ marginRight: -4 }} />
       </View>
     </Pressable>
