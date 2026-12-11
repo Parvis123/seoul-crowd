@@ -127,6 +127,14 @@ He chose this the same day, after two critiques said the screen repeated itself.
 
 This applies to the app only. The website keeps its headline.
 
+### Less text on Places
+
+He chose this on 11 December 2026, from "Places in the app" in the mock-ups.
+
+- **No headline.** The first list gives the same answer, with four more, and all five fit on the first screen. The line under the headline goes with it.
+- **The time of the reading stays**, centred under the board.
+- **The foot is the about sentence alone**, as on Trains.
+
 ## Still needs a mock-up and Michael's word
 
 - Light mode and Korean, for each choice above.
