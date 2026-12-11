@@ -39,6 +39,7 @@ He also wants a real app in the store as a portfolio piece.
 - **React Native with Expo.** Michael chose React Native. Expo is the standard way to build it. **(proposed)**
 - **One repository.** The app lives in `app/` beside `site/`. **(proposed)**
 - **Shared logic.** `site/src/model/` and `site/src/lib/i18n.ts` are plain TypeScript with no browser code. They move to a `shared/` folder that both the site and the app import. The model tests move with them. **(proposed)**
+- **VoiceOver on a train plate.** A plate is one thing to VoiceOver. A swipe up or down steps through the half hours and says each one, standing in for a finger on the chart. A double tap opens the next stop.
 - **Same data.** The app reads the same files as the site, from `parvis123.github.io/seoul-crowd/data/`. No server.
 - **iOS first, Android after**, from the same code. **(proposed)**
 - **The data files keep their shape.** An app stays on phones for months, and an old copy must still read today's files. So `weekly.json`, `stations.json`, `congestion.json` and the rest never change shape. A new shape goes in a new file. The collector is not changed now. **(proposed)**

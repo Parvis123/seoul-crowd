@@ -11,6 +11,7 @@ import { readLine, slotAt } from '@/lib/chart-read'
 import { tick } from '@/lib/haptics'
 import { nextStop } from '@/lib/next-stop'
 import { plateLabel } from '@/lib/plate-label'
+import { stepSlot } from '@/lib/step-slot'
 import { useLanguage } from '@/lib/use-language'
 import { levelColors } from '@/theme/colors'
 import { TYPE } from '@/theme/type'
@@ -78,7 +79,10 @@ export function DirectionPlate({
   const [pressed, setPressed] = useState<number | null>(null)
   const [width, setWidth] = useState(0)
   const count = outlook.values.length
-  const read = slid ?? pressed
+  // The half hour VoiceOver has stepped to, kept with the station it was at so another station starts afresh.
+  const [step, setStep] = useState<{ of: string; at: number } | null>(null)
+  const stepped = step !== null && step.of === station.key ? step.at : null
+  const read = slid ?? pressed ?? stepped
   const reading = read !== null && read < count ? read : null
   const line = reading !== null ? readLine(s, slots, outlook.values, reading) : ahead
   const marked = reading ?? slot
@@ -145,6 +149,14 @@ export function DirectionPlate({
       // VoiceOver reads the plate as one thing, so its double tap is what opens the next stop.
       accessibilityHint={next?.name(lang)}
       onAccessibilityTap={next ? () => onOpen(next) : undefined}
+      // A swipe up or down stands in for a finger on the chart: it steps through the half hours and says each one.
+      accessibilityRole="adjustable"
+      accessibilityValue={stepped !== null ? { text: readLine(s, slots, outlook.values, stepped) } : undefined}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={({ nativeEvent }) => {
+        const at = stepSlot(stepped, slot, count, nativeEvent.actionName === 'increment' ? 1 : -1)
+        if (at !== null) setStep({ of: station.key, at })
+      }}
       accessibilityLabel={plateLabel({ line: outlook.line.name(lang), way, verdict, ahead })}
       style={{ gap: 10, borderRadius: 6, backgroundColor: colors.plate, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12 }}
     >
