@@ -122,6 +122,7 @@ He chose this the same day, after two critiques said the screen repeated itself.
 - **A plate says what is ahead only when it is worth saying.** "Not crowded for the rest of the day." is left out, and the plate is that much shorter. "Eases around", "Gets crowded around" and "Crowded until the last train." stay.
 - **A plate's arrow is a sign, not a button.** On the site it opens the next stop, on some plates and not others, and looks the same either way. In the app the board's neighbours are the way to the next stop.
 - **The foot is the about sentence alone.** The link to the code is left out of the app.
+- **The note is the plates' caption.** Michael, 2026-12-11: it sits 24 points under the board and 12 above the plates, centred, at 17 points. He was shown it left-aligned too and chose centred.
 - **Nothing says "not live".** The app does not say "Not a live reading." under the board or "They are not live." at the foot. Michael, 2026-12-11: it made the app feel like a gimmick. The note is one line, and "usual" carries the meaning. The website keeps both.
 
 This applies to the app only. The website keeps its headline.

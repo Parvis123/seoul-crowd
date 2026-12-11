@@ -138,8 +138,9 @@ export function TrainScreen() {
         <NameBoard station={station} stations={stations} lines={lines} branches={branches} opens={opens} onOpen={visit} foot={search.foot} joined={search.joined} />
       </View>
       {search.sign}
-      <Words style={[TYPE.note(lang), { marginTop: 20, color: colors.mutedForeground, textAlign: 'center' }]}>{fact}</Words>
-      <View style={{ marginTop: 20, gap: 12 }}>
+      {/* The note is the plates' caption, so it sits nearer to them than to the board, and a size up from the other notes. */}
+      <Words style={[TYPE.note(lang), { marginTop: 24, fontSize: 17, lineHeight: 24, color: colors.mutedForeground, textAlign: 'center' }]}>{fact}</Words>
+      <View style={{ marginTop: 12, gap: 12 }}>
         {outlooks.map((outlook) => (
           <DirectionPlate
             key={`${outlook.line.id}-${outlook.heading}-${outlook.toward ?? ''}`}

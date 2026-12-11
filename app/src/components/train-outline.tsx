@@ -37,10 +37,10 @@ export function TrainOutline({ shape }: { shape: Shape }) {
     <View accessible accessibilityRole="progressbar" accessibilityLabel={s.loading}>
       <BoardOutline rows={shape.rows} spurs={shape.spurs} />
       {/* The note: one line. */}
-      <View style={{ marginTop: 20, height: 22, alignItems: 'center', justifyContent: 'center' }}>
-        <Bar width={256} height={16} />
+      <View style={{ marginTop: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
+        <Bar width={288} height={18} />
       </View>
-      <View style={{ marginTop: 20, gap: 12 }}>
+      <View style={{ marginTop: 12, gap: 12 }}>
         {Array.from({ length: shape.plates }, (_, plate) => (
           <PlateOutline key={plate} />
         ))}
