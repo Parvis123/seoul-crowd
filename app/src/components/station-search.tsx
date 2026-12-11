@@ -168,8 +168,7 @@ export function useStationSearch({
       ) : (
         matches.map((each, index) => {
           // Only the lines the app has figures for: a mark here promises a plate on the station's screen.
-          const missing = crowding?.uncovered(each) ?? []
-          const lines = each.lines.filter((line) => !missing.includes(line))
+          const lines = crowding?.covered(each) ?? []
           return (
           <Pressable
             key={each.key}

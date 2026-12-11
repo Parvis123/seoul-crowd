@@ -181,6 +181,12 @@ export class TrainCrowding {
     return station.lines.filter((line) => line.digit !== null && Number(line.digit) <= 8 && !ways.some((way) => way.line === line))
   }
 
+  /** The lines at a station that have figures there, in the station's own order. */
+  covered(station: Station): Line[] {
+    const ways = this.ways.get(station) ?? []
+    return station.lines.filter((line) => ways.some((way) => way.line === line))
+  }
+
   /**
    * The half-hourly figures for trains leaving a station one way on one kind of day.
    * `toward` picks out a platform that is not one of the station's two main ways.

@@ -617,6 +617,20 @@ describe('train crowding', () => {
     expect(filed.uncovered(mixed.get('홍대입구')!)).toEqual([])
   })
 
+  it('knows which of a station\'s lines it has figures for', () => {
+    // Line 9 and the Gyeongui line are outside the figures; Line 1 at Sindorim is another operator's stretch.
+    const mixed = StationDirectory.fromFile({ stations: [row('2호선', '신도림', 'Sindorim', 8, 500), row('1호선', '신도림', 'Sindorim', 8, 400), row('3호선', '고속터미널', 'Express Bus Terminal', 8, 300), row('7호선', '고속터미널', 'Express Bus Terminal', 8, 200), row('9호선', '고속터미널', 'Express Bus Terminal', 8, 100), row('경의선', '홍대입구', 'Hongik Univ.', 8, 100)] })
+    const filed = new TrainCrowding(
+      { file: 'test.xlsx', as_of: '2026-09-30', slots, rows: [['weekday', 2, '234', '신도림', '내선', [133.3, 94.6, 65.4]], ['weekday', 7, '734', '고속터미널', '상선', [50, 60, 70]], ['weekday', 3, '339', '고속터미널', '상선', [50, 60, 70]]] },
+      (n) => Line.all.find((line) => line.digit === String(n)) ?? null,
+      (line, name) => mixed.stationAt(line, name),
+    )
+    expect(filed.covered(mixed.get('신도림')!).map((line) => line.id)).toEqual(['2'])
+    // In the station's own order, whatever order the figures came in.
+    expect(filed.covered(mixed.get('고속터미널')!).map((line) => line.id)).toEqual(['3', '7'])
+    expect(filed.covered(mixed.get('홍대입구')!)).toEqual([])
+  })
+
   it('reads the two ways along the Seongsu branch the right way round', () => {
     const branch = StationDirectory.fromFile({ stations: [row('2호선', '용답', 'Yongdap', 8, 100), row('2호선', '신설동', 'Sinseol-dong', 8, 100), row('1호선', '신설동', 'Sinseol-dong', 8, 300)] })
     const filed = new TrainCrowding(
