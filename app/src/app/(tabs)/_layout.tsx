@@ -3,10 +3,11 @@ import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui'
 
 import { FootSwitch, SwitchHalf } from '@/components/foot-switch'
 import { trainsAgain } from '@/lib/trains-again'
+import { onPlaces } from '@/lib/which-screen'
 
 // The two screens, with the switch at the foot. Each screen keeps its place while the other shows.
 export default function Screens() {
-  const onTrains = !usePathname().startsWith('/places')
+  const onTrains = !onPlaces(usePathname())
   return (
     <Tabs activityEnabled>
       <TabSlot />

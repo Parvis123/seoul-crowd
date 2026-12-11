@@ -1,4 +1,6 @@
 import { usePathname } from 'expo-router'
+
+import { onPlaces as isPlaces } from '@/lib/which-screen'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Pressable, type PressableProps, View, type ViewProps } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
@@ -77,7 +79,8 @@ export function FootSwitch({ children, style: _style, ...rest }: ViewProps & { c
   const { s } = useLanguage()
   const insets = useSafeAreaInsets()
   const reduced = useReducedMotion()
-  const onPlaces = usePathname().startsWith('/places')
+  // A place's sheet is open over Places, so the block stays where it is behind it.
+  const onPlaces = isPlaces(usePathname())
   const [width, setWidth] = useState(0)
 
   const half = width / 2
