@@ -2,6 +2,7 @@ import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 
+import { LanguageProvider } from '@/lib/language'
 import { useAppFonts } from '@/theme/fonts'
 
 // The opening screen stays up until the fonts are in, so no word is first drawn in the wrong face.
@@ -15,5 +16,9 @@ export default function Layout() {
   }, [ready])
 
   if (!ready) return null
-  return <Stack screenOptions={{ headerShown: false }} />
+  return (
+    <LanguageProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </LanguageProvider>
+  )
 }
