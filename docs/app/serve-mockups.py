@@ -3,11 +3,14 @@
 It serves the repository's files, and passes /seoul-crowd/ on to the site's dev server (port 5173).
 That puts the mock-up page and the site on one address, so the page can hide the site's header
 inside each phone. Start the site's dev server first.
+
+The figures come from this repository's own `data/` folder, not from GitHub, so the mock-ups work offline.
 """
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 SITE = 'http://localhost:5173'
+FIGURES = b'https://raw.githubusercontent.com/Parvis123/seoul-crowd/main/data'
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -17,7 +20,7 @@ class Handler(SimpleHTTPRequestHandler):
         request = urllib.request.Request(SITE + self.path, headers={'Accept': self.headers.get('Accept', '*/*')})
         try:
             with urllib.request.urlopen(request) as answer:
-                body = answer.read()
+                body = answer.read().replace(FIGURES, b'/data')
                 self.send_response(answer.status)
                 self.send_header('Content-Type', answer.headers.get('Content-Type', 'application/octet-stream'))
                 self.send_header('Content-Length', str(len(body)))

@@ -113,6 +113,15 @@ Only the bars, the sheet and the icon are drawn. Everything is shown in dark. Li
 
 <p class="lead"><b>Chosen on 11 December 2026:</b> 1C, 2B, 3A, the dark icon, and the opening screen in 5.</p>
 
+<h2>Trains, as chosen</h2>
+<p class="lead">No header (2B), the switch at the thumb (1C) and less text (trim B), together.</p>
+<div class="row" id="chosen"></div>
+
+<h2>Less text: three ways</h2>
+<p class="lead">Two critiques said the same thing: the screen repeats itself, and the first reading starts three quarters of the way down.
+Here is the screen as planned, then three ways to trim it. The words themselves are unchanged.</p>
+<div class="row" id="trim"></div>
+
 <h2>1. Getting between Trains and Places</h2>
 <p class="lead">The header is the same in all three, so only the switch differs.</p>
 <div class="row" id="switch"></div>
@@ -158,11 +167,35 @@ With “reduce motion” on, they stand still.</p>
 
   // The screen is the site itself, with its header and its scrollbar hidden. `top` and `bottom` are where it shows inside the phone.
   const HIDE = 'header{display:none!important} html{scrollbar-width:none} '
-  const view = (query, top, bottom, css = '') =>
-    `<div class="view" style="top:${top}px;bottom:${bottom}px"><iframe src="${SITE}${query}" data-css="${HIDE}${css}"></iframe></div>`
+  const view = (query, top, bottom, css = '', quiet = false) =>
+    `<div class="view" style="top:${top}px;bottom:${bottom}px"><iframe src="${SITE}${query}" data-css="${HIDE}${css}"${quiet ? ' data-quiet' : ''}></iframe></div>`
 
   const phone = (inner, title, note) =>
     `<figure><div class="phone">${STATUS}${inner}</div><figcaption><b>${title}</b><span>${note}</span></figcaption></figure>`
+
+  const FOOT = `<div class="footswitch">${SWITCH(true)}</div>`
+  // The trims, as styles put inside the real screen. `data-quiet` also hides a plate's "rest of the day" line.
+  const NO_HEADLINE = 'main h1{display:none} main h1 + p{margin-top:-8px} '
+  const ONE_LINE_NOTE = 'main h1 + p{font-size:13px;line-height:18px} main h1 + p span{display:inline!important} '
+  const NO_CODE_LINK = 'footer a{display:none} footer{padding-bottom:8px} '
+  const SMALL_HEADLINE = 'main h1{font-size:30px!important;line-height:1.1!important;letter-spacing:-0.015em!important} '
+  // As chosen: trim B, with the note back at the Platform size on two lines, and a plate's arrow a sign that opens nothing.
+  const PLAIN_ARROW = 'article a{pointer-events:none} '
+  const TRIM_B = NO_HEADLINE + NO_CODE_LINK + PLAIN_ARROW
+  document.getElementById('chosen').innerHTML =
+    phone(view('', 47, 92, TRIM_B, true) + FOOT, 'Trains in the app',
+      'What the plan builds: trim B, chosen on 11 December 2026, with the note at its full size on two lines. The first screen, before any scrolling.')
+
+  document.getElementById('trim').innerHTML = [
+    phone(view('', 47, 92) + FOOT, 'Now. As planned',
+      'The headline repeats the plates, and can disagree with the one under it. One plate shows, with its chart cut off.'),
+    phone(view('', 47, 92, NO_HEADLINE) + FOOT, 'A. No headline',
+      'The plates give the answer, each for its own direction. One removal, nothing else touched.'),
+    phone(view('', 47, 92, NO_HEADLINE + ONE_LINE_NOTE + NO_CODE_LINK, true) + FOOT, 'B. No headline, and no repeats',
+      'As A. The note takes one line. “Not crowded for the rest of the day” goes: a plate only says what is ahead when something changes. The GitHub link leaves the foot.'),
+    phone(view('', 47, 92, SMALL_HEADLINE) + FOOT, 'C. A smaller headline',
+      'Keeps the one-sentence answer, at the size of a plate’s verdict.'),
+  ].join('')
 
   document.getElementById('switch').innerHTML = [
     phone(BAR(KEY) + view('', 107, 0, 'body{padding-bottom:96px}') + TABBAR, 'A. The phone’s own tab bar',
@@ -212,6 +245,14 @@ With “reduce motion” on, they stand still.</p>
       const style = frame.contentDocument.createElement('style')
       style.textContent = frame.dataset.css
       frame.contentDocument.head.append(style)
+      if (!('quiet' in frame.dataset)) return
+      // A plate's line about what is ahead shows only when something changes.
+      const hush = () => {
+        for (const line of frame.contentDocument.querySelectorAll('article > p:nth-of-type(2)'))
+          line.style.display = /rest of the day|하루/.test(line.textContent) || !line.textContent.trim() ? 'none' : ''
+      }
+      new frame.contentWindow.MutationObserver(hush).observe(frame.contentDocument.body, { childList: true, subtree: true })
+      hush()
     }
     frame.addEventListener('load', dress)
     if (frame.contentDocument?.readyState === 'complete') dress()
