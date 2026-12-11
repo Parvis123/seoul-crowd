@@ -7,9 +7,8 @@ import { useTheme } from '@/theme/use-theme'
 import { Bar, BoardOutline } from './outline'
 
 /**
- * A direction plate in outline. It is drawn without the line about what is ahead, as most plates are
- * through most of the day. A plate that has the line is 30 points taller, so the plates under it move
- * down by that much when the figures arrive.
+ * A direction plate in outline: its way, its verdict, the line about what is ahead, and the chart.
+ * Every plate is this height.
  */
 function PlateOutline() {
   const { colors } = useTheme()
@@ -23,8 +22,11 @@ function PlateOutline() {
       <View style={{ marginTop: 4, height: lang === 'ko' ? 34 : 30, justifyContent: 'center' }}>
         <Bar width={192} height={lang === 'ko' ? 28 : 24} color={bar} />
       </View>
+      <View style={{ height: 20, justifyContent: 'center' }}>
+        <Bar width={224} height={14} color={bar} />
+      </View>
       {/* The chart and the track under it, then the room its four times take. */}
-      <Bar width="100%" height={65} color={bar} style={{ marginTop: 6, borderRadius: 0 }} />
+      <Bar width="100%" height={101} color={bar} style={{ marginTop: 6, borderRadius: 0 }} />
       <View style={{ marginTop: -4, height: 16 }} />
     </View>
   )
@@ -39,6 +41,10 @@ export function TrainOutline({ shape }: { shape: Shape }) {
       {/* The note: one line. */}
       <View style={{ marginTop: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
         <Bar width={288} height={18} />
+      </View>
+      {/* The hint under it: one small line. */}
+      <View style={{ marginTop: 4, height: 17, alignItems: 'center', justifyContent: 'center' }}>
+        <Bar width={240} height={12} />
       </View>
       <View style={{ marginTop: 12, gap: 12 }}>
         {Array.from({ length: shape.plates }, (_, plate) => (

@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { type ReactNode, useEffect, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import Animated, { FadeOut } from 'react-native-reanimated'
 
 import { queryClient } from '@/api/client'
@@ -57,6 +58,8 @@ export default function Layout() {
 
   if (!ready) return null
   return (
+    // The charts on the train plates are read with a finger, which needs this at the root. A place's sheet is its own window and has its own.
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
         <StatusBar style="auto" />
@@ -69,5 +72,6 @@ export default function Layout() {
         </BehindTheOpening>
       </LanguageProvider>
     </QueryClientProvider>
+    </GestureHandlerRootView>
   )
 }

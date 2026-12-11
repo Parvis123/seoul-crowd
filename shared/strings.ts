@@ -166,6 +166,10 @@ const en = {
   // Two sentences, kept apart: on a phone each takes its own line.
   usualNote: (from: string, to: string, day: string) => [`Usual for ${from} to ${to} on a ${day}.`, 'Not a live reading.'],
   trainChart: (direction: string) => `How full the trains are through the day, ${direction}`,
+  // A half hour read off a plate's chart in the app: its time and how full its trains are.
+  chartAt: (time: string, words: string) => `${time} · ${words}`,
+  // Said once, above the plates in the app, so no plate has to repeat it.
+  chartHint: 'Slide along a graph to read a half hour.',
 
   howCode: 'See the code on GitHub',
 }
@@ -298,6 +302,8 @@ const ko: Strings = {
   dayKinds: { weekday: '평일', saturday: '토요일', sunday: '일요일' },
   usualNote: (from, to, day) => [`평소 ${day} ${from}~${to} 수치입니다.`, '실시간 정보가 아닙니다.'],
   trainChart: (direction) => `하루 동안의 열차 혼잡도, ${direction}`,
+  chartAt: (time, words) => `${time} · ${words}`,
+  chartHint: '그래프를 밀면 그 시간을 볼 수 있습니다.',
 
   howCode: 'GitHub에서 코드 보기',
 }

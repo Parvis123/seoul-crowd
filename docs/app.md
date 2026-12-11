@@ -119,7 +119,9 @@ He chose this the same day, after two critiques said the screen repeated itself.
 
 - **No headline.** Each plate's verdict is the answer for its own direction. The site's headline takes the worst direction, so it could say "You'll stand" above a plate that says "You'll get a seat".
 - **The note sits under the board**, at the Platform size, a sentence to a line: "Usual for 15:30 to 16:00 on a weekday." then "Not a live reading." A smaller one-line note was tried and turned down: it is the only line that says the figures are not live.
-- **A plate says what is ahead only when it is worth saying.** "Not crowded for the rest of the day." is left out, and the plate is that much shorter. "Eases around", "Gets crowded around" and "Crowded until the last train." stay.
+- **Every plate is the same height.** Michael, 11 December 2026: the screen jumped between stations because a plate that said what was ahead was a line taller. Every plate now has the line. "Not crowded for the rest of the day." is back for that reason, and after the last train the line is empty but keeps its room. A verdict that wraps at a very large text size still makes its plate taller.
+- **A plate's chart is 96 points tall and can be read with a finger.** He chose it the same day, from four pictures at Boramae, because the chart "felt mediocre". Slide along it, or rest a finger on it, and the line under the verdict names that half hour and how full its trains are ("08:00 · Crowded"), with a tick at each bar. Lift the finger and the line says what is ahead again. Up and down still scrolls. The second plate's chart is below the first view on an iPhone 17. The app has a gesture root at its top for this. VoiceOver still reads a plate as one thing and cannot step through the chart.
+- **The hint for the charts is said once, above the plates.** "Slide along a graph to read a half hour." sits under the "Usual for…" sentence with a small info mark. Michael did not want it repeated in each plate, and below the plates nobody would see it. The mark is a picture and opens nothing. The loading outline has the line too.
 - **A plate's heading opens the next stop that way.** Michael first chose a sign that opens nothing, then on his own phone (2026-12-11) tapped it and expected it to work. The arrow, the line's dot and the way are one button. Where there is no next stop to open, the arrow is faint.
 - **The foot is the about sentence alone.** The link to the code is left out of the app.
 - **The note is the plates' caption.** Michael, 2026-12-11: it sits 24 points under the board and 12 above the plates, centred, at 17 points. He was shown it left-aligned too and chose centred.
@@ -175,7 +177,7 @@ He chose this on 11 December 2026, from "Places in the app" in the mock-ups.
 
 ### 5. Trains
 - [x] Name board, search, nearest station, direction plates and note. No headline: see "Less text on Trains".
-- [x] Skeleton sized to match. A plate that says what is ahead is 30 points taller than its outline.
+- [x] Skeleton sized to match. Every plate is the height of its outline.
 - [ ] Shown running in the simulator. Stop for Michael's word. Built on branch `app-trains`; waiting for his word.
   Still owed from this step: the search with the on-screen keyboard up, the largest iPhone, VoiceOver, reduced motion, and a fresh install fetching from GitHub (the repository is private, so nothing can fetch).
 

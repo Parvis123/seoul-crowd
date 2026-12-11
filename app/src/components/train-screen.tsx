@@ -1,3 +1,4 @@
+import { Info } from 'lucide-react-native'
 import { type ComponentRef, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { RefreshControl, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -150,6 +151,11 @@ export function TrainScreen() {
       {search.sign}
       {/* The note is the plates' caption, so it sits nearer to them than to the board, and a size up from the other notes. */}
       <Words style={[TYPE.note(lang), { marginTop: 24, fontSize: 17, lineHeight: 24, color: colors.mutedForeground, textAlign: 'center' }]}>{fact}</Words>
+      {/* How to read a plate's chart, said once for the pair so no plate repeats it. */}
+      <View style={{ marginTop: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+        <Info size={14} color={colors.mutedForeground} strokeWidth={2} />
+        <Words style={[TYPE.small(lang), { color: colors.mutedForeground }]}>{s.chartHint}</Words>
+      </View>
       <View style={{ marginTop: 12, gap: 12 }}>
         {outlooks.map((outlook) => (
           <DirectionPlate
