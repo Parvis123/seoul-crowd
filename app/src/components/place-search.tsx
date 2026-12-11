@@ -1,5 +1,5 @@
 import { ChevronRight, Search, X } from 'lucide-react-native'
-import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { AccessibilityInfo, Pressable, TextInput, View, useWindowDimensions } from 'react-native'
 
 import type { CrowdLevel, Place, PlaceDirectory } from '@shared/model/place'
@@ -23,7 +23,7 @@ export const PLACE_SEARCH_ROW = 54
  * place, or the places at a pressed count. `picked` and `pick` are for the board's counts. Unlike the
  * site's, the sign has no pages: a list on a phone scrolls.
  */
-export function usePlaceSearch({ places, onOpen, onFocus }: { places: PlaceDirectory | null; onOpen: (place: Place) => void; onFocus?: () => void }): {
+export function usePlaceSearch({ places, onOpen }: { places: PlaceDirectory | null; onOpen: (place: Place) => void }): {
   foot: ReactNode
   sign: ReactNode
   joined: boolean
@@ -35,7 +35,6 @@ export function usePlaceSearch({ places, onOpen, onFocus }: { places: PlaceDirec
   const { width } = useWindowDimensions()
   const [text, setText] = useState('')
   const [listing, setListing] = useState<Listing>(null)
-  const input = useRef<ComponentRef<typeof TextInput>>(null)
 
   const { listed, picked, ranked } = places ? placeListing(places, text, listing) : { listed: false, picked: null, ranked: [] }
   const all = listing === 'all'
@@ -60,14 +59,12 @@ export function usePlaceSearch({ places, onOpen, onFocus }: { places: PlaceDirec
         <Search size={20} strokeWidth={2} color={colors.cardForeground} />
       </View>
       <TextInput
-        ref={input}
         value={text}
         onChangeText={(next) => {
           setText(next)
           // Typing lets go of a pressed count. The full list, if open, is still there when the search is cleared.
           if (next.trim() !== '' && !all) setListing(null)
         }}
-        onFocus={onFocus}
         placeholder={s.placeSearch}
         placeholderTextColor={colors.mutedForeground}
         accessibilityLabel={s.placeSearch}
@@ -85,10 +82,8 @@ export function usePlaceSearch({ places, onOpen, onFocus }: { places: PlaceDirec
           accessibilityRole="button"
           accessibilityLabel={s.placeSearchClear}
           onPressIn={tick}
-          onPress={() => {
-            setText('')
-            input.current?.focus()
-          }}
+          // Clearing leaves the keyboard as it was: up for another search, or away after a place was looked at.
+          onPress={() => setText('')}
           style={({ pressed }) => [key, { width: 44, opacity: pressed ? 0.6 : 1 }]}
         >
           <X size={20} strokeWidth={2} color={colors.cardForeground} />
