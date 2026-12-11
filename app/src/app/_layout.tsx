@@ -1,14 +1,47 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
-import { useEffect } from 'react'
+import { StatusBar } from 'expo-status-bar'
+import { type ReactNode, useEffect, useState } from 'react'
+import { StyleSheet, View } from 'react-native'
+import Animated, { FadeOut } from 'react-native-reanimated'
 
 import { queryClient } from '@/api/client'
+import { useCrowding } from '@/api/queries'
+import { Opening } from '@/components/opening'
 import { LanguageProvider } from '@/lib/language'
 import { useAppFonts } from '@/theme/fonts'
 
-// The opening screen stays up until the fonts are in, so no word is first drawn in the wrong face.
+// The phone's own launch image stays up until the fonts are in, so no word is first drawn in the wrong face.
 void SplashScreen.preventAutoHideAsync()
+
+/** The opening screen is never up for less than this, so it does not flash by. */
+const AT_LEAST = 600
+const FADE = 200
+
+/**
+ * Keeps the opening screen over the app until the first train figures have loaded or failed.
+ * The screens are drawn underneath meanwhile, so they are ready when it fades.
+ */
+function BehindTheOpening({ children }: { children: ReactNode }) {
+  const { crowding, isError } = useCrowding()
+  const [longEnough, setLongEnough] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setLongEnough(true), AT_LEAST)
+    return () => clearTimeout(timer)
+  }, [])
+  const open = longEnough && (crowding !== null || isError)
+  return (
+    <View style={{ flex: 1 }}>
+      {children}
+      {!open && (
+        <Animated.View exiting={FadeOut.duration(FADE)} style={StyleSheet.absoluteFill}>
+          <Opening />
+        </Animated.View>
+      )}
+    </View>
+  )
+}
 
 export default function Layout() {
   const ready = useAppFonts()
@@ -21,7 +54,10 @@ export default function Layout() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        <Stack screenOptions={{ headerShown: false }} />
+        <StatusBar style="auto" />
+        <BehindTheOpening>
+          <Stack screenOptions={{ headerShown: false }} />
+        </BehindTheOpening>
       </LanguageProvider>
     </QueryClientProvider>
   )
