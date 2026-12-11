@@ -32,7 +32,17 @@
       ],
       "expo-font",
       "expo-sqlite",
-      "expo-localization"
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": [
+              "en",
+              "ko"
+            ]
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,8 +1,8 @@
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { seoulTime } from '@shared/model/seoul-time'
-import { LANGUAGES, formatPeople } from '@shared/strings'
+import { formatPeople } from '@shared/strings'
 
 import { useCrowding, usePlaces } from '@/api/queries'
 import { useHomeStation } from '@/lib/home'
@@ -16,7 +16,7 @@ import { useTheme } from '@/theme/use-theme'
 
 export default function Proof() {
   const { colors } = useTheme()
-  const { lang, setLang, s } = useLanguage()
+  const { lang, s } = useLanguage()
   const places = usePlaces()
   const { crowding, isError: trainsFailed } = useCrowding()
   const home = useHomeStation()
@@ -24,7 +24,6 @@ export default function Proof() {
   const now = seoulTime()
   const korean = lang === 'ko'
   const text = { color: colors.foreground, fontFamily: korean ? FONTS.korean : FONTS.sans, fontSize: 17 }
-  const other = LANGUAGES.find((language) => language.code !== lang)!
   const busiest = crowding?.stations[0]
 
   return (
@@ -54,14 +53,6 @@ export default function Proof() {
           ))}
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${s.language}: ${other.name}`}
-          onPress={() => setLang(other.code)}
-          style={{ alignSelf: 'flex-start', paddingVertical: 12, paddingHorizontal: 16, backgroundColor: colors.plate }}
-        >
-          <Text style={{ color: colors.plateForeground, fontFamily: FONTS.sansBold, fontSize: 17 }}>{other.short}</Text>
-        </Pressable>
       </ScrollView>
     </SafeAreaView>
   )
