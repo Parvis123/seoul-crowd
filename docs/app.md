@@ -143,6 +143,7 @@ He chose this on 11 December 2026, from "Places in the app" in the mock-ups.
 - Anything else where the native version cannot match `docs/platform/` exactly.
 
 ## Checklist
+- A place's sheet names the place as its row did, by the short name, in both languages: "Hongdae", not "Hongdae Culture & Arts Special Tourist Zone". The website's sheet still gives the city's full name.
 - A place's sheet says the level alone, with no full stop: "Crowded", not "Crowded right now." The reading can be most of an hour old, and the line under it gives its time. The website keeps "right now".
 
 ### 1. Accounts and tools (Michael)

@@ -38,7 +38,8 @@ export function PlaceSheet({ place }: { place: Place }) {
   // A reading over an hour old is spoken of in the past tense.
   const stale = isStale(place.readAt, now)
   const peak = place.forecastPeak
-  const other = place.otherName(lang)
+  // The sheet names the place as its row did, by the short name, in both languages.
+  const other = lang === 'ko' ? 'en' : 'ko'
   const quiet = [TYPE.note(lang), { color: colors.mutedForeground }]
 
   return (
@@ -52,10 +53,10 @@ export function PlaceSheet({ place }: { place: Place }) {
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, paddingTop: 8, paddingRight: 6, paddingLeft: 16 }}>
           <View style={{ flexShrink: 1, gap: 6, paddingTop: 12 }}>
             <Words accessibilityRole="header" style={[TYPE.boardName(lang), { color: colors.cardForeground }]}>
-              {place.fullName(lang)}
+              {place.name(lang)}
             </Words>
-            <Words accessibilityLanguage={other.lang} style={[TYPE.small(other.lang), { lineHeight: 17, marginVertical: -2, color: colors.mutedForeground }]}>
-              {other.text}
+            <Words accessibilityLanguage={other} style={[TYPE.small(other), { lineHeight: 17, marginVertical: -2, color: colors.mutedForeground }]}>
+              {place.name(other)}
             </Words>
           </View>
           <Pressable
