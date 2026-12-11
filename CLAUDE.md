@@ -6,6 +6,7 @@ Live at https://parvis123.github.io/seoul-crowd/. The README says what it does a
 ## Layout
 
 - `site/`: the website. React 19, TypeScript, Vite (base `/seoul-crowd/`), Tailwind v4, shadcn, React Query, vitest, oxlint.
+- `app/`: the phone app, not yet released. Expo and React Native, expo-router (routes in `app/src/app/`), jest, oxlint. See `docs/app.md` and `app/AGENTS.md`.
 - `shared/`: the model and the strings. Plain TypeScript with no package imports, not even React. The site reads it as `@shared`, and the app will too. See `docs/app.md`.
 - `collect*.mjs`, `data/`: the collectors and what they save. GitHub Actions runs them on `main`. See `docs/collector.md`.
 - `docs/platform.md`: the redesign that is next to build. Read it before touching the look.
@@ -20,6 +21,16 @@ npm run dev      # local site, reads live data from the repository
 npm test         # vitest
 npm run lint     # oxlint
 npm run build    # type check and build
+```
+
+Run these inside `app/`.
+
+```
+npm install
+npm start          # Expo's dev server; press i for the iOS simulator
+npm test           # jest
+npm run lint       # oxlint
+npm run typecheck  # tsc
 ```
 
 Tests, lint and build must all pass before a change is offered for merging.
