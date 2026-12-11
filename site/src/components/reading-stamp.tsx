@@ -1,6 +1,6 @@
 import { useNow } from '@/hooks/use-now'
 import { useLanguage } from '@/lib/i18n'
-import { STALE_MINUTES, minutesSince } from '@/lib/reading-age'
+import { STALE_MINUTES, minutesSince } from '@shared/reading-age'
 
 /**
  * When the city took a reading, and how long ago: "Reading from 11:20 Seoul time, 46 minutes ago".

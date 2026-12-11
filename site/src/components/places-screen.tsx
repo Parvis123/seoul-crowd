@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input'
 import { useTitle } from '@/hooks/use-title'
 import { openedPanel, setAddress } from '@/lib/address'
 import { useLanguage } from '@/lib/i18n'
-import { CrowdLevel, Place } from '@/model/place'
+import { CrowdLevel, Place } from '@shared/model/place'
 
 // The place panel is only needed once a place is opened, so it loads on its own.
 const PlaceSheet = lazy(() => import('@/components/place-sheet').then((module) => ({ default: module.PlaceSheet })))

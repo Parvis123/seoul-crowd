@@ -1,5 +1,5 @@
-import { type LatLng, kilometresBetween } from '@/model/geo'
-import { Line, type LineId } from '@/model/line'
+import { type LatLng, kilometresBetween } from './geo'
+import { Line, type LineId } from './line'
 
 /** One stop on a line: the station's name and stop number as the station list writes them, and where its platform is. */
 type Stop = { name: string; code: string; at: LatLng }

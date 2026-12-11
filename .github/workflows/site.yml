@@ -6,9 +6,9 @@ name: Check the site
 on:
   push:
     branches: [dev]
-    paths: ["site/**", ".github/workflows/site.yml"]
+    paths: ["site/**", "shared/**", ".github/workflows/site.yml"]
   pull_request:
-    paths: ["site/**"]
+    paths: ["site/**", "shared/**"]
 
 permissions:
   contents: read

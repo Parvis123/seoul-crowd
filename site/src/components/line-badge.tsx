@@ -1,5 +1,5 @@
 import { useLanguage } from '@/lib/i18n'
-import type { Line } from '@/model/line'
+import type { Line } from '@shared/model/line'
 
 /**
  * A line's mark in the operator's own colour: the number for lines 1 to 9,

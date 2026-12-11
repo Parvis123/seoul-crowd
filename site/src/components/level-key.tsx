@@ -1,6 +1,6 @@
 import { LEVEL_DOT } from '@/components/level-colors'
 import { useLanguage } from '@/lib/i18n'
-import { CrowdLevel } from '@/model/place'
+import { CrowdLevel } from '@shared/model/place'
 
 /**
  * The key to the four crowd-level colours: a dot and the level's name for each,

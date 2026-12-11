@@ -12,8 +12,8 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { useNow } from '@/hooks/use-now'
 import { formatRange, useLanguage } from '@/lib/i18n'
-import { isStale } from '@/lib/reading-age'
-import type { Place } from '@/model/place'
+import { isStale } from '@shared/reading-age'
+import type { Place } from '@shared/model/place'
 
 /**
  * One place in a side panel, made as a sign. A white strip under a band in
