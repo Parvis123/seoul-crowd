@@ -113,6 +113,11 @@ Only the bars, the sheet and the icon are drawn. Everything is shown in dark. Li
 
 <p class="lead"><b>Chosen on 11 December 2026:</b> 1C, 2B, 3A, the dark icon, and the opening screen in 5.</p>
 
+<h2>Places in the app</h2>
+<p class="lead">The Places screen with no header (2B) and the switch at the thumb (1C). The same question as on Trains: does the headline stay?
+The figures in these phones are the copy on this Mac, so the time of the reading is old.</p>
+<div class="row" id="places"></div>
+
 <h2>Trains, as chosen</h2>
 <p class="lead">No header (2B), the switch at the thumb (1C) and less text (trim B), together.</p>
 <div class="row" id="chosen"></div>
@@ -186,6 +191,21 @@ With “reduce motion” on, they stand still.</p>
     phone(view('', 47, 92, TRIM_B, true) + FOOT, 'Trains in the app',
       'What the plan builds: trim B, chosen on 11 December 2026, with the note at its full size on two lines. The first screen, before any scrolling.')
 
+  const PLACE = '?view=places&place=POI014'
+  const NO_PLACES_HEADLINE = 'main h1{display:none} main h1 + p{display:none} '
+  const PLACES_FOOT = `<div class="footswitch"><div class="switch"><span>${TRAIN}Trains</span><span class="on">${PIN}Places</span></div></div>`
+  document.getElementById('places').innerHTML = [
+    phone(view('?view=places', 47, 92) + PLACES_FOOT, 'Now. The site, in the app’s frame',
+      'Nothing changed but the header and the switch. The headline names the place that tops the list under it. The first list starts below the screen.'),
+    phone(view('?view=places', 47, 92, NO_PLACES_HEADLINE) + PLACES_FOOT, 'A. No headline',
+      'As on Trains. The first list gives the same answer, with four more. The time of the reading stays, under the board.'),
+    phone(view('?view=places', 47, 92, NO_PLACES_HEADLINE + NO_CODE_LINK) + PLACES_FOOT, 'A, at the foot',
+      'The same screen scrolled to its end: the about sentence alone, with no link to the code. As on Trains.'),
+    phone(view('?view=places', 47, 92, NO_PLACES_HEADLINE) + '<div class="dim" style="bottom:0"></div>' +
+      `<div class="sheet"><div class="grab"></div>${view(PLACE, 20, 0, '[role=dialog] button[aria-label=Close]{display:none}')}</div>`,
+      'A place, opened', 'The sheet chosen in 3A, over the screen with no header. It covers the switch while it is up.'),
+  ].join('')
+
   document.getElementById('trim').innerHTML = [
     phone(view('', 47, 92) + FOOT, 'Now. As planned',
       'The headline repeats the plates, and can disagree with the one under it. One plate shows, with its chart cut off.'),
@@ -215,7 +235,6 @@ With “reduce motion” on, they stand still.</p>
       'C. Name only', 'A slim line with the name, and no keys. Language as in B.'),
   ].join('')
 
-  const PLACE = '?view=places&place=POI014'
   document.getElementById('place').innerHTML = [
     phone(BAR(KEY) + view('?view=places', 107, 0) + '<div class="dim"></div>' +
       `<div class="sheet"><div class="grab"></div>${view(PLACE, 20, 0, '[role=dialog] button[aria-label=Close]{display:none}')}</div>`,
