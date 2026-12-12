@@ -111,17 +111,16 @@ The first release.
 
 첫 번째 출시입니다.
 
-## Screenshots, still to make
+## Screenshots
 
-Apple needs one set at the 6.9-inch size (1320 by 2868). The simulator in use is an iPhone 17, which is 6.3 inches, so these need an iPhone 17 Pro Max simulator.
+Taken on 12 December 2026 on an iPhone 18 Pro Max simulator, at the 6.9-inch size (1320 by 2868), in light mode. They are JPEG with no transparency, as Apple asks. They sit in `docs/app/shots/store/`, which is not committed.
 
-Suggested five, in this order, in light mode, in each language:
+Four in each language, `en-` and `ko-`, in this order:
 
-1. Trains at a busy station in the morning rush, showing "Crowded".
-2. Trains with a finger on the chart at another time.
+1. Trains at Seokchon on a Saturday afternoon, showing "Crowded".
+2. The same plate with a finger on the chart at 21:00, which reads "Standing, with room".
 3. Places, with the two lists.
-4. A place's sheet, showing the next twelve hours.
-5. A place's usual week.
+4. A place's sheet for Myeong-dong, with the next twelve hours and its usual week.
 
 ## To check before using this
 
