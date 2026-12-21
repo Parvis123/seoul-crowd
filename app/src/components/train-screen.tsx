@@ -10,7 +10,7 @@ import type { Station } from '@shared/model/station'
 import { useCrowding } from '@/api/queries'
 import { tick } from '@/lib/haptics'
 import { setHomeStation, useHomeStation } from '@/lib/home'
-import { boardKeys, keyShown, underKey } from '@/lib/board-keys'
+import { boardKeys, keyShown, underKey } from '@shared/view/board-keys'
 import { keepLine, lineKept } from '@/lib/line-choice'
 import { type Shape, rememberShape, shapeOf } from '@/lib/shape'
 import { stationShown } from '@/lib/station-shown'
@@ -25,6 +25,7 @@ import { DirectionPlate } from './direction-plate'
 import { LoadFailed } from './load-failed'
 import { NameBoard } from './name-board'
 import { useStationSearch } from './station-search'
+import { TopBar } from './top-bar'
 import { TrainOutline } from './train-outline'
 import { Words } from './words'
 
@@ -100,13 +101,14 @@ export function TrainScreen() {
     <ScrollView
       ref={scroll}
       style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 14, paddingBottom: 24 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 24 }}
       // A result counts on the first tap, and dragging the page puts the keyboard away.
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.mutedForeground} />}
     >
+      <TopBar />
       {children}
     </ScrollView>
   )

@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native'
 
 import type { Line } from '@shared/model/line'
 
-import type { BoardKey } from '@/lib/board-keys'
+import type { BoardKey } from '@shared/view/board-keys'
 import { tick } from '@/lib/haptics'
 import { useLanguage } from '@/lib/use-language'
 import { TYPE } from '@/theme/type'

@@ -5,7 +5,7 @@ import { AccessibilityInfo, Pressable, TextInput, View, useWindowDimensions } fr
 import type { CrowdLevel, Place, PlaceDirectory } from '@shared/model/place'
 
 import { tick } from '@/lib/haptics'
-import { type Listing, placeListing } from '@/lib/place-listing'
+import { type Listing, placeListing } from '@shared/view/place-listing'
 import { useLanguage } from '@/lib/use-language'
 import { FONTS } from '@/theme/fonts'
 import { TYPE } from '@/theme/type'

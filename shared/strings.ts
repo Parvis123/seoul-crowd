@@ -178,6 +178,8 @@ const en = {
   chartHint: 'Slide along the bars to see other times.',
 
   howCode: 'See the code on GitHub',
+  getApp: 'Get the app',
+  storeSoon: 'Soon',
 }
 
 export type Strings = typeof en
@@ -316,6 +318,8 @@ const ko: Strings = {
   chartHint: '그래프를 밀면 다른 시간을 볼 수 있습니다.',
 
   howCode: 'GitHub에서 코드 보기',
+  getApp: '앱 받기',
+  storeSoon: '출시 예정',
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, ko }

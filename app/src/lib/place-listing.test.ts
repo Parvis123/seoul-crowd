@@ -1,6 +1,6 @@
 import { CrowdLevel, PlaceDirectory, type RawPlaceFile } from '@shared/model/place'
 
-import { placeListing } from './place-listing'
+import { placeListing } from '@shared/view/place-listing'
 
 const names = CrowdLevel.all.map((level) => level.korean)
 const place = (code: string, label: string, rank: number, people: number) => ({

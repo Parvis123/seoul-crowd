@@ -6,8 +6,8 @@ import type { Place } from '@shared/model/place'
 
 /**
  * A short list of places on a sign plate. `note` is a sentence under the title
- * saying what the list is ranked by, since two lists side by side are ranked
- * by different things. With `byPeople` that is the headcount, and each row
+ * saying what the list is ranked by, since the two lists are ranked by
+ * different things. With `byPeople` that is the headcount, and each row
  * ends in its number.
  */
 export function PlaceList({

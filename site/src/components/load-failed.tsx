@@ -7,7 +7,7 @@ import { useLanguage } from '@/lib/i18n'
 export function LoadFailed() {
   const { s } = useLanguage()
   return (
-    <Alert variant="destructive" className="mt-10">
+    <Alert variant="destructive" className="">
       <TriangleAlert />
       <AlertTitle>{s.loadFailedTitle}</AlertTitle>
       <AlertDescription>{s.loadFailedBody}</AlertDescription>

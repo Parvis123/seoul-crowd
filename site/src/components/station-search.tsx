@@ -20,9 +20,9 @@ const END_KEY = 'absolute inset-y-0 right-[5px] my-auto size-11'
  * The way to any other station, in two parts that belong to a station's name
  * board. `foot` is the board's last row: the search, with the key that finds
  * the nearest station beside it, where the Seoul board on Places has its own
- * search. `sign` is what the search finds, on a dark sign that hangs under the
- * board, so it covers nothing. While it shows, `joined` is true and the board's
- * foot is square.
+ * search. `sign` is what the search finds, in the board's own colours, so it
+ * reads as the board opening downward. The screen lays it over the plates.
+ * While it shows, `joined` is true and the board's foot is square.
  */
 export function useStationSearch({
   stations,
@@ -94,6 +94,10 @@ export function useStationSearch({
         if (matches[picked]) choose(matches[picked])
       }}
     >
+      {/* What the search found, said to a screen reader each time it changes. */}
+      <p role="status" className="sr-only">
+        {searched ? (matches.length ? s.pickFound(matches.length) : s.pickNone) : ''}
+      </p>
       <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2" aria-hidden="true" />
       <Input
         ref={input}
@@ -151,44 +155,37 @@ export function useStationSearch({
     </form>
   )
 
-  const sign = (
-    <>
-      {/* What the search found, said to a screen reader each time it changes. */}
-      <p role="status" className="sr-only">
-        {searched ? (matches.length ? s.pickFound(matches.length) : s.pickNone) : ''}
-      </p>
-      {searched && (
-        <div className="on-plate rounded-b-lg bg-plate px-4">
-          {matches.length === 0 ? (
-            <p className="py-8 text-center text-sm break-keep text-plate-quiet">{s.pickNone}</p>
-          ) : (
-            <ul id={listId} role="listbox" aria-label={s.pickSearch} className="flex flex-col">
-              {matches.map((each, index) => (
-                <li
-                  key={each.key}
-                  id={`${listId}-${index}`}
-                  role="option"
-                  aria-selected={index === picked}
-                  onClick={() => choose(each)}
-                  onPointerMove={() => setActive(index)}
-                  className="-mx-4 cursor-pointer px-4 active:bg-white/10 aria-selected:bg-white/[0.07]"
-                >
-                  {/* The rule between rows stops short of the sign's edges. The row's own ground runs to them. */}
-                  <span className="flex min-h-12 items-center justify-between gap-3 border-t border-plate-rule font-semibold [li:first-child>&]:border-t-transparent">
-                    <span className="truncate">{each.name(lang)}</span>
-                    <span className="flex shrink-0 gap-1.5">
-                      {each.lines.map((line) => (
-                        <LineBadge key={line.id} line={line} />
-                      ))}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+  const sign = searched && (
+    <div className="overflow-hidden rounded-b-lg border bg-card shadow-[0_14px_20px_rgb(0_0_0/0.25)]">
+      {matches.length === 0 ? (
+        <p className="px-4 py-8 text-center text-sm leading-5 break-keep text-muted-foreground">{s.pickNone}</p>
+      ) : (
+        <ul id={listId} role="listbox" aria-label={s.pickSearch} className="flex flex-col">
+          {matches.map((each, index) => (
+            <li
+              key={each.key}
+              id={`${listId}-${index}`}
+              role="option"
+              aria-selected={index === picked}
+              onClick={() => choose(each)}
+              onPointerMove={() => setActive(index)}
+              className="cursor-pointer px-4 active:bg-border aria-selected:bg-muted"
+            >
+              {/* The rule between rows stops short of the sign's edges. The row's own ground runs to them. */}
+              <span className="flex min-h-12 items-center justify-between gap-3 border-t font-semibold [li:first-child>&]:border-t-transparent">
+                <span className="truncate">{each.name(lang)}</span>
+                {/* Only the lines the site has figures for: a mark here promises a plate on the station's screen. */}
+                <span className="flex shrink-0 gap-1.5">
+                  {(crowding?.covered(each) ?? []).map((line) => (
+                    <LineBadge key={line.id} line={line} />
+                  ))}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
-    </>
+    </div>
   )
 
   return { foot, sign, joined: searched }

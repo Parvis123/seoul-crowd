@@ -1,5 +1,5 @@
-import type { Ahead } from '@shared/model/crowding'
-import type { Strings } from '@shared/strings'
+import type { Ahead } from '../model/crowding'
+import type { Strings } from '../strings'
 
 /**
  * What a plate says about the rest of the day. Every plate says something, "Not crowded for the rest of

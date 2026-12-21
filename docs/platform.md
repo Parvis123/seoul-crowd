@@ -5,6 +5,27 @@ It borrows the station's own signs: a name board, dark sign plates, and a white 
 
 Nothing here is built yet. Build it on a branch from `dev`, and show Michael real screenshots at phone and desktop width before it merges.
 
+## The site follows the app (21 December 2026)
+
+Michael asked for the website to look like the phone app. It was built on the branch `site-like-app` while he was away, so every line here is Claude's call until he has seen it.
+Where this section and the rest of this file disagree, this section is what is built. [app.md](app.md) says why the app is the way it is.
+
+- **A header with what belongs to the whole site** (his word, 21 December 2026, after seeing the first build with none). The mark and the name on the left, which lead to the reader's own station. On the right: the code on GitHub, the language, the theme. On a phone the code link is its sign alone. The app has the same header with the name and the language only.
+- **The switch between Trains and Places is in the header from 768px**, 44px tall, before the code link. He asked to see it back there the same day. Below 768px it is on a strip fixed to the foot of the window, 50px tall, with its words, as in the app. The app keeps it at the foot only.
+- **The page's foot has the about sentence and "Get the app"** (his word, the same day): dashed keys for the App Store and Google Play, each saying "Soon". An iPhone is shown Apple's alone, an Android phone Google's alone, anything else both. They lead nowhere until the app is in a shop. A code to scan, beside them on a wide window, waits for the shop's address.
+- **Trains has no headline.** The station's name on the board is the page's heading. The note is one sentence, centred, 17px, 24px under the board. "Not a live reading." is gone from under the board. The foot still says "They are not live."
+- **A station shows one line at a time**, chosen by the keys on its board, and a branch has a key of its own. At most two plates, side by side from 640px. The browser keeps the last key for each station.
+- **A plate's chart is 96px tall and can be read**: point at it, slide a finger along it, or use the arrow keys. The line under the verdict names that half hour. The hint is said once above the plates.
+- **A plate's heading opens the next stop.** Where there is none to open the arrow is faint.
+- **Station search results are in the board's colours and lie over the plates**, which are dimmed and cannot be pressed while the results are up.
+- **Places has no headline.** The time of the reading is centred under the board, then the two lists.
+- **Each count on the Seoul board has a grey line under it.** The pressed one's line is in its level's colour.
+- **A place's row has a dot beside its people count and no level word.** "Most people" keeps the word, under the name.
+- **The list under the search is in the board's colours**, has no columns and no pages, and has the screen to itself while it is out.
+- **A place's panel says the level alone**: "Crowded", not "Crowded right now." A line under the forecast says what height and colour mean. The week's rows are 34px, with a line saying it can be read.
+
+Not done, and why: the panel still slides in from the right on a wide window, since a sheet from the foot suits a phone. The two lists and the two plates still sit side by side with room. No new strings: every line was already in `shared/strings.ts` for the app.
+
 ## The mock-ups
 
 Each is a 390px phone screen with real figures from Friday 4 December 2026 at 18:10.

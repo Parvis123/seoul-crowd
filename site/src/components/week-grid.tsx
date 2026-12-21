@@ -1,3 +1,4 @@
+import { Info } from 'lucide-react'
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
 
 import { PLATE_TITLE } from '@/components/headline-style'
@@ -22,6 +23,7 @@ const same = (a: Cell | null, b: Cell) => a?.day === b.day && a.hour === b.hour
  * grid is one surface, each square's target runs edge to edge with its
  * neighbours, and the value shows on a steady line above instead of in a
  * pop-up. Point, drag a finger across, tap to hold a square, or use the arrow keys.
+ * A line under the grid says it can be read.
  */
 export function WeekGrid({ place }: { place: Place }) {
   const { lang, s } = useLanguage()
@@ -138,7 +140,7 @@ export function WeekGrid({ place }: { place: Place }) {
                   onBlur={() => setPointed(null)}
                   onKeyDown={(event) => onKeyDown(event, cell)}
                   // The button fills its whole track, so there are no dead gaps to land in. The square is drawn inside it.
-                  className="group h-6 p-[1.5px] outline-none"
+                  className="group h-[34px] p-[1.5px] outline-none"
                 >
                   <span
                     className={`block size-full rounded-[3px] transition-transform motion-reduce:transition-none ${people === null ? 'bg-muted' : ''} ${
@@ -174,6 +176,11 @@ export function WeekGrid({ place }: { place: Place }) {
           </span>
         ))}
       </div>
+      {/* The same info mark as the hint over the train plates, so the two read as a pair. */}
+      <p className="mt-2.5 flex items-center gap-[5px] text-[13px] leading-[17px] break-keep text-muted-foreground">
+        <Info className="size-3.5 shrink-0 -translate-y-px" aria-hidden="true" />
+        {s.weekHint}
+      </p>
       {levels && <LevelKey className="mt-3 justify-between gap-x-2 text-xs leading-[15px]" />}
     </div>
   )

@@ -1,4 +1,4 @@
-import { nextStop } from './next-stop'
+import { nextStop } from '@shared/view/next-stop'
 
 const line = { id: '2' }
 const here = { key: 'here' }

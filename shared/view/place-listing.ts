@@ -1,4 +1,4 @@
-import { CrowdLevel, Place, type PlaceDirectory } from '@shared/model/place'
+import { CrowdLevel, Place, type PlaceDirectory } from '../model/place'
 
 /** What the sign is asked for while nothing is typed: every place, the places at one crowd level (by rank), or nothing. */
 export type Listing = 'all' | number | null
