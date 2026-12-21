@@ -17,6 +17,7 @@ import { PLACE_SEARCH_ROW, usePlaceSearch } from './place-search'
 import { PlacesOutline } from './places-outline'
 import { ReadingStamp } from './reading-stamp'
 import { SeoulBoard } from './seoul-board'
+import { TOP_BAR, TOP_BAR_GAP, TopBar } from './top-bar'
 
 /** How many places each of the two short lists names. */
 const LIST_SIZE = 5
@@ -62,13 +63,14 @@ export function PlacesScreen() {
   const frame = (children: ReactNode) => (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 14, paddingBottom: 24 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 24 }}
       // A row counts on the first tap, and dragging the page puts the keyboard away.
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.mutedForeground} />}
     >
+      <TopBar />
       {children}
     </ScrollView>
   )
@@ -82,7 +84,7 @@ export function PlacesScreen() {
       {search.joined ? (
         // While the sign is out it has the screen to itself: nothing under it to be pushed about as the list
         // grows and shrinks. The room it keeps is a screen's worth, so a short list leaves the search where it is.
-        <View style={{ minHeight: height - insets.top - PLACE_SEARCH_ROW - 8 }}>{search.sign}</View>
+        <View style={{ minHeight: height - insets.top - TOP_BAR - TOP_BAR_GAP - PLACE_SEARCH_ROW - 8 }}>{search.sign}</View>
       ) : (
         <>
           <View style={{ marginTop: 20 }}>

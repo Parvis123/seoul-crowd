@@ -16,7 +16,7 @@
 
 ## The phone app
 
-There is an iPhone app too, built with React Native and Expo. It is not in the App Store yet. It reads the same files as the site and shares its model and its strings, and the site is laid out the way the app is: no header, a board first, and the switch between the two screens at the foot.
+There is an iPhone app too, built with React Native and Expo. It is not in the App Store yet. It reads the same files as the site and shares its model and its strings, and the site is laid out the way the app is: a short header, then a board. On a phone the switch between the two screens is at the foot, as in the app.
 
 ![Four screens of the phone app: Trains, a chart being read, Places, and one place](docs/app-screens.png)
 

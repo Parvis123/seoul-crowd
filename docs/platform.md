@@ -10,8 +10,9 @@ Nothing here is built yet. Build it on a branch from `dev`, and show Michael rea
 Michael asked for the website to look like the phone app. It was built on the branch `site-like-app` while he was away, so every line here is Claude's call until he has seen it.
 Where this section and the rest of this file disagree, this section is what is built. [app.md](app.md) says why the app is the way it is.
 
-- **No header.** A board is the first thing on the page. The switch between Trains and Places is on a strip fixed to the foot of the window, 50px tall, with its words. On a wide window it keeps a phone's width, in the middle.
-- **The site's name, the language and the theme are in the page's foot**, above the about sentence. The app has none of the three. A website cannot follow the phone's settings the same way, so they are kept, out of the way.
+- **A header with what belongs to the whole site** (his word, 21 December 2026, after seeing the first build with none). The mark and the name on the left, which lead to the reader's own station. On the right: the code on GitHub, the language, the theme. On a phone the code link is its sign alone. The app has the same header with the name and the language only.
+- **The switch between Trains and Places is in the header from 768px**, 44px tall, before the code link. He asked to see it back there the same day. Below 768px it is on a strip fixed to the foot of the window, 50px tall, with its words, as in the app. The app keeps it at the foot only.
+- **The page's foot has the about sentence and "Get the app"** (his word, the same day): two dashed keys, App Store and Google Play, each saying "Soon". They lead nowhere until the app is in a shop.
 - **Trains has no headline.** The station's name on the board is the page's heading. The note is one sentence, centred, 17px, 24px under the board. "Not a live reading." is gone from under the board. The foot still says "They are not live."
 - **A station shows one line at a time**, chosen by the keys on its board, and a branch has a key of its own. At most two plates, side by side from 640px. The browser keeps the last key for each station.
 - **A plate's chart is 96px tall and can be read**: point at it, slide a finger along it, or use the arrow keys. The line under the verdict names that half hour. The hint is said once above the plates.
