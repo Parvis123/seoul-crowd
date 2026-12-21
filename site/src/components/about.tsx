@@ -1,12 +1,13 @@
 import type { Screen } from '@/components/screen-switch'
 import { useLanguage } from '@/lib/i18n'
+import { shopsFor } from '@/lib/shops'
 
-/** The two shops the phone app is meant for. Their names are the same in every language. */
-const STORES = ['App Store', 'Google Play']
+/** The shops this device can use: one on a phone, both at a desk. Their names are the same in every language. */
+const STORES = shopsFor(navigator.userAgent)
 
 /**
  * The foot of every page: where that screen's own numbers come from, and where the phone app will be.
- * The app is in neither shop yet, so the two keys lead nowhere and say so.
+ * The app is in neither shop yet, so the keys lead nowhere and say so.
  */
 export function About({ screen }: { screen: Screen }) {
   const { s } = useLanguage()
