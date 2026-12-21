@@ -1,6 +1,6 @@
 import { STRINGS } from '@shared/strings'
 
-import { readLine, slotAt } from './chart-read'
+import { readLine, slotAt } from '@shared/view/chart-read'
 
 const s = STRINGS.en
 const slots = ['05:30', '06:00', '06:30', '07:00']

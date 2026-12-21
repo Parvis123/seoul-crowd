@@ -1,18 +1,17 @@
 // What a station's screen is made of, kept in this browser so the outline shown
-// while the figures load is the size of what replaces it. A station on two
-// lines, or one where a branch leaves, has a taller board and more plates.
+// while the figures load is the size of what replaces it. A station on more than
+// one line, or one a branch leaves, has more keys on its board, and the key shown
+// can have one plate or two. Every board is the same height.
 
 export type Shape = {
-  /** Lines on the name board. */
+  /** Keys on the board: one for each line with plates and for each branch. */
   rows: number
-  /** Of those, the ones with a branch's stop listed under them. */
-  spurs: number
-  /** Direction plates. */
+  /** Direction plates of the key shown. */
   plates: number
 }
 
 /** An ordinary station: one line, two ways. */
-const USUAL: Shape = { rows: 1, spurs: 0, plates: 2 }
+const USUAL: Shape = { rows: 1, plates: 2 }
 
 const KEY = 'seoul-crowd:shapes'
 
@@ -28,16 +27,17 @@ function kept(): Record<string, unknown> {
 /** The shape a station had when it was last open here, or the usual one. */
 export function shapeOf(station: string | null): Shape {
   const shape = station ? kept()[station] : null
-  if (!Array.isArray(shape) || shape.length !== 3 || !shape.every((part) => Number.isInteger(part) && part >= 0 && part <= 12)) return USUAL
-  return { rows: Math.max(1, shape[0]), spurs: shape[1], plates: Math.max(1, shape[2]) }
+  // A shape kept while every line was on the screen at once has three parts. It is passed over, and kept afresh on the next visit.
+  if (!Array.isArray(shape) || shape.length !== 2 || !shape.every((part) => Number.isInteger(part) && part >= 0 && part <= 12)) return USUAL
+  return { rows: Math.max(1, shape[0]), plates: Math.max(1, shape[1]) }
 }
 
-export function rememberShape(station: string, { rows, spurs, plates }: Shape) {
+export function rememberShape(station: string, { rows, plates }: Shape) {
   try {
     const all = kept()
     // An ordinary station needs no entry: it is what the outline draws anyway.
-    if (rows === USUAL.rows && spurs === USUAL.spurs && plates === USUAL.plates) delete all[station]
-    else all[station] = [rows, spurs, plates]
+    if (rows === USUAL.rows && plates === USUAL.plates) delete all[station]
+    else all[station] = [rows, plates]
     localStorage.setItem(KEY, JSON.stringify(all))
   } catch {
     // nothing to do: see above

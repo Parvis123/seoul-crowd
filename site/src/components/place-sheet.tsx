@@ -83,7 +83,7 @@ export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; 
             </div>
             <ScrollArea className="min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]>div]:!block">
               <div className="bg-card px-4 pt-3.5 pb-5">
-                <p className={PLACES_HEADLINE}>{(stale ? s.panelHeadlineStale : s.panelHeadline)[place.level.rank]}</p>
+                <p className={PLACES_HEADLINE}>{(stale ? s.panelHeadlineStale : s.appPanelHeadline)[place.level.rank]}</p>
                 <div className="mt-2.5 text-[15px] leading-[22px] text-muted-foreground">
                   <p className="tabular-nums">{s.aboutPeople(formatPeople(lang, place.people))}</p>
                   {/* Only once enough earlier days are on record to know what is usual. */}
@@ -105,6 +105,8 @@ export function PlaceSheet({ place, onClose, returnTo }: { place: Place | null; 
                       )}
                     </div>
                     <Columns items={forecast} label={s.forecastTitle} />
+                    {/* A tall green bar can stand beside a short red one, so the two are told apart in words. */}
+                    <p className="text-[13px] leading-[17px] break-keep text-muted-foreground">{s.forecastKey}</p>
                   </section>
                 )}
                 <section className="pt-[18px] pb-4">

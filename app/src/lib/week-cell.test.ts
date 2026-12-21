@@ -1,4 +1,4 @@
-import { cellAt, labelled } from './week-cell'
+import { cellAt, labelled } from '@shared/view/week-cell'
 
 // A grid 276 wide after a 36 gutter: 24 squares of 10. Seven rows of 24.
 const size = { width: 276, height: 168 }

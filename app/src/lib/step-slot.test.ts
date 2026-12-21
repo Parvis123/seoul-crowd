@@ -1,4 +1,4 @@
-import { stepSlot } from './step-slot'
+import { stepSlot } from '@shared/view/step-slot'
 
 describe('stepSlot', () => {
   it('starts from the half hour it is now', () => {

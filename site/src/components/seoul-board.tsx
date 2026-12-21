@@ -9,9 +9,9 @@ import type { CrowdLevel, PlaceDirectory } from '@shared/model/place'
  * lines' colours, this one has every place by crowd level, crowded first, each
  * part as wide as its count. Under the name are the four counts, which are the
  * key to the band's colours. Each count is also a key: pressing it asks for the
- * places at that level, and the one pressed is underlined while the band keeps
- * only its colour. At its foot is the way to any other place, where a station's
- * board has "Change station". With `joined`, a sign hangs straight under the
+ * places at that level. Each has a grey line under it, and the one pressed has
+ * it in its level's colour while the band keeps only that colour. At its foot
+ * is the way to any other place, as a station's board has its search. With `joined`, a sign hangs straight under the
  * board, so its foot is square and has no edge of its own.
  */
 export function SeoulBoard({
@@ -51,16 +51,18 @@ export function SeoulBoard({
             ),
         )}
       </div>
-      <p id={name} className="flex flex-col items-center gap-1 px-3 pt-[18px] text-center">
-        <span className="text-[30px] leading-none font-black tracking-[-0.015em] en:font-bold ko:tracking-normal">{s.city}</span>
-        <span lang={other} className="text-[13px] leading-none font-medium text-muted-foreground">
+      <div className="flex flex-col items-center gap-1 px-3 pt-[18px] text-center">
+        <h1 id={name} className="text-[30px] leading-none font-black tracking-[-0.015em] en:font-bold ko:tracking-normal">
+          {s.city}
+        </h1>
+        <p lang={other} className="text-[13px] leading-none font-medium text-muted-foreground">
           {s.cityOther}
-        </span>
-      </p>
+        </p>
+      </div>
       {/* Four across a phone. With more room they gather under the name, not a quarter of the board each. */}
-      <ul className="grid grid-cols-4 px-1.5 pt-2.5 pb-2 sm:flex sm:justify-center sm:gap-x-7">
+      <ul className="grid grid-cols-4 gap-x-2 px-2.5 pt-2.5 pb-2 sm:flex sm:justify-center sm:gap-x-5">
         {counts.map(({ level, count }) => (
-          <li key={level.rank} className="flex">
+          <li key={level.rank} className="flex sm:w-32">
             {/* A level nowhere is at has nothing to list, so its count is not a key. */}
             <button
               type="button"
@@ -68,7 +70,9 @@ export function SeoulBoard({
               aria-pressed={picked === level}
               aria-controls={controls}
               onClick={() => onPick(level)}
-              className="flex grow cursor-pointer flex-col gap-1 border-b-[3px] border-transparent px-2.5 pt-2 pb-[5px] text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset active:opacity-75 disabled:cursor-default aria-pressed:border-foreground aria-[pressed=false]:enabled:hover:border-border"
+              // The line under a pressed count is in its level's own colour.
+              style={{ '--level': `var(--level-${level.rank})` } as React.CSSProperties}
+              className="flex grow cursor-pointer flex-col gap-1 border-b-[3px] border-border px-1.5 pt-2 pb-[5px] text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset active:opacity-75 disabled:cursor-default aria-pressed:border-(--level) aria-[pressed=false]:enabled:hover:border-muted-foreground/50"
             >
               <span className="flex items-center gap-1.5 text-2xl leading-none font-bold tabular-nums">
                 <span className={`size-2.5 shrink-0 -translate-y-0.5 rounded-full ${LEVEL_DOT[level.rank]}`} aria-hidden="true" />

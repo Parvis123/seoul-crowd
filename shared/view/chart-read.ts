@@ -1,5 +1,5 @@
-import { bandOf } from '@shared/model/crowding'
-import type { Strings } from '@shared/strings'
+import { bandOf } from '../model/crowding'
+import type { Strings } from '../strings'
 
 /**
  * The half hour under a finger on a plate's chart, which is `count` bars across `width`. A finger that

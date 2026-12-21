@@ -1,4 +1,4 @@
-import { boardKeys, keyShown, underKey } from './board-keys'
+import { boardKeys, keyShown, underKey } from '@shared/view/board-keys'
 
 const [one, two, six] = [{ id: 'line1' }, { id: 'line2' }, { id: 'line6' }]
 const way = (line: { id: string }, heading: 'on' | 'back', toward: string | null = null, loop = false) => ({ line, heading, toward, loop })

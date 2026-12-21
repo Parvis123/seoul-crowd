@@ -7,7 +7,7 @@ import { STALE_MINUTES, minutesSince } from '@shared/reading-age'
  * It does not say "live". A reading is about half an hour old by the time it reaches the site.
  * Past an hour it is "Last reading", with its age in hours and then days.
  */
-export function ReadingStamp({ readAt, clock }: { readAt: Date | null; clock: string | null }) {
+export function ReadingStamp({ readAt, clock, centred = false }: { readAt: Date | null; clock: string | null; centred?: boolean }) {
   const { s } = useLanguage()
   const now = useNow()
   // A file with no readings has no time to give.
@@ -15,7 +15,7 @@ export function ReadingStamp({ readAt, clock }: { readAt: Date | null; clock: st
   const minutes = minutesSince(readAt, now)
 
   return (
-    <p className="text-[15px] leading-[22px] break-keep text-muted-foreground tabular-nums">
+    <p className={`text-[15px] leading-[22px] break-keep text-muted-foreground tabular-nums ${centred ? 'text-center' : ''}`}>
       {minutes < STALE_MINUTES ? s.readingFresh(clock, minutes) : s.readingStale(clock, Math.round(minutes / 60))}
     </p>
   )

@@ -1,6 +1,6 @@
 import { STRINGS } from '@shared/strings'
 
-import { aheadLine } from './ahead-line'
+import { aheadLine } from '@shared/view/ahead-line'
 
 const s = STRINGS.en
 
